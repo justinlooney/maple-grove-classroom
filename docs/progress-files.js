@@ -1,0 +1,63 @@
+const ns='maple-school-v1:';
+const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/;
+const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v1']);
+const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
+function known(key){
+ const p=paperPattern.exec(key);
+ return special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||(p[1]==='1'&&['6','8'].includes(p[2]))));
+}
+function valid(key,value){
+ if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
+ if(key===ns+'bookmark')return value===null||(daySlot(value)&&typeof value.practice==='boolean');
+ if(key==='maple-3d-progress')return Number.isInteger(value)&&value>=0&&value<=3;
+ if(key==='maple-day-v1')return object(value)&&(!('scene' in value)||[0,1,2].includes(value.scene));
+ return object(value)&&object(value.answers)&&Object.values(value.answers).every(x=>typeof x==='string')&&(!('guided' in value)||typeof value.guided==='string');
+}
+function snapshot(storage){
+ const entries={};
+ for(let i=0;i<storage.length;i++){
+  const k=storage.key(i);
+  if(known(k))entries[k]=storage.getItem(k)
+ }
+ return entries;
+}
+export function makeBackup(storage){
+ return {format:'maple-grove-progress',version:1,savedAt:new Date().toISOString(),entries:snapshot(storage)};
+}
+export function checkBackup(payload){
+ // Translate older classroom exports into this project's storage namespace.
+ if(typeof payload?.format==='string'&&/^[a-z-]+-progress$/.test(payload.format)&&payload.format!=='maple-grove-progress'&&object(payload.entries)){
+  const entries={};
+  for(const [k,value] of Object.entries(payload.entries)){
+   const key=k.replace(/^[a-z-]+-school-v1:/,ns).replace(/^[a-z-]+-3d-progress$/,'maple-3d-progress').replace(/^[a-z-]+-day-v1$/,'maple-day-v1');
+   if(!known(key)||Object.hasOwn(entries,key))throw Error('Unrecognized progress record.');
+   entries[key]=value;
+  }
+  payload={...payload,entries,format:'maple-grove-progress'};
+ }
+ if(payload?.format!=='maple-grove-progress'||payload.version!==1||!object(payload.entries)||!Object.keys(payload.entries).length)throw Error('Choose a Maple Grove progress backup that contains saved work.');
+ for(const [key,raw] of Object.entries(payload.entries)){
+  if(!known(key)||typeof raw!=='string'||!valid(key,JSON.parse(raw)))throw Error('This file contains an unreadable classroom record.');
+ }
+ return payload;
+}
+export function summary(entries){
+ const place=JSON.parse(entries[ns+'place']||'null');
+ const papers=Object.keys(entries).filter(k=>paperPattern.test(k));
+ const saved=papers.map(k=>JSON.parse(entries[k]));
+ const filed=saved.filter(p=>p.done).length;
+ const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||Object.keys(p.answers||{}).length)).length;
+ return [place?'School day '+place.day:null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null].filter(Boolean).join(' · ');
+}
+export function restoreBackup(storage,payload){
+ payload=checkBackup(payload);
+ const original=snapshot(storage);
+ function replace(oldEntries,newEntries){
+  for(const key of Object.keys(oldEntries))if(!(key in newEntries))storage.removeItem(key);
+  for(const [key,value] of Object.entries(newEntries))storage.setItem(key,value);
+ }
+ try{replace(original,payload.entries)}catch(error){
+  replace(snapshot(storage),original);throw error
+ }
+}

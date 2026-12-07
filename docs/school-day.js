@@ -1,0 +1,338 @@
+import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
+
+const $=id=>document.getElementById(id);
+const namespace='maple-school-v1:';
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(namespace+key))??fallback}catch{return fallback}}
+function write(key,value){try{localStorage.setItem(namespace+key,JSON.stringify(value));return true}catch{return false}}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function action(label,fn,plain=false){const b=el('button',label,plain?'plain':'');b.type='button';b.onclick=fn;return b}
+function dialogTop(dialog,kicker,title,close){
+ const top=el('div',undefined,'book-top'),titles=el('div');titles.append(el('small',kicker),el('h2',title));
+ top.append(titles,action('Close',close));dialog.append(top);
+}
+const breaks={
+ recess:'Put your pencil in the groove and close your book. Stretch your legs. When the bell rings, come back ready for grammar.',
+ lunch:'Close your history book and tuck your paper into your desk. It’s time for lunch and recess. We’ll meet back here for science.',
+ closing:'Check that your assignments are in your folder. Put your books away and straighten your desk. You may look through today’s work before dismissal.'
+};
+export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshEntry=()=>{}}){
+ const state=read('place',{day:1,slot:0,seconds:0,pace:1,ended:false});
+ if(!Number.isInteger(state.day)||state.day<1||state.day>180||!periods[state.slot])Object.assign(state,{day:1,slot:0,seconds:0,ended:false});
+ if(![1,6].includes(state.pace))state.pace=1;
+ let oldFiledPeriod=false,active=false,current=null,lesson=null,paper=null,shown=null,lastTime=null,lastStore=0,lastLabel='',storageWarn=false,teachingUntil=0;
+ const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
+ const pageSize=5;
+ const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
+ const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition'].includes(periods[slot].key);
+ const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedDayOne(day,slot)&&!legacy?':reader':'');
+ const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
+ function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
+ function pendingBook(){
+  const bookmark=read('bookmark',null);
+  if(bookmark&&Number.isInteger(bookmark.day)&&bookmark.day>=1&&bookmark.day<=180&&periods[bookmark.slot]?.book){
+   if(!read(fileKey(bookmark.day,bookmark.slot),{})?.done)return bookmark;
+  }
+  // Older versions saved the notebook but did not record which book was open.
+  const currentPaper=read(fileKey(state.day,state.slot),null);
+  if(!state.ended&&currentPaper&&!currentPaper.done&&(currentPaper.guided||currentPaper.guidedOK||Object.keys(currentPaper.answers||{}).length)){
+   return {day:state.day,slot:state.slot,practice:false};
+  }
+  return null;
+ }
+ function resumeBook(){
+  const target=pendingBook();
+  if(target?.practice)openBook(target.day,target.slot,false,true);
+ }
+ function refreshWhenOutside(){if(!active)refreshEntry()}
+
+ function savePaper(){if(!write(fileKey(state.day,state.slot,oldFiledPeriod),paper))storageWarn=true}
+ function duration(){return current.length*60}
+ function filedLesson(l,p){
+  if(l?.reader?.extraItems?.length&&p?.done&&!p.bookEdition){
+   return {...l,items:l.items.slice(0,-l.reader.extraItems.length)}
+  }
+  return l;
+ }
+ function loadPeriod(){
+  current=periods[state.slot];
+  const saved=read(fileKey(state.day,state.slot),null);
+  const earlier=revisedDayOne(state.day,state.slot)?read(fileKey(state.day,state.slot,true),null):null;
+  oldFiledPeriod=!!(earlier?.done&&!saved?.done);
+  paper=oldFiledPeriod?earlier:saved??freshPaper();
+  lesson=filedLesson(assignment(state.day,state.slot,oldFiledPeriod),paper);
+  state.seconds=Math.max(0,Math.min(Number(state.seconds)||0,duration()));lastTime=null;lastLabel='';
+ }
+ function directions(){
+  if(!lesson)return breaks[current.key];
+  if(current.key==='opening')return 'Good morning, class. Find your seat and put a pencil on your desk. Open your morning notebook to page '+lesson.page+' and we’ll begin.';
+  if(lesson.reader&&['math','grammar','composition'].includes(current.key)){
+   const r=lesson.reader, task={math:'Work the example with me, then do problems 1 through '+lesson.items.length+' in your arithmetic notebook.',grammar:'Try the sentence at the board, then open your grammar notebook.',composition:'Read the model with me, then start today’s writing in your composition notebook.'}[current.key];
+   return 'Open '+r.book+' to '+(String(r.pages).includes('–')?'pages ':'page ')+r.pages+'. '+task;
+  }
+  if(lesson.reader)return 'Take out '+lesson.reader.book+' and open to page '+lesson.reader.pages.split('–')[0]+'. Read “'+lesson.reader.chapter+'” with me. Then open your notebook for today’s activity.';
+  const n=lesson.items.length;
+  const material=({math:'arithmetic book',reading:'reader',grammar:'grammar book',composition:'composition notebook',science:'science book',history:'history book',special:'activity book'})[current.key]||lesson.book;
+  return 'Take out your '+material+' and turn to page '+lesson.page+'. '+(current.key==='math'?'We’ll work one together. Then do problems 1 through '+n+' in your notebook.':n>1?'Read with me, then complete questions 1 through '+n+'.':'Read with me, then complete the assignment in your notebook.');
+ }
+ function instruction(){return [directions(),lesson?.intro,lesson?.example].filter(Boolean).join(' ')}
+ function announce(){teachingUntil=performance.now()+14000;teacher.speak(instruction(),sound())}
+ function board(){
+  const sample=current.key==='math'?(state.day===1?'3,472 = 3,000 + 400 + 70 + 2':lesson.together.q):lesson?.board;
+  let lines=[current.key==='closing'?'Put your work in your folder.':'Books away until the bell.'];
+  if(lesson){
+   const heading=lesson.reader?'Book p. '+lesson.reader.pages+'   ·   Notebook p. '+lesson.page:lesson.book+'   ·   page '+lesson.page;
+   lines=[heading+(current.key==='math'?' · 1–'+lesson.items.length:''),sample||lesson.title];
+  }
+  teacher.setBoard(current.label,lines.map(s=>String(s).split('\n')[0]),dayLabel(state.day),lesson?.page);
+ }
+ function updateClock(){
+  const minutes=current.start+state.seconds/60,label=clock(minutes)+' '+(minutes>=720?'PM':'AM')+'  ·  '+current.label+' until '+clock(current.start+current.length);
+  teacher.setTime(minutes);
+  if(label!==lastLabel){clockLabel.textContent=label;lastLabel=label}
+ }
+ function front(){
+  if(!active)return;
+  document.body.classList.add('in-class');
+  if(state.ended){
+   ui('Maple Grove · '+dayLabel(state.day),state.day===180?'Fifth grade complete':'School’s out',state.day===180?'Your year’s work is in your class folder.':'Your work is filed. Your next school day starts with morning meeting.');
+   if(state.day<180)button('Start the next day',()=>{state.day++;state.slot=0;state.seconds=0;state.ended=false;savePlace();enterPeriod()});
+   button('Class folder',schedule);button('Leave your desk',stand);return;
+  }
+  if(current.key==='opening'&&!paper.present){
+   ui('Morning roll · '+dayLabel(state.day),'“Alex Reed?”','Mrs. Ellis looks up from her attendance book and waits for your answer.');
+   button('Here, Mrs. Ellis',()=>{paper.present=true;savePaper();board();front();announce()});
+   button('Day schedule',schedule);button('Leave your desk',stand);return;
+  }
+  const expired=state.seconds>=duration(),note=lesson?(paper.done?'Your work is in your folder. You may review it before the bell.':(expired?'Time to finish up. Your answers are saved. Check your work and hand it in.':directions())):breaks[current.key];
+  ui('Mrs. Ellis · '+dayLabel(state.day),current.label,note);
+  if(lesson&&!paper.done)button('Open '+lesson.book+' · p. '+lesson.page,()=>openBook());
+  if(paper.done||!lesson)button(current.key==='closing'?'Dismiss class':lesson?'Move to '+periods[state.slot+1].label:'End break',next);
+  if(lesson&&paper.done)button('Read returned work',()=>openBook());
+  if(lesson&&!paper.done)button('Watch the board',miniLesson);
+  button('Day schedule',schedule);button('Leave your desk',stand);
+ }
+ function miniLesson(){
+  faceFront();teachingUntil=performance.now()+18000;
+  const cues=[...(lesson.reader?[directions()]:[]),lesson.intro,lesson.example].filter(Boolean);
+  function show(i){
+   teacher.speak(cues[i],sound());ui('At the chalkboard · '+current.label,'Mrs. Ellis',cues[i]);
+   if(i+1<cues.length)button(i+2===cues.length?'Show me the example':'Continue lesson',()=>show(i+1));
+   button('Open '+lesson.book+' · p. '+lesson.page,()=>openBook());button('Back to class',front);
+  }
+  show(0);
+ }
+ function enterPeriod(){
+  loadPeriod();faceFront();board();updateClock();front();if(!state.ended){bell();if(current.key==='opening'&&!paper.present)teacher.speak('Good morning, class. Let me take attendance. Alex Reed?',sound());else announce()}
+ }
+ function start(){
+  const target=pendingBook();
+  active=true;savePlace();document.body.classList.add('in-class');clockLabel.hidden=false;enterPeriod();
+  if(!state.ended&&target&&!target.practice&&target.day===state.day&&target.slot===state.slot&&!paper.done)openBook();
+ }
+ function leave(){
+  active=false;lastTime=null;savePlace();teacher.clear();book.close();register.close();shown=null;
+  document.body.classList.remove('in-class');clockLabel.hidden=true;$('mainTitle').textContent='Before the bell';
+ }
+ function next(){
+  if(state.ended||(lesson&&!paper.done))return;
+  book.close();register.close();shown=null;
+  if(state.slot===periods.length-1){state.ended=true;state.seconds=duration();savePlace();updateClock();teacher.setBoard('Dismissal',['Work filed. Have a good afternoon.'],dayLabel(state.day));teacher.speak('You are dismissed. Have a good afternoon, class.',sound());bell();front();return}
+  state.slot++;state.seconds=0;savePlace();enterPeriod();
+ }
+ function tick(now){
+  if(!active||state.ended||document.hidden||register.open||(book.open&&(shown?.practice||shown?.archived))){lastTime=null;return}
+  if(lastTime!==null&&state.seconds<duration())state.seconds=Math.min(duration(),state.seconds+Math.min(1,(now-lastTime)/1000)*state.pace);
+  lastTime=now;updateClock();
+  if(state.seconds>=duration()&&!paper.bellRang){
+   paper.bellRang=true;savePaper();savePlace();
+   if(!lesson||paper.done){next();return}
+   bell();teacher.speak('Pencils down for a moment. Finish the question you’re on, then check the rest of your page.',sound());front();
+   if(book.open&&shown&&!shown.archived){$('bookNotice').textContent='The bell rang. Finish your page at your own pace.'}
+  }
+  if(now-lastStore>5000){savePlace();lastStore=now}
+ }
+ document.addEventListener('visibilitychange',()=>{lastTime=null;if(active)savePlace()});window.addEventListener('pagehide',()=>{if(active)savePlace()});
+ function closeBook(){book.close();shown=null;front();refreshWhenOutside()}
+ function openBook(day=state.day,slot=state.slot,archived=false,practice=false,legacy=false){
+  register.close();
+  if(oldFiledPeriod&&active&&!practice&&!archived&&day===state.day&&slot===state.slot){archived=true;legacy=true}
+  const same=active&&day===state.day&&slot===state.slot&&!legacy&&!oldFiledPeriod;
+  const p=(!archived&&same)?paper:read(fileKey(day,slot,legacy),archived?null:freshPaper());
+  const l=filedLesson(assignment(day,slot,legacy),p);if(!l||!p)return;
+  if(!archived&&!p.done&&!write('bookmark',{day,slot,practice}))storageWarn=true;
+  shown={day,slot,l,p,archived,practice,spread:archived?0:Math.min(Math.floor((l.items.length-1)/pageSize),Number(p.lastSpread)||0),checked:!!p.reviewReady};
+  bookView();if(!book.open)book.showModal();book.scrollTop=0;
+ }
+ book.addEventListener('cancel',()=>{shown=null;front();refreshWhenOutside()});
+ function bookView(focusWork=false){
+  const {l,p,archived,spread,day,slot,practice}=shown,locked=p.done||archived;
+  const saveLabel=el('small',undefined,'save-state');
+  const stored=!!read(fileKey(day,slot),null);
+  saveLabel.textContent=storageWarn?'Saving unavailable on this device':stored?'Saved on this device':'Answers save on this device';
+  const save=()=>{
+   const ok=write(fileKey(day,slot),p);
+   storageWarn=!ok;
+   saveLabel.textContent=ok?'Saved on this device':'Could not save. Keep this page open and try again.';
+   return ok;
+  };
+  book.replaceChildren();dialogTop(book,dayLabel(day)+' · '+l.book+' · Page '+l.page,l.title,closeBook);
+  const saveBar=el('div',undefined,'save-bar');saveBar.append(saveLabel);
+  if(!locked)saveBar.append(action('Save & close',()=>{
+   if(!save())return;
+   if(active&&!savePlace())return;
+   closeBook()
+  },true));
+  book.append(saveBar);
+  const wrap=el('div',undefined,'book-spread'),source=el('section',undefined,'book-source'),work=el('section',undefined,'book-work');
+  const jump=action('Go to my notebook',()=>{work.tabIndex=-1;work.focus();work.scrollIntoView({block:'start'})},true);jump.classList.add('jump-work');source.append(jump);
+  source.append(el('small','At the chalkboard'),el('h3','Mrs. Ellis'),el('p',l.intro));
+  if(l.reader){
+   const r=l.reader, pageLabel=(String(r.pages).includes('–')?'pp. ':'p. ')+r.pages;
+   source.append(el('h4',r.book),el('p',(revisedDayOne(day,slot)?'Chapter 1 · ':'')+r.chapter+' · '+pageLabel));
+   for(const [label,url] of [['Open student book · '+pageLabel,r.pdf],[r.focus,r.focusUrl]]){
+    if(!url||!label)continue;
+    const link=el('a',label);link.href=url;link.target='_blank';link.rel='noopener';source.append(link)
+   }
+   source.append(el('p',r.plan,'reader-plan'));
+  }
+  if(l.passage)source.append(el('p',l.passage,'example'));
+  if(l.example)source.append(el('h4','Watch this example'),el('p',l.example));
+  if(l.steps){
+   source.append(el('h4',l.activity));
+   for(const [title,record] of l.steps){
+    const step=el('details'),summary=el('summary',title);
+    step.open=!!p.steps?.[title];
+    step.append(summary,el('p',record));
+    step.ontoggle=()=>{if(!locked&&step.isConnected&&!!p.steps?.[title]!==step.open){p.steps={...p.steps,[title]:step.open};save()}};
+    source.append(step)
+   }
+  }
+  if(l.boardPractice){
+   const g=l.boardPractice,box=el('fieldset',undefined,'board-practice'),result=el('p','','feedback');
+   box.append(el('legend','Try it at the board'),el('p',g.q));
+   result.setAttribute('aria-live','polite');
+   const mark=()=>{result.textContent=p.boardChoice?(p.boardChoice===g.answer?'Correct. ':'Try again. ')+g.hint:''};
+   for(const choice of g.choices){
+    const option=action(choice,()=>{p.boardChoice=choice;save();mark()},true);
+    option.disabled=locked;box.append(option)
+   }
+   mark();box.append(result);source.append(box)
+  }
+  if(periods[slot].key==='composition'&&(day-1)%5){
+   const drafts=el('details');drafts.append(el('summary','My earlier writing this week'));
+   let count=0;
+   for(let prev=day-(day-1)%5;prev<day;prev++){
+    const entry=read(fileKey(prev,slot),null)?.answers?.[0];
+    if(entry?.trim()){drafts.append(el('h4',dayLabel(prev)),el('p',entry));count++}
+   }
+   if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
+   source.append(drafts)
+  }
+  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.passage,l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
+  const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
+  wrap.append(source,work);book.append(wrap);
+  if(l.together&&!p.guidedOK&&!locked){
+   work.append(el('small','Guided practice'),el('h3','Try one with me'),el('p',l.together.q));
+   const id='guidedAnswer',label=el('label','Your answer','qfield'),input=el('input');input.id=id;input.value=p.guided||'';label.append(input);
+   input.oninput=()=>{p.guided=input.value;save()};
+   const feedback=el('p','','feedback');feedback.setAttribute('role','status');
+   const check=()=>{if(matches(input.value,l.together.answer)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
+   work.append(label,action('Check with Mrs. Ellis',check),feedback);if(practice)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));input.onkeydown=e=>{if(e.key==='Enter')check()};return;
+  }
+  const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
+  work.append(el('small',(locked?'Filed work':'Alex’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
+  for(let i=start;i<end;i++){
+   const item=l.items[i],group=el('div',undefined,'qfield'),label=el('label',(i+1)+'. '+item.q);
+   const input=el(item.choices?'select':item.answer===undefined?'textarea':'input');
+   if(item.choices){input.append(new Option('Choose an answer',''));for(const value of item.choices)input.append(new Option(value,value))}
+   input.value=p.answers[i]||'';input.disabled=locked;input.onfocus=()=>{shown.lastQuestion=i};
+   label.append(input);group.append(label);work.append(group);
+   input.oninput=()=>{p.answers[i]=input.value;p.review=false;save();const cb=$('reviewTick');if(cb)cb.checked=false};
+   if(item.rubric)group.append(el('span','Look for: '+item.rubric,'rubric'));
+   if(locked||shown.checked){
+    let msg='';
+    if(!input.value.trim())msg='Write your answer here.';
+    else if(item.answer!==undefined)msg=matches(input.value,item.answer,periods[slot].key)?'✓ Checked':'Try again. '+(item.hint||'Read the question and compare your answer with the example.');
+    else if(p.reviewReady||locked)msg='Compare with this example: '+(item.model||item.rubric);
+    if(msg)group.append(el('span',msg,'feedback'))
+   }
+  }
+  const nav=el('div',undefined,'book-nav');
+  function spreadTo(page){shown.spread=page;if(!locked){p.lastSpread=page;save()}bookView(true)}
+  if(start)nav.append(action('Previous problems',()=>spreadTo(spread-1),true));
+  if(end<n)nav.append(action('Next problems',()=>spreadTo(spread+1)));
+  work.append(nav);
+  const status=el('p','','day-status');status.setAttribute('role','status');work.append(status);
+  if(!locked){
+   const evaluated=l.items.some(it=>it.answer===undefined);
+   work.append(action('Raise my hand',()=>{
+    const i=shown.lastQuestion>=start&&shown.lastQuestion<end?shown.lastQuestion:start;
+    const it=l.items[i],help='For question '+(i+1)+', '+(it.hint||it.rubric||'read the example again and try its first step.').replace(/^./,c=>c.toLowerCase());
+    status.textContent='Mrs. Ellis: '+help;teacher.speak(help,sound());
+   },true));
+   if(p.reviewReady&&evaluated){
+    const lab=el('label',undefined,'day-check'),cb=el('input');cb.type='checkbox';cb.id='reviewTick';cb.checked=p.review;
+    cb.onchange=()=>{p.review=cb.checked;save()};lab.append(cb,document.createTextNode('I reread my written answers and checked them against Mrs. Ellis’s examples.'));work.append(lab)
+   }
+   work.append(action(p.reviewReady?'Hand in assignment':'Check my work',()=>{
+    const wrong=l.items.findIndex((it,i)=>!String(p.answers[i]||'').trim()||(it.answer!==undefined&&!matches(p.answers[i],it.answer,periods[slot].key)));
+    shown.checked=true;
+    if(wrong!==-1){shown.spread=Math.floor(wrong/pageSize);p.lastSpread=shown.spread;p.reviewReady=false;p.review=false;save();bookView(true);$('bookNotice').textContent='Check question '+(wrong+1)+' before handing this in.';return}
+    if(evaluated&&(!p.reviewReady||!p.review)){p.reviewReady=true;save();bookView(true);$('bookNotice').textContent='Read the examples, revise if you like, then tick the review box.';return}
+    if(l.reader?.extraItems?.length)p.bookEdition=1;
+    p.done=true;if(!save()){p.done=false;status.textContent='Your work could not be filed. Keep the page open and try again.';return}
+    const last=read('bookmark',null);
+    if(last?.day===day&&last.slot===slot)write('bookmark',null);
+    teacher.speak(evaluated?'Thank you, Alex. Put your writing in your folder.':'That checks out, Alex. File your page.',sound());closeBook();if(!practice&&active&&state.seconds>=duration())next();
+   }));
+  }else{
+   status.textContent='Filed in your class folder.';work.append(action('Close book',closeBook,true));
+  }
+  if(practice||archived)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));
+  if(focusWork){work.tabIndex=-1;work.focus({preventScroll:true});if(matchMedia('(max-width:650px)').matches)work.scrollIntoView({block:'start'})}
+ }
+ function schedule(day=state.day){
+  if(typeof day!=='number')day=state.day;
+  if(book.open)book.close();register.replaceChildren();
+  dialogTop(register,'Maple Grove School',dayLabel(day),()=>register.close());
+  const roll=el('div',undefined,'roll'),opts=el('div',undefined,'day-options');
+  const recent=pendingBook();
+  if(recent)roll.append(action('Resume '+periods[recent.slot].label+' · Day '+recent.day,()=>openBook(recent.day,recent.slot,false,!active||recent.practice||state.day!==recent.day||state.slot!==recent.slot)));
+  const week=el('select'),weekday=el('select');
+  week.setAttribute('aria-label','School week');weekday.setAttribute('aria-label','School day');
+  const chosenWeek=Math.ceil(day/5),chosenWeekday=(day-1)%5;
+  for(let i=1;i<=36;i++)week.append(new Option('Week '+i,i));
+  for(const [i,name] of ['Monday','Tuesday','Wednesday','Thursday','Friday'].entries())weekday.append(new Option(name,i));
+  week.value=String(chosenWeek);weekday.value=String(chosenWeekday);
+  week.onchange=weekday.onchange=()=>schedule((Number(week.value)-1)*5+Number(weekday.value)+1);
+  opts.append(week,weekday);
+  const pace=el('select');pace.setAttribute('aria-label','School clock speed');pace.append(new Option('Real-time periods','1'),new Option('6× school clock','6'));pace.value=state.pace;pace.onchange=()=>{state.pace=Number(pace.value);savePlace()};opts.append(pace);roll.append(opts);
+  const list=el('ol');periods.forEach((p,i)=>{
+   const li=el('li'),isCurrent=day===state.day&&i===state.slot&&!state.ended;
+   if(isCurrent)li.className='current';
+   li.append(el('time',clock(p.start)+'–'+clock(p.start+p.length)),el('span',p.label));
+   const saved=read(fileKey(day,i),null),links=el('div',undefined,'period-links');
+   if(p.book&&saved?.done){
+    links.append(action('Filed work',()=>openBook(day,i,true),true));
+   }else if(readerSlot(day,i)){
+    links.append(action('Open '+p.label.toLowerCase()+' lesson',()=>openBook(day,i,false,true),true));
+   }else{
+    links.append(el('span',isCurrent?'In class':p.length+' min','saved-label'));
+   }
+   if(revisedDayOne(day,i)&&read(fileKey(day,i,true),null))links.append(action('Earlier notebook',()=>openBook(day,i,true,false,true),true));
+   li.append(links);
+   list.append(li)
+  });
+  const backups=el('a','Back up or restore progress');backups.href='progress.html';
+  roll.append(list,backups,el('p','The daily assignments and Mrs. Ellis’s dialogue were written for this classroom. Linked student books are modern resources.','rubric'));register.append(roll);if(!register.open)register.showModal();
+ }
+ function openReader(key,day=1){
+  if(!Number.isInteger(day)||day<1||day>180)return;
+  const slot=periods.findIndex(p=>p.key===key);
+  if(slot>=0&&readerSlot(day,slot))openBook(day,slot,false,true)
+ }
+ return {start,leave,tick,schedule,front,openReader,resumeBook,
+  get resumeTarget(){return pendingBook()},
+  get placeLabel(){return 'Day '+state.day+' · '+(state.ended?'Dismissal':periods[state.slot].label)},
+  get active(){return active},get started(){return !!read('place',null)||!!read(fileKey(1,0),null)},get listening(){return active&&(!lesson||performance.now()<teachingUntil&&!book.open)},soundChanged(){if(active){if(sound())announce();else teacher.speak('',false)}},openDesk(){if(active&&!state.ended&&lesson&&(current.key!=='opening'||paper.present)&&!book.open){openBook();return true}return false}};
+}

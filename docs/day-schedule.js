@@ -1,0 +1,58 @@
+import {arithmetic} from './day-arithmetic.js';
+import {firstReaders} from './day-one-readers.js';
+import {mathReading} from './math-readers.js';
+import {englishReading} from './english-readers.js';
+import {boardPractice} from './grammar-board.js';
+import {subjectLesson} from './day-subjects.js';
+
+export const periods=[
+ ['opening','Morning meeting',15,'Morning notebook'],
+ ['math','Arithmetic',50,'Arithmetic'],
+ ['reading','Reading',45,'Fifth Grade Reader'],
+ ['recess','Morning recess',15,''],
+ ['grammar','Grammar',25,'English Grammar'],
+ ['composition','Composition',35,'Composition Notebook'],
+ ['history','History',40,'History & Geography'],
+ ['lunch','Lunch and recess',35,''],
+ ['science','Science',40,'Elementary Science'],
+ ['special','Specials',30,'Activity Book'],
+ ['closing','Pack up',15,'']
+].map(([key,label,length,book],i,all)=>({key,label,length,book,start:495+all.slice(0,i).reduce((n,p)=>n+p[2],0)}));
+export function clock(min){
+ const m=Math.floor(min);return ((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0');
+}
+export function dayLabel(d){
+ return ['Monday','Tuesday','Wednesday','Thursday','Friday'][(d-1)%5]+' · Week '+Math.ceil(d/5);
+}
+export function assignment(day,index,legacy=false){
+ const p=periods[index],week=Math.ceil(day/5),weekday=(day-1)%5;
+ if(!p.book)return null;
+ const firstPage={opening:1,math:8,reading:6,grammar:10,composition:3,history:4,science:12,special:1};
+ const reader=day===1&&!legacy&&firstReaders[p.key];
+ const data=reader||(p.key==='math'?arithmetic(week,weekday):subjectLesson(p.key,week,weekday));
+ const source=p.key==='math'?mathReading(week,weekday,data):['grammar','composition'].includes(p.key)?englishReading(p.key,week,weekday,data):null;
+ const extension=source?{reader:source,steps:source.steps,activity:source.activity}:{};
+ if(p.key==='grammar')extension.boardPractice=boardPractice(data.title,week,weekday);
+ return {...data,...extension,title:data.title||p.label,board:data.board||data.example,book:p.book,page:firstPage[p.key]+2*(day-1),items:source?.extraItems?.length?[...data.items,...source.extraItems]:data.items};
+}
+const clean=value=>String(value).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[−–]/g,'-').replace(/(?<=\d),(?=\d{3}\b)/g,'').replace(/\s+/g,' ');
+function numeric(s){
+ const m=/^(-?)(?:(\d+) )?(\d+)\s*\/\s*(\d+)$/.exec(s);
+ if(m&&+m[4])return (m[1]?-1:1)*(Number(m[2]||0)+Number(m[3])/Number(m[4]));
+ if(/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return Number(s);
+ return NaN;
+}
+export function matches(input,expected,subject='math'){
+ // A final comma is incidental punctuation on a math answer.
+ const v=clean(subject==='math'?String(input).trimEnd().replace(/,$/,''):input);
+ if(!v)return false;
+ return [].concat(expected).some(a=>{
+  const k=clean(a);
+  if(subject==='grammar')return String(input).trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ')===String(a).trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+  if(v===k)return true;
+  if(subject!=='math')return false;
+  const compact=x=>x.replace(/(?<=\d),(?=\d)/g,'').replace(/\s*([+=×÷/:;°%-])\s*/g,'$1');
+  if(compact(v)===compact(k))return true;
+  return Math.abs(numeric(v)-numeric(k))<1e-8;
+ });
+}
