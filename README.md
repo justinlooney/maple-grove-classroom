@@ -4,7 +4,9 @@ A fictional fifth-grade classroom set in 1988–89. Walk to a desk, follow a 180
 
 ## GitHub Pages
 
-In the repository settings, open **Pages**, choose **Deploy from a branch**, select **main** and **/docs**, then save. Everything the browser needs is in `docs/`.
+[Open the classroom](https://justinlooney.github.io/maple-grove-classroom/). GitHub Pages serves the root of the `gh-pages` branch. The source site lives in `docs/` on `main`.
+
+To publish future changes directly from `main`, open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/docs**, then save.
 
 ## Saved work
 
