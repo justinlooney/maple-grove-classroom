@@ -22,9 +22,18 @@ body.in-class #tray{width:min(465px,calc(100vw - 24px))}
 #periodClock[hidden]{display:none}.book-source button+button{margin-left:5px}
 .jump-work{display:none}@media(max-width:650px){.jump-work{display:block;float:right;margin:0 0 8px 10px}}
 
-.day-dialog a {
-  color: #fff;
-  background-color: #304c3e;
+.day-dialog a:any-link {
+  background: #fffdf5;
+  color: #17241d;
+  border: 1px solid #726e60;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.day-dialog a:focus-visible {
+  outline: 3px solid #2852a0;
+  outline-offset: 2px;
 }
 .book-source a{display:block;width:fit-content;margin:.5em 0;text-decoration:underline;text-underline-offset:2px}
 .book-source .reader-plan{margin:1em 0;color:#4e5949;font:14px/1.5 system-ui}
