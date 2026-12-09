@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, html
+import re, html, json
 from xml.sax.saxutils import escape
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -7,6 +7,9 @@ from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 root=Path(__file__).resolve().parents[2]
 out=root/'docs'
+# Read the same ordered daily readings that the classroom imports.
+bible=json.loads((out/'bible-days.js').read_text().strip().removeprefix('export const bibleDays = ').removesuffix(';'))
+assert len(bible)==180
 weeks=[]
 for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')[1:]:
     lines=block.strip().splitlines()
@@ -29,7 +32,7 @@ intro=[
 ('An easy way to check progress','Use the weekly check independently and ask for an explanation. If the idea is shaky, use a drawing or physical model, then try a new example the next day. If it is secure, ask the student to invent a problem and its answer. Save the first and revised attempts. At weeks 9, 18, 27 and 36 use the mixed check and a project conference.'),
 ('What to keep at your desk','Pencil, eraser, lined and squared paper, folder, ruler with inches and centimeters, protractor, clock face, atlas or outline maps and a student dictionary. Borrow an encyclopedia, age-appropriate biographies and library books. Use beans, paper clips, cups, clay, counters, cardboard, string and ordinary paper for models. A clock, drawing or supplied sample data can stand in for equipment.'),
 ('A shelf for longer reading','Suggested read-alouds available by 1988 include Charlotte’s Web by E. B. White for character and motive, The Hundred Dresses by Eleanor Estes for point of view, and The Phantom Tollbooth by Norton Juster for wordplay. Read a chapter at a time over several weeks. Ask for a prediction, a line that supports it, and a revision after the next chapter.'),
-('Faith and special subjects','Use the weekly Bible reference for a short reading, discussion and a Friday example of the idea in action. In art, practice line, shading, proportion and captions through the maps and sketches. In music, clap a steady beat, echo four-beat rhythms and sing or listen for changes in tempo. In PE, rotate throwing and catching, footwork and cooperative relay games. In health, discuss sleep, handwashing, fair play and balanced meals.'),
+('Faith and special subjects','Each morning has a King James Bible reading, a question to discuss and a notebook assignment. Read for about five minutes, discuss for five, then write for five. The classroom includes the passage and an example response. In art, practice line, shading, proportion and captions through the maps and sketches. In music, clap a steady beat, echo four-beat rhythms and sing or listen for changes in tempo. In PE, rotate throwing and catching, footwork and cooperative relay games. In health, discuss sleep, handwashing, fair play and balanced meals.'),
 ]
 checks=[
 ('Week 9 • The flight log',[
@@ -77,8 +80,11 @@ for n,title,story,tasks,q,key,faith in weeks:
         parts.append(f'<h2 class="quarter" id="quarter{ix+1}">Quarter {ix+1} · {quarters[ix]}</h2>')
     parts.append(f'<details id="week{n}"><summary>Week {n} · <strong>{H(title)}</strong></summary><blockquote>{H(story)}</blockquote>')
     for j,t in enumerate(tasks):
-        parts.append(f'<h3>{days[j]} · Day {(n-1)*5+j+1}</h3><dl>'+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects,t))+'</dl>')
-    parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','<p><b>Bible and reflection</b> · '+H(faith)+'</p></details>'])
+        day=(n-1)*5+j+1
+        lesson=bible[day-1]
+        bible_entry=f'<dt>Bible and reflection</dt><dd><a href="index.html?lesson=opening&amp;day={day}">{H(lesson["title"])}</a> · {H(lesson["reference"])}<br>{H(lesson["question"])}</dd>'
+        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects,t))+'</dl>')
+    parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','</details>'])
 parts.append('<h2 id="checks">Quarter checks</h2>')
 for title,items in checks:
     parts.append('<details><summary><strong>'+H(title)+'</strong></summary>')
@@ -131,11 +137,13 @@ for n,title,story,tasks,q,key,faith in weeks:
     y=paragraph(escape(story),44,y,524,12,15.2,'Times-Italic')-12
     for j,t in enumerate(tasks):
         y=paragraph(f'{days[j]}  ·  Day {(n-1)*5+j+1}',44,y,524,12.2,15,'Helvetica-Bold',green)-2
+        lesson=bible[(n-1)*5+j]
+        y=paragraph('<b>Bible</b>  '+escape(lesson['reference']+' · '+lesson['title']),44,y,524,10,12.7)-1
         for tag,task in zip(['Math','English','Inquiry'],t):
             y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,10,12.7)-1
         y-=6
     y=paragraph('<b>Friday check</b>  '+escape(q)+'  <i>'+escape(key)+'</i>',44,y-2,524,10,13)-6
-    y=paragraph('<b>Bible and reflection</b>  '+escape(faith),44,y,524,10,13);end(y)
+    end(y)
 for i in range(2):
     y=head('ASSESSMENT  /  ASK BEFORE SHOWING THE KEY','Quarter checks and answers')
     if not i:bookmark('Quarter checks','checks')
