@@ -1,3 +1,4 @@
+import {extendLesson} from './workshop-course.js';
 import {firstReaders} from './day-one-readers.js';
 import {scienceUnits} from './science-units.js';
 
@@ -17,7 +18,7 @@ function revisit(target){
   return question(record,target,'From page '+target+'. '+record.evidence+' ');
 }
 
-export function scienceCourse(day){
+function baseLesson(day){
   const {unit,record}=scienceDay(day);
   const reader={book:'Fifth-Grade Science Fieldbook',chapter:unit.unit,pages:String(day),pdf:'science-book.html?day='+day,
     plan:'7 min read and discuss · 5 min teacher example · 16 min investigation · 8 min notebook · 4 min review'};
@@ -40,3 +41,5 @@ export function scienceCourse(day){
       ['Continue the unit investigation',unit.workshop]],
     items};
 }
+
+export function scienceCourse(day){return extendLesson(baseLesson(day),'science',day)}

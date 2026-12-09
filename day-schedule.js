@@ -1,3 +1,5 @@
+import {literature} from './literature-course.js';
+import {special} from './workshop-course.js';
 import {historyCourse} from './history-course.js';
 import {englishLesson} from './english-course.js';
 import {scienceCourse} from './science-course.js';
@@ -45,6 +47,7 @@ export function assignment(day,index,legacy=false){
  const p=periods[index],week=Math.ceil(day/5),weekday=(day-1)%5;
  if(!p.book)return null;
  const firstPage={opening:1,math:8,reading:6,grammar:10,composition:3,history:4,science:12,special:1};
+ if(!legacy&&['reading','special'].includes(p.key))return {...(p.key==='reading'?literature(day):special(day)),book:p.book,page:firstPage[p.key]+2*(day-1)};
  if(!legacy&&['grammar','composition'].includes(p.key))return {...englishLesson(day,p.key),book:p.book,page:firstPage[p.key]+2*(day-1)};
  if(p.key==='history'&&!legacy)return {...historyCourse(day),book:p.book,page:firstPage.history+2*(day-1)};
  if(p.key==='science'&&!legacy)return {...scienceCourse(day),book:p.book,page:firstPage.science+2*(day-1)};

@@ -20,6 +20,7 @@ byId('solution').textContent=lesson.together.hint+' Answer: '+getAnswer(lesson.t
 byId('activity').textContent=lesson.steps[0][1];
 byId('work').href='index.html?lesson=math&day='+day;
 drawModel(byId('visual'),lesson.skill);
+if(lesson.workshopTitle){const [heading,body]=lesson.steps.at(-1);byId('activity').after(el('h3',heading),el('p',body))}
 if(lesson.reader.focusUrl)byId('extra').append(link(lesson.reader.focus,lesson.reader.focusUrl));
 for(const p of lesson.items){
   byId('problems').append(el('li',p.q));

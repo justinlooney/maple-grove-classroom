@@ -1,3 +1,6 @@
+import {evidenceLab} from './evidence-lab.js';
+import {readerPanels} from './reader-panels.js';
+import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 
 const $=id=>document.getElementById(id);
@@ -23,12 +26,12 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition','history','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
- const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition','history','science'].includes(periods[slot].key);
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','reading','grammar','composition','history','science','special'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
+ const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','reading','grammar','composition','history','science','special'].includes(periods[slot].key);
  const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
- function keepsEarlierDraft(day,slot){return ['math','grammar','composition'].includes(periods[slot].key)||(['history','science'].includes(periods[slot].key)&&day>1)}
+ function keepsEarlierDraft(day,slot){return ['math','reading','grammar','composition','special'].includes(periods[slot].key)||(['history','science'].includes(periods[slot].key)&&day>1)}
  function useEarlierDraft(day,slot){
   if(!keepsEarlierDraft(day,slot)||read(fileKey(day,slot),null))return false;
   const prior=read(fileKey(day,slot,true),null);
@@ -43,7 +46,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   // Older versions saved the notebook but did not record which book was open.
   const legacy=useEarlierDraft(state.day,state.slot);
   const currentPaper=read(fileKey(state.day,state.slot,legacy),null);
-  if(!state.ended&&currentPaper&&!currentPaper.done&&(currentPaper.guided||currentPaper.guidedOK||Object.keys(currentPaper.answers||{}).length)){
+  if(!state.ended&&currentPaper&&!currentPaper.done&&(currentPaper.guided||currentPaper.guidedOK||currentPaper.flightCode||Object.keys(currentPaper.answers||{}).length)){
    return {day:state.day,slot:state.slot,practice:false,legacy};
   }
   return null;
@@ -57,6 +60,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  function savePaper(){if(!write(fileKey(state.day,state.slot,oldFiledPeriod),paper))storageWarn=true}
  function duration(){return current.length*60}
  function filedLesson(l,p){
+  if(l?.originalItemCount&&p?.done&&!p.workshopEdition)l={...l,items:l.items.slice(0,l.originalItemCount)};
   if(l?.reader?.extraItems?.length&&p?.done&&!p.bookEdition){
    return {...l,items:l.items.slice(0,-l.reader.extraItems.length)}
   }
@@ -76,6 +80,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(!lesson)return breaks[current.key];
   if(current.key==='opening'&&!oldFiledPeriod)return 'Open your morning notebook to page '+lesson.page+'. Our Bible lesson today is “'+lesson.title+'.”';
   if(current.key==='opening')return 'Good morning, class. Find your seat and put a pencil on your desk. Open your morning notebook to page '+lesson.page+' and we’ll begin.';
+  if(lesson.workshopTitle)return 'Open your '+lesson.reader.book+' to page '+lesson.reader.pages+'. Today our workshop is '+lesson.workshopTitle+'. Read the case, work through the example and record your evidence.';
   if(lesson.reader&&['math','grammar','composition'].includes(current.key)){
    const r=lesson.reader, task={math:'Work the example with me, then do problems 1 through '+lesson.items.length+' in your arithmetic notebook.',grammar:'Try the sentence at the board, then open your grammar notebook.',composition:'Read the model with me, then start today’s writing in your composition notebook.'}[current.key];
    return 'Open '+r.book+' to '+(String(r.pages).includes('–')?'pages ':'page ')+r.pages+'. '+task;
@@ -206,8 +211,12 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }
    source.append(el('p',r.plan,'reader-plan'));
   }
-  if(l.passage){for(const paragraph of l.passage.split('\n\n'))source.append(el('p',paragraph,'example'))}
+  if(l.passage){for(const paragraph of l.passage.split('\n\n')){const block=el('p',paragraph,'example');if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';source.append(block)}}
   for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';source.append(a)}
+  if(!legacy&&periods[slot].key==='science')evidenceLab(source,day);
+  if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
+  if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
+  if(l.dialog)spanishAudio(source,l.dialog);
   if(l.example)source.append(el('h4','Watch this example'),el('p',l.example));
   if(l.steps){
    source.append(el('h4',l.activity));
@@ -287,6 +296,15 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(end<n)nav.append(action('Next problems',()=>spreadTo(spread+1)));
   work.append(nav);
   const status=el('p','','day-status');status.setAttribute('role','status');work.append(status);
+  if(!legacy&&day%45===0&&['reading','math','composition','history','science'].includes(periods[slot].key)){
+   const marks=el('details'),heading=el('summary','Quarter portfolio review');marks.append(heading,el('p','Choose a mark for each part after reviewing the independent work. You or a teacher can record this review. Marks save on this device.'));
+   for(const key of ['Accuracy','Evidence','Explanation']){
+    const label=el('label',key+' '),select=el('select');
+    for(const option of ['Unscored','0 · Still developing','1 · Partial','2 · Demonstrated'])select.add(new Option(option,option));
+    select.value=p.portfolio?.[key]||'Unscored';select.onchange=()=>{p.portfolio={...p.portfolio,[key]:select.value};save()};label.append(select);marks.append(label,el('br'));
+   }
+   work.append(marks);
+  }
   if(!locked){
    const evaluated=l.items.some(it=>it.answer===undefined);
    work.append(action('Raise my hand',()=>{
@@ -304,6 +322,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     if(wrong!==-1){shown.spread=Math.floor(wrong/pageSize);p.lastSpread=shown.spread;p.reviewReady=false;p.review=false;save();bookView(true);$('bookNotice').textContent='Check question '+(wrong+1)+' before handing this in.';return}
     if(evaluated&&(!p.reviewReady||!p.review)){p.reviewReady=true;save();bookView(true);$('bookNotice').textContent='Read the examples, revise if you like, then tick the review box.';return}
     if(l.reader?.extraItems?.length)p.bookEdition=1;
+    if(l.originalItemCount)p.workshopEdition=1;
     p.done=true;if(!save()){p.done=false;status.textContent='Your work could not be filed. Keep the page open and try again.';return}
     const last=read('bookmark',null);
     if(last?.day===day&&last.slot===slot)write('bookmark',null);

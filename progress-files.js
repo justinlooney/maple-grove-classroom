@@ -5,7 +5,7 @@ const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
 function known(key){
  const p=paperPattern.exec(key);
- return special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','4','5','6','8'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
+ return special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
 function valid(key,value){
  if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
@@ -47,7 +47,7 @@ export function summary(entries){
  const papers=Object.keys(entries).filter(k=>paperPattern.test(k));
  const saved=papers.map(k=>JSON.parse(entries[k]));
  const filed=saved.filter(p=>p.done).length;
- const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||Object.keys(p.answers||{}).length)).length;
+ const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||p.flightCode||Object.keys(p.answers||{}).length)).length;
  return [place?'School day '+place.day:null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null].filter(Boolean).join(' · ');
 }
 export function restoreBackup(storage,payload){
