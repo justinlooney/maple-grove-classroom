@@ -23,24 +23,25 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||periods[slot].key==='math'||(day>2&&periods[slot].key==='opening');
- const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition'].includes(periods[slot].key);
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
+ const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition','science'].includes(periods[slot].key);
  const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
- function useEarlierMathDraft(day,slot){
-  if(periods[slot].key!=='math'||read(fileKey(day,slot),null))return false;
+ function keepsEarlierDraft(day,slot){return periods[slot].key==='math'||(periods[slot].key==='science'&&day>1)}
+ function useEarlierDraft(day,slot){
+  if(!keepsEarlierDraft(day,slot)||read(fileKey(day,slot),null))return false;
   const prior=read(fileKey(day,slot,true),null);
   return !!(prior&&!prior.done&&(prior.guided||prior.guidedOK||Object.keys(prior.answers||{}).length));
  }
  function pendingBook(){
   const bookmark=read('bookmark',null);
   if(bookmark&&Number.isInteger(bookmark.day)&&bookmark.day>=1&&bookmark.day<=180&&periods[bookmark.slot]?.book){
-   const legacy=bookmark.legacy ?? useEarlierMathDraft(bookmark.day,bookmark.slot);
+   const legacy=bookmark.legacy===true||useEarlierDraft(bookmark.day,bookmark.slot);
    if(!read(fileKey(bookmark.day,bookmark.slot,legacy),{})?.done)return {...bookmark,legacy};
   }
   // Older versions saved the notebook but did not record which book was open.
-  const legacy=useEarlierMathDraft(state.day,state.slot);
+  const legacy=useEarlierDraft(state.day,state.slot);
   const currentPaper=read(fileKey(state.day,state.slot,legacy),null);
   if(!state.ended&&currentPaper&&!currentPaper.done&&(currentPaper.guided||currentPaper.guidedOK||Object.keys(currentPaper.answers||{}).length)){
    return {day:state.day,slot:state.slot,practice:false,legacy};
@@ -65,7 +66,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   current=periods[state.slot];
   const saved=read(fileKey(state.day,state.slot),null);
   const earlier=revisedNotebook(state.day,state.slot)?read(fileKey(state.day,state.slot,true),null):null;
-  oldFiledPeriod=current.key==='math'?!!(!saved&&(earlier?.done||useEarlierMathDraft(state.day,state.slot))):!!(earlier?.done&&!saved?.done);
+  oldFiledPeriod=keepsEarlierDraft(state.day,state.slot)?!!(!saved&&(earlier?.done||useEarlierDraft(state.day,state.slot))):!!(earlier?.done&&!saved?.done);
   paper=oldFiledPeriod?earlier:saved??freshPaper();
   if(current.key==='opening'&&earlier?.present)paper.present=true;
   lesson=filedLesson(assignment(state.day,state.slot,oldFiledPeriod),paper);
@@ -198,7 +199,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   source.append(el('small','At the chalkboard'),el('h3','Mrs. Ellis'),el('p',l.intro));
   if(l.reader){
    const r=l.reader, pageLabel=(String(r.pages).includes('–')?'pp. ':'p. ')+r.pages;
-   source.append(el('h4',r.book),el('p',(revisedDayOne(day,slot)?'Chapter 1 · ':'')+r.chapter+' · '+pageLabel));
+   source.append(el('h4',r.book),el('p',(revisedDayOne(day,slot)&&periods[slot].key==='history'?'Chapter 1 · ':'')+r.chapter+' · '+pageLabel));
    for(const [label,url] of [['Open student book · '+pageLabel,r.pdf],[r.focus,r.focusUrl]]){
     if(!url||!label)continue;
     const link=el('a',label);link.href=url;link.target='_blank';link.rel='noopener';source.append(link)
@@ -332,8 +333,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(revisedNotebook(day,i)){
     const prior=read(fileKey(day,i,true),null);
     if(prior){
-     const resume=periods[i].key==='math'&&!prior.done;
-     links.append(action(resume?'Continue earlier math work':'Earlier notebook',()=>openBook(day,i,!resume,resume,true),true));
+     const resume=keepsEarlierDraft(day,i)&&!prior.done;
+     links.append(action(resume?'Continue earlier '+p.label.toLowerCase()+' work':'Earlier notebook',()=>openBook(day,i,!resume,resume,true),true));
     }
    }
    li.append(links);
