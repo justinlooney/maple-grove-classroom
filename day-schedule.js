@@ -3,10 +3,11 @@ import {firstReaders} from './day-one-readers.js';
 import {mathReading} from './math-readers.js';
 import {englishReading} from './english-readers.js';
 import {boardPractice} from './grammar-board.js';
+import {bibleDays} from './bible-days.js';
 import {subjectLesson} from './day-subjects.js';
 
 export const periods=[
- ['opening','Morning meeting',15,'Morning notebook'],
+ ['opening','Bible and morning meeting',15,'Morning notebook'],
  ['math','Arithmetic',50,'Arithmetic'],
  ['reading','Reading',45,'Fifth Grade Reader'],
  ['recess','Morning recess',15,''],
@@ -24,12 +25,24 @@ export function clock(min){
 export function dayLabel(d){
  return ['Monday','Tuesday','Wednesday','Thursday','Friday'][(d-1)%5]+' · Week '+Math.ceil(d/5);
 }
+function bibleLesson(day){
+ const lesson=bibleDays[day-1];
+ const welcome=day===1?'Good morning, Alex. Find your desk and set out your pencil. ':'';
+ return {
+  title:lesson.title,
+  board:lesson.reference+' · '+lesson.title,
+  intro:welcome+'Open your Bible to '+lesson.reference+'. '+lesson.discussion,
+  passage:lesson.reference+' · King James Version\n\n'+lesson.reading,
+  example:lesson.example,
+  items:[{q:lesson.question,rubric:'Answer the notebook question in your own words. Use a detail from today’s reading to explain your thinking.',model:lesson.example}]
+ };
+}
 export function assignment(day,index,legacy=false){
  const p=periods[index],week=Math.ceil(day/5),weekday=(day-1)%5;
  if(!p.book)return null;
  const firstPage={opening:1,math:8,reading:6,grammar:10,composition:3,history:4,science:12,special:1};
  const reader=day===1&&!legacy&&firstReaders[p.key];
- const data=reader||(p.key==='math'?arithmetic(week,weekday):subjectLesson(p.key,week,weekday));
+ const data=p.key==='opening'&&!legacy?bibleLesson(day):reader||(p.key==='math'?arithmetic(week,weekday):subjectLesson(p.key,week,weekday));
  const source=p.key==='math'?mathReading(week,weekday,data):['grammar','composition'].includes(p.key)?englishReading(p.key,week,weekday,data):null;
  const extension=source?{reader:source,steps:source.steps,activity:source.activity}:{};
  if(p.key==='grammar')extension.boardPractice=boardPractice(data.title,week,weekday);

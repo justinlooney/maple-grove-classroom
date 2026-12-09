@@ -23,8 +23,9 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition'].includes(periods[slot].key);
- const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedDayOne(day,slot)&&!legacy?':reader':'');
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||(day>2&&periods[slot].key==='opening');
+ const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition'].includes(periods[slot].key);
+ const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
  function pendingBook(){
@@ -56,14 +57,16 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  function loadPeriod(){
   current=periods[state.slot];
   const saved=read(fileKey(state.day,state.slot),null);
-  const earlier=revisedDayOne(state.day,state.slot)?read(fileKey(state.day,state.slot,true),null):null;
+  const earlier=revisedNotebook(state.day,state.slot)?read(fileKey(state.day,state.slot,true),null):null;
   oldFiledPeriod=!!(earlier?.done&&!saved?.done);
   paper=oldFiledPeriod?earlier:saved??freshPaper();
+  if(current.key==='opening'&&earlier?.present)paper.present=true;
   lesson=filedLesson(assignment(state.day,state.slot,oldFiledPeriod),paper);
   state.seconds=Math.max(0,Math.min(Number(state.seconds)||0,duration()));lastTime=null;lastLabel='';
  }
  function directions(){
   if(!lesson)return breaks[current.key];
+  if(current.key==='opening'&&!oldFiledPeriod)return 'Open your morning notebook to page '+lesson.page+'. Our Bible lesson today is “'+lesson.title+'.”';
   if(current.key==='opening')return 'Good morning, class. Find your seat and put a pencil on your desk. Open your morning notebook to page '+lesson.page+' and we’ll begin.';
   if(lesson.reader&&['math','grammar','composition'].includes(current.key)){
    const r=lesson.reader, task={math:'Work the example with me, then do problems 1 through '+lesson.items.length+' in your arithmetic notebook.',grammar:'Try the sentence at the board, then open your grammar notebook.',composition:'Read the model with me, then start today’s writing in your composition notebook.'}[current.key];
@@ -319,7 +322,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }else{
     links.append(el('span',isCurrent?'In class':p.length+' min','saved-label'));
    }
-   if(revisedDayOne(day,i)&&read(fileKey(day,i,true),null))links.append(action('Earlier notebook',()=>openBook(day,i,true,false,true),true));
+   if(revisedNotebook(day,i)&&read(fileKey(day,i,true),null))links.append(action('Earlier notebook',()=>openBook(day,i,true,false,true),true));
    li.append(links);
    list.append(li)
   });
