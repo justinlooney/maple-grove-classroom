@@ -20,6 +20,8 @@ def handbook_data(name, export):
 grammar=handbook_data('grammar-year.js','grammarYear')
 composition=handbook_data('composition-year.js','compositionYear')
 assert len(grammar)==len(composition)==36 and all(len(u['days'])==5 for u in grammar)
+history=handbook_data('history-units.js','historyUnits')
+assert len(history)==36 and all(len(u['days'])==5 for u in history)
 stages=['Plan','Draft','Develop','Revise','Publish']
 weeks=[]
 for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')[1:]:
@@ -83,7 +85,7 @@ H=html.escape
 def copy(items):
     return ''.join('<h3>'+H(a)+'</h3><p>'+H(b)+'</p>' for a,b in items)
 parts=['''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fifth-grade lesson book · Maple Grove</title><style>
-*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><p><a href="science-book.html#index">Fifth-grade science fieldbook and skills index</a></p><p><a href="english-book.html#index">Fifth-grade English handbook and skills index</a></p><nav aria-label="Lesson book sections">''']
+*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><p><a href="science-book.html#index">Fifth-grade science fieldbook and skills index</a></p><p><a href="english-book.html#index">Fifth-grade English handbook and skills index</a></p><p><a href="history-book.html#index">Fifth-grade history book, atlas and standards index</a></p><nav aria-label="Lesson book sections">''']
 parts += [''.join(f'<a href="#quarter{i}">Quarter {i}</a>' for i in range(1,5)),'<a href="#checks">Quarter checks</a><a href="#projects">Projects</a></nav><details><summary><strong>Teaching guide and first morning</strong></summary>'+copy(intro)+'</details>']
 for n,title,story,tasks,q,key,faith in weeks:
     if (n-1)%9==0:
@@ -98,10 +100,12 @@ for n,title,story,tasks,q,key,faith in weeks:
         math_entry=f'<dt>Arithmetic</dt><dd><a href="math-book.html?day={day}">{H(math_title)} · p. {day}</a> · <a href="index.html?lesson=math&amp;day={day}">Open notebook</a></dd>'
         science_title=H(science[n-1]['cases'][j]['title'])
         science_entry=f'<dt>Science</dt><dd><a href="science-book.html?day={day}">{science_title} · p. {day}</a> · <a href="index.html?lesson=science&amp;day={day}">Open notebook</a></dd>'
+        history_title=H(history[n-1]['days'][j]['title'])
+        history_entry=f'<dt>History &amp; geography</dt><dd><a href="history-book.html?day={day}">{history_title} · p. {day}</a> · <a href="index.html?lesson=history&amp;day={day}">Open notebook</a></dd>'
         english_entry=''
         for side,label,entry in [('grammar','Grammar',grammar[n-1]['days'][j]['title']),('composition','Composition',composition[n-1]['title']+' · '+stages[j])]:
             english_entry+=f'<dt>{label}</dt><dd><a href="english-book.html?subject={side}&amp;day={day}">{H(entry)} · p. {day}</a> · <a href="index.html?lesson={side}&amp;day={day}">Open notebook</a></dd>'
-        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+english_entry+science_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
+        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+english_entry+history_entry+science_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
     parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','</details>'])
 parts.append('<h2 id="checks">Quarter checks</h2>')
 for title,items in checks:
@@ -157,7 +161,7 @@ for n,title,story,tasks,q,key,faith in weeks:
         y=paragraph(f'{days[j]}  ·  Day {(n-1)*5+j+1}',44,y,524,12.2,15,'Helvetica-Bold',green)-2
         lesson=bible[(n-1)*5+j]
         y=paragraph('<b>Bible</b>  '+escape(lesson['reference']+' · '+lesson['title']),44,y,524,10,12.7)-1
-        for tag,task in zip(['Math','Reader','Inquiry'],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',*t[1:]]):
+        for tag,task in zip(['Math','Reader','History p. '+str((n-1)*5+j+1)],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',t[1],history[n-1]['days'][j]['title']]):
             y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,10,12.7)-1
         sc_day=(n-1)*5+j+1
         y=paragraph('<b>Science</b>  '+escape(science[n-1]['cases'][j]['title'])+f' (Fieldbook p. {sc_day}).',44,y,524,10,12.7)-1

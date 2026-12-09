@@ -23,12 +23,12 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
- const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition','science'].includes(periods[slot].key);
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition','history','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
+ const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition','history','science'].includes(periods[slot].key);
  const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
- function keepsEarlierDraft(day,slot){return ['math','grammar','composition'].includes(periods[slot].key)||(periods[slot].key==='science'&&day>1)}
+ function keepsEarlierDraft(day,slot){return ['math','grammar','composition'].includes(periods[slot].key)||(['history','science'].includes(periods[slot].key)&&day>1)}
  function useEarlierDraft(day,slot){
   if(!keepsEarlierDraft(day,slot)||read(fileKey(day,slot),null))return false;
   const prior=read(fileKey(day,slot,true),null);
