@@ -148,7 +148,7 @@ const weeks = [
     'A ride ends at 1:12 p.m. and took 47 minutes. Count backward in two jumps, crossing noon only if you need to.',
     'The bus departs at 11:54 a.m. and arrives at 12:31 p.m. Mark noon and write the duration in minutes.',
     'A visitor departs at 9:52, rides for 44 minutes and waits 15 more. Keep the ride and waiting intervals separate on your line.']],
-  ['Angles', 'C4.13 C4.14 C4.14 C4.14 C4.14', [
+  ['Angles', 'C4.13 C4.13 C4.13 C4.13 C4.13', [
     'Use a corner of paper as a 90-degree reference. Sketch an angle smaller than the corner and one larger but below a straight angle.',
     'Make a 90-degree angle with two pencils. Open it to about 120 degrees and describe how the angle’s name changes.',
     'Draw a straight line and a ray that splits one side into 65 degrees and a missing angle. Find the partner by subtracting from 180.',
@@ -202,7 +202,7 @@ const weeks = [
     'A recipe feeds four people using 3 cups of flour. Use a table for 4, 8 and 12 servings and find the cups needed for each.',
     'A soup for six people needs 2 cups of beans. Scale it for 18 people. Explain why the servings and beans must grow by the same factor.',
     'Write quantities for half, one and three batches of a recipe using 3/4 cup of rice per batch. Check the answers with repeated addition or halving.']],
-  ['Percents', 'A11.65 A11.65 A11.66 A11.65 A11.66', [
+  ['Percents', 'A11.65 A11.65 A11.65 A11.65 A11.65', [
     'Draw a ten-by-ten square and shade one row and eight more squares. Express the shaded amount as a fraction and a percent.',
     'Of 32 seats, 8 are filled. Show that the filled share is one quarter, then rename it as an amount per hundred.',
     'Find 75% of 48 by drawing four equal groups and shading three. Compare the answer with half of 48.',
@@ -228,7 +228,7 @@ const weeks = [
     'Design a box with volume 48 cubic units. Design a different box with the same volume. Include dimensions and explain how you checked both.']]
 ];
 
-function bookPage(code) {
+export function bookPage(code) {
   const match = /^(~)?(?:(A7|A9|A11|C4|E1)\.)?(\d+)$/.exec(code);
   const [, related, set, number] = match;
   const [book, file, offset] = publications[set || 'P'];
@@ -246,7 +246,7 @@ export function mathReading(week, weekday, lesson) {
     ? 'Use the linked page as related practice. Choose one example and describe how its diagram, units or calculation can help with today’s classroom problem.'
     : 'Open the linked page. Study a diagram or the first problem, then work through one example on your own paper. Write the page label beside it.';
   return {
-    book: page.book, chapter: topic, pages: page.page, pdf: page.pdf,
+    related: page.related, book: page.book, chapter: topic, pages: page.page, pdf: page.pdf,
     focus: 'Publisher’s free fifth-grade activities',
     focusUrl: 'https://www.mathlearningcenter.org/educators/free-resources/lessons-publications/bridges-1st-edition-activities/5',
     plan: '5 min mental warm-up · 10 min teacher example · 10 min book and discussion · 20 min notebook · 5 min exit check',

@@ -23,26 +23,33 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||(day>2&&periods[slot].key==='opening');
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||periods[slot].key==='math'||(day>2&&periods[slot].key==='opening');
  const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition'].includes(periods[slot].key);
  const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
+ function useEarlierMathDraft(day,slot){
+  if(periods[slot].key!=='math'||read(fileKey(day,slot),null))return false;
+  const prior=read(fileKey(day,slot,true),null);
+  return !!(prior&&!prior.done&&(prior.guided||prior.guidedOK||Object.keys(prior.answers||{}).length));
+ }
  function pendingBook(){
   const bookmark=read('bookmark',null);
   if(bookmark&&Number.isInteger(bookmark.day)&&bookmark.day>=1&&bookmark.day<=180&&periods[bookmark.slot]?.book){
-   if(!read(fileKey(bookmark.day,bookmark.slot),{})?.done)return bookmark;
+   const legacy=bookmark.legacy ?? useEarlierMathDraft(bookmark.day,bookmark.slot);
+   if(!read(fileKey(bookmark.day,bookmark.slot,legacy),{})?.done)return {...bookmark,legacy};
   }
   // Older versions saved the notebook but did not record which book was open.
-  const currentPaper=read(fileKey(state.day,state.slot),null);
+  const legacy=useEarlierMathDraft(state.day,state.slot);
+  const currentPaper=read(fileKey(state.day,state.slot,legacy),null);
   if(!state.ended&&currentPaper&&!currentPaper.done&&(currentPaper.guided||currentPaper.guidedOK||Object.keys(currentPaper.answers||{}).length)){
-   return {day:state.day,slot:state.slot,practice:false};
+   return {day:state.day,slot:state.slot,practice:false,legacy};
   }
   return null;
  }
  function resumeBook(){
   const target=pendingBook();
-  if(target?.practice)openBook(target.day,target.slot,false,true);
+  if(target?.practice)openBook(target.day,target.slot,false,true,target.legacy);
  }
  function refreshWhenOutside(){if(!active)refreshEntry()}
 
@@ -58,7 +65,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   current=periods[state.slot];
   const saved=read(fileKey(state.day,state.slot),null);
   const earlier=revisedNotebook(state.day,state.slot)?read(fileKey(state.day,state.slot,true),null):null;
-  oldFiledPeriod=!!(earlier?.done&&!saved?.done);
+  oldFiledPeriod=current.key==='math'?!!(!saved&&(earlier?.done||useEarlierMathDraft(state.day,state.slot))):!!(earlier?.done&&!saved?.done);
   paper=oldFiledPeriod?earlier:saved??freshPaper();
   if(current.key==='opening'&&earlier?.present)paper.present=true;
   lesson=filedLesson(assignment(state.day,state.slot,oldFiledPeriod),paper);
@@ -158,22 +165,22 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  function closeBook(){book.close();shown=null;front();refreshWhenOutside()}
  function openBook(day=state.day,slot=state.slot,archived=false,practice=false,legacy=false){
   register.close();
-  if(oldFiledPeriod&&active&&!practice&&!archived&&day===state.day&&slot===state.slot){archived=true;legacy=true}
-  const same=active&&day===state.day&&slot===state.slot&&!legacy&&!oldFiledPeriod;
+  if(oldFiledPeriod&&active&&!practice&&!archived&&day===state.day&&slot===state.slot){archived=!!paper.done;legacy=true}
+  const same=active&&day===state.day&&slot===state.slot&&legacy===oldFiledPeriod;
   const p=(!archived&&same)?paper:read(fileKey(day,slot,legacy),archived?null:freshPaper());
   const l=filedLesson(assignment(day,slot,legacy),p);if(!l||!p)return;
-  if(!archived&&!p.done&&!write('bookmark',{day,slot,practice}))storageWarn=true;
-  shown={day,slot,l,p,archived,practice,spread:archived?0:Math.min(Math.floor((l.items.length-1)/pageSize),Number(p.lastSpread)||0),checked:!!p.reviewReady};
+  if(!archived&&!p.done&&!write('bookmark',{day,slot,practice,legacy}))storageWarn=true;
+  shown={day,slot,l,p,archived,practice,legacy,spread:archived?0:Math.min(Math.floor((l.items.length-1)/pageSize),Number(p.lastSpread)||0),checked:!!p.reviewReady};
   bookView();if(!book.open)book.showModal();book.scrollTop=0;
  }
  book.addEventListener('cancel',()=>{shown=null;front();refreshWhenOutside()});
  function bookView(focusWork=false){
-  const {l,p,archived,spread,day,slot,practice}=shown,locked=p.done||archived;
+  const {l,p,archived,spread,day,slot,practice,legacy}=shown,locked=p.done||archived;
   const saveLabel=el('small',undefined,'save-state');
-  const stored=!!read(fileKey(day,slot),null);
+  const stored=!!read(fileKey(day,slot,legacy),null);
   saveLabel.textContent=storageWarn?'Saving unavailable on this device':stored?'Saved on this device':'Answers save on this device';
   const save=()=>{
-   const ok=write(fileKey(day,slot),p);
+   const ok=write(fileKey(day,slot,legacy),p);
    storageWarn=!ok;
    saveLabel.textContent=ok?'Saved on this device':'Could not save. Keep this page open and try again.';
    return ok;
@@ -239,7 +246,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    const id='guidedAnswer',label=el('label','Your answer','qfield'),input=el('input');input.id=id;input.value=p.guided||'';label.append(input);
    input.oninput=()=>{p.guided=input.value;save()};
    const feedback=el('p','','feedback');feedback.setAttribute('role','status');
-   const check=()=>{if(matches(input.value,l.together.answer)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
+   const check=()=>{if(matches(input.value,l.together.answer,periods[slot].key,l.together.form)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
    work.append(label,action('Check with Mrs. Ellis',check),feedback);if(practice)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));input.onkeydown=e=>{if(e.key==='Enter')check()};return;
   }
   const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
@@ -255,7 +262,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(locked||shown.checked){
     let msg='';
     if(!input.value.trim())msg='Write your answer here.';
-    else if(item.answer!==undefined)msg=matches(input.value,item.answer,periods[slot].key)?'✓ Checked':'Try again. '+(item.hint||'Read the question and compare your answer with the example.');
+    else if(item.answer!==undefined)msg=matches(input.value,item.answer,periods[slot].key,item.form)?'✓ Checked':'Try again. '+(item.hint||'Read the question and compare your answer with the example.');
     else if(p.reviewReady||locked)msg='Compare with this example: '+(item.model||item.rubric);
     if(msg)group.append(el('span',msg,'feedback'))
    }
@@ -278,7 +285,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     cb.onchange=()=>{p.review=cb.checked;save()};lab.append(cb,document.createTextNode('I reread my written answers and checked them against Mrs. Ellis’s examples.'));work.append(lab)
    }
    work.append(action(p.reviewReady?'Hand in assignment':'Check my work',()=>{
-    const wrong=l.items.findIndex((it,i)=>!String(p.answers[i]||'').trim()||(it.answer!==undefined&&!matches(p.answers[i],it.answer,periods[slot].key)));
+    const wrong=l.items.findIndex((it,i)=>!String(p.answers[i]||'').trim()||(it.answer!==undefined&&!matches(p.answers[i],it.answer,periods[slot].key,it.form)));
     shown.checked=true;
     if(wrong!==-1){shown.spread=Math.floor(wrong/pageSize);p.lastSpread=shown.spread;p.reviewReady=false;p.review=false;save();bookView(true);$('bookNotice').textContent='Check question '+(wrong+1)+' before handing this in.';return}
     if(evaluated&&(!p.reviewReady||!p.review)){p.reviewReady=true;save();bookView(true);$('bookNotice').textContent='Read the examples, revise if you like, then tick the review box.';return}
@@ -300,7 +307,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   dialogTop(register,'Maple Grove School',dayLabel(day),()=>register.close());
   const roll=el('div',undefined,'roll'),opts=el('div',undefined,'day-options');
   const recent=pendingBook();
-  if(recent)roll.append(action('Resume '+periods[recent.slot].label+' · Day '+recent.day,()=>openBook(recent.day,recent.slot,false,!active||recent.practice||state.day!==recent.day||state.slot!==recent.slot)));
+  if(recent)roll.append(action('Resume '+periods[recent.slot].label+' · Day '+recent.day,()=>openBook(recent.day,recent.slot,false,!active||recent.practice||state.day!==recent.day||state.slot!==recent.slot,recent.legacy)));
   const week=el('select'),weekday=el('select');
   week.setAttribute('aria-label','School week');weekday.setAttribute('aria-label','School day');
   const chosenWeek=Math.ceil(day/5),chosenWeekday=(day-1)%5;
@@ -322,7 +329,13 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }else{
     links.append(el('span',isCurrent?'In class':p.length+' min','saved-label'));
    }
-   if(revisedNotebook(day,i)&&read(fileKey(day,i,true),null))links.append(action('Earlier notebook',()=>openBook(day,i,true,false,true),true));
+   if(revisedNotebook(day,i)){
+    const prior=read(fileKey(day,i,true),null);
+    if(prior){
+     const resume=periods[i].key==='math'&&!prior.done;
+     links.append(action(resume?'Continue earlier math work':'Earlier notebook',()=>openBook(day,i,!resume,resume,true),true));
+    }
+   }
    li.append(links);
    list.append(li)
   });
