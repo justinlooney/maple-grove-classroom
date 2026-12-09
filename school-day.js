@@ -23,16 +23,16 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  const book=$('classBook'),register=$('classSchedule'),clockLabel=$('periodClock');
  const pageSize=5;
  const revisedDayOne=(day,slot)=>day===1&&['history','science'].includes(periods[slot].key);
- const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
+ const revisedNotebook=(day,slot)=>revisedDayOne(day,slot)||['math','grammar','composition','science'].includes(periods[slot].key)||(day>2&&periods[slot].key==='opening');
  const readerSlot=(day,slot)=>revisedDayOne(day,slot)||['opening','math','grammar','composition','science'].includes(periods[slot].key);
  const fileKey=(day,slot,legacy=false)=>'paper:'+day+':'+slot+(revisedNotebook(day,slot)&&!legacy?':reader':'');
  const freshPaper=()=>({answers:{},guided:'',guidedOK:false,done:false,review:false});
  function savePlace(){const ok=write('place',state);if(!ok)storageWarn=true;return ok}
- function keepsEarlierDraft(day,slot){return periods[slot].key==='math'||(periods[slot].key==='science'&&day>1)}
+ function keepsEarlierDraft(day,slot){return ['math','grammar','composition'].includes(periods[slot].key)||(periods[slot].key==='science'&&day>1)}
  function useEarlierDraft(day,slot){
   if(!keepsEarlierDraft(day,slot)||read(fileKey(day,slot),null))return false;
   const prior=read(fileKey(day,slot,true),null);
-  return !!(prior&&!prior.done&&(prior.guided||prior.guidedOK||Object.keys(prior.answers||{}).length));
+  return !!(prior&&!prior.done&&(prior.guided||prior.guidedOK||prior.boardChoice||Object.keys(prior.answers||{}).length));
  }
  function pendingBook(){
   const bookmark=read('bookmark',null);
@@ -206,7 +206,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }
    source.append(el('p',r.plan,'reader-plan'));
   }
-  if(l.passage)source.append(el('p',l.passage,'example'));
+  if(l.passage){for(const paragraph of l.passage.split('\n\n'))source.append(el('p',paragraph,'example'))}
+  for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';source.append(a)}
   if(l.example)source.append(el('h4','Watch this example'),el('p',l.example));
   if(l.steps){
    source.append(el('h4',l.activity));
@@ -233,7 +234,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    const drafts=el('details');drafts.append(el('summary','My earlier writing this week'));
    let count=0;
    for(let prev=day-(day-1)%5;prev<day;prev++){
-    const entry=read(fileKey(prev,slot),null)?.answers?.[0];
+    const entry=read(fileKey(prev,slot,legacy),null)?.answers?.[0];
     if(entry?.trim()){drafts.append(el('h4',dayLabel(prev)),el('p',entry));count++}
    }
    if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
@@ -252,6 +253,18 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   }
   const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
   work.append(el('small',(locked?'Filed work':'Alex’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
+  if(!locked&&!legacy&&periods[slot].key==='composition'&&(day-1)%5>=2&&!p.answers[0]?.trim()){
+   const monday=day-(day-1)%5;
+   for(let prev=day-1;prev>monday;prev--){
+    const draft=read(fileKey(prev,slot),null)?.answers?.[0];
+    if(!draft?.trim())continue;
+    const reuse=action('Start with my Day '+prev+' draft',()=>{
+     if(p.answers[0]?.trim())return;
+     p.answers[0]=draft;p.review=false;p.reviewReady=false;save();bookView(true)
+    },true);
+    work.append(reuse);break
+   }
+  }
   for(let i=start;i<end;i++){
    const item=l.items[i],group=el('div',undefined,'qfield'),label=el('label',(i+1)+'. '+item.q);
    const input=el(item.choices?'select':item.answer===undefined?'textarea':'input');
