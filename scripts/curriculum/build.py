@@ -10,6 +10,8 @@ out=root/'docs'
 # Read the same ordered daily readings that the classroom imports.
 bible=json.loads((out/'bible-days.js').read_text().strip().removeprefix('export const bibleDays = ').removesuffix(';'))
 assert len(bible)==180
+math_plan=json.loads((out/'math-plan.js').read_text().strip().removeprefix('export const mathPlan = ').removesuffix(';'))
+assert len(math_plan)==36 and all(len(week)==5 for week in math_plan)
 weeks=[]
 for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')[1:]:
     lines=block.strip().splitlines()
@@ -29,7 +31,7 @@ intro=[
 ('A regular school day','Allow 15 minutes for Bible or morning meeting, 50 for arithmetic, 45 for reading, 35 for English and penmanship, 40 for science or social studies, 30 for a special, and 10 for review. Add lunch, recess and transitions around those blocks. For a shorter visit, do one day in two sittings, starting with the reading and math.'),
 ('How to teach a day','Model one example, work a second together, then let the student try alone. Add three similar arithmetic problems and one older skill for review. In reading, use the week’s opening passage on Monday. Read 10–15 minutes daily from a library book, biography or subject reader, then use the day’s prompt. For references, read a short entry together and log its title and page.'),
 ('Spelling, handwriting and specials','Choose five useful or tricky words from that week’s reading. On Monday pronounce and copy them in cursive. Tuesday sort by sound or spelling. Wednesday write sentences. Thursday dictate and correct. Friday check from memory. Rotate art on Monday, PE on Tuesday, music on Wednesday, PE or health on Thursday and library on Friday. Connect art and music to the weekly subject whenever possible.'),
-('An easy way to check progress','Use the weekly check independently and ask for an explanation. If the idea is shaky, use a drawing or physical model, then try a new example the next day. If it is secure, ask the student to invent a problem and its answer. Save the first and revised attempts. At weeks 9, 18, 27 and 36 use the mixed check and a project conference.'),
+('An easy way to check progress','Use the weekly check independently and ask for an explanation. If the idea is shaky, use a drawing or physical model, then try a new example the next day. Use arithmetic pages 45, 90, 135 and 180 for the cumulative math checks. Save the first and revised attempts. At weeks 9, 18, 27 and 36 use the mixed check and a project conference.'),
 ('What to keep at your desk','Pencil, eraser, lined and squared paper, folder, ruler with inches and centimeters, protractor, clock face, atlas or outline maps and a student dictionary. Borrow an encyclopedia, age-appropriate biographies and library books. Use beans, paper clips, cups, clay, counters, cardboard, string and ordinary paper for models. A clock, drawing or supplied sample data can stand in for equipment.'),
 ('A shelf for longer reading','Suggested read-alouds available by 1988 include Charlotte’s Web by E. B. White for character and motive, The Hundred Dresses by Eleanor Estes for point of view, and The Phantom Tollbooth by Norton Juster for wordplay. Read a chapter at a time over several weeks. Ask for a prediction, a line that supports it, and a revision after the next chapter.'),
 ('Faith and special subjects','Each morning has a King James Bible reading, a question to discuss and a notebook assignment. Read for about five minutes, discuss for five, then write for five. The classroom includes the passage and an example response. In art, practice line, shading, proportion and captions through the maps and sketches. In music, clap a steady beat, echo four-beat rhythms and sing or listen for changes in tempo. In PE, rotate throwing and catching, footwork and cooperative relay games. In health, discuss sleep, handwashing, fair play and balanced meals.'),
@@ -37,14 +39,14 @@ intro=[
 checks=[
 ('Week 9 • The flight log',[
 ('1. Find 403 − 178. Check by addition.','225. Adding 178 gives 403.'),
-('2. Multiply 26 × 14 using two partial products.','260 + 104 = 364.'),
-('3. Seven teams share 336 clips equally. How many per team?','48 clips per team.'),
+('2. Multiply 326 × 14 using partial products.','3,260 + 1,304 = 4,564.'),
+('3. A printer shares 12,624 labels among 24 teams. How many labels per team?','526 labels per team; 526 × 24 = 12,624.'),
 ('4. In “One flight, three trials,” why does Jamie go back to the line?','He started farther forward, so the launches could not be compared fairly. Credit the clue about his toes.'),
 ('5. Show the trial area from above and name one condition to hold constant.','Look for a key or labels, the launch line and one fixed condition such as release height.')]),
 ('Week 18 • The museum',[
 ('1. Add 2/3 + 1/4 and show equivalent fractions.','8/12 + 3/12 = 11/12.'),
 ('2. Find 2 1/2 − 3/4.','1 3/4.'),
-('3. Find change from $12 after spending $7.68.','$4.32.'),
+('3. A 2 1/2-yard strip is 1 1/3 times the length of another design’s 1 7/8-yard strip. Verify by multiplying.','(4/3) × (15/8) = 60/24 = 2 1/2 yards.'),
 ('4. Why did Leah add the announcement to the model press?','It shows visitors what the press produced. Accept an equivalent explanation grounded in the passage.'),
 ('5. Name the branch that makes federal laws. Explain how a model or primary source helped you understand something this quarter.','Congress, the legislative branch. The explanation should identify a specific item and what it showed.')]),
 ('Week 27 • The map tour',[
@@ -56,7 +58,7 @@ checks=[
 ('Week 36 • The last briefing',[
 ('1. Find 3/4 of 32 and express 3/4 as a percent.','24 and 75%.'),
 ('2. A 5-by-4-by-3 box holds unit cubes. Find its volume.','60 cubic units.'),
-('3. Find the mean and range of flights of 4, 7 and 7 meters.','Mean 6 m. Range 3 m.'),
+('3. Find the mean, median, mode and range of flights of 4, 7 and 7 meters.','Mean 6 m, median 7 m, mode 7 m, range 3 m.'),
 ('4. Which week 35 result would support a claim about distance? What extra measure would you need for a narrow strip?','Use a recorded distance or mean. Measure sideways drift or landing position relative to the strip.'),
 ('5. Choose two events on your timeline. Explain which came first, and use a specific detail to tell why one mattered.','Check chronology against the reference used. Credit a correct sequence and a specific, supported explanation.')])]
 project=[
@@ -72,7 +74,7 @@ H=html.escape
 def copy(items):
     return ''.join('<h3>'+H(a)+'</h3><p>'+H(b)+'</p>' for a,b in items)
 parts=['''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fifth-grade lesson book · Maple Grove</title><style>
-*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><nav aria-label="Lesson book sections">''']
+*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><nav aria-label="Lesson book sections">''']
 parts += [''.join(f'<a href="#quarter{i}">Quarter {i}</a>' for i in range(1,5)),'<a href="#checks">Quarter checks</a><a href="#projects">Projects</a></nav><details><summary><strong>Teaching guide and first morning</strong></summary>'+copy(intro)+'</details>']
 for n,title,story,tasks,q,key,faith in weeks:
     if (n-1)%9==0:
@@ -83,7 +85,9 @@ for n,title,story,tasks,q,key,faith in weeks:
         day=(n-1)*5+j+1
         lesson=bible[day-1]
         bible_entry=f'<dt>Bible and reflection</dt><dd><a href="index.html?lesson=opening&amp;day={day}">{H(lesson["title"])}</a> · {H(lesson["reference"])}<br>{H(lesson["question"])}</dd>'
-        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects,t))+'</dl>')
+        math_title=math_plan[n-1][j][0]
+        math_entry=f'<dt>Arithmetic</dt><dd><a href="math-book.html?day={day}">{H(math_title)} · p. {day}</a> · <a href="index.html?lesson=math&amp;day={day}">Open notebook</a></dd>'
+        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
     parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','</details>'])
 parts.append('<h2 id="checks">Quarter checks</h2>')
 for title,items in checks:
@@ -139,7 +143,7 @@ for n,title,story,tasks,q,key,faith in weeks:
         y=paragraph(f'{days[j]}  ·  Day {(n-1)*5+j+1}',44,y,524,12.2,15,'Helvetica-Bold',green)-2
         lesson=bible[(n-1)*5+j]
         y=paragraph('<b>Bible</b>  '+escape(lesson['reference']+' · '+lesson['title']),44,y,524,10,12.7)-1
-        for tag,task in zip(['Math','English','Inquiry'],t):
+        for tag,task in zip(['Math','English','Inquiry'],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',*t[1:]]):
             y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,10,12.7)-1
         y-=6
     y=paragraph('<b>Friday check</b>  '+escape(q)+'  <i>'+escape(key)+'</i>',44,y-2,524,10,13)-6
