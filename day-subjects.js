@@ -200,6 +200,16 @@ function special(w,d){
  return {title,board,intro,example,passage:`This week’s reading: ${topic}.\n\n${weeks[w-1].passage}`,items:[open(q,criteria,model)]};
 }
 function opening(w,d){
+ if(w===1 && d===1){
+  return {
+   title:'Helping others: Who was a neighbor?',
+   board:'Luke 10:25–37 · Notice a need and lend a hand',
+   intro:'Good morning, class. Yesterday we practiced listening. Today, open your Bible to Luke 10:25–37. As we read, listen for what the Samaritan actually did. Which action helped the traveler right away, and which helped him the next day?',
+   passage:'Luke 10:25–37 · The Good Samaritan (retold)\n\nJesus told of a traveler who was robbed and left hurt beside the road. A priest saw him and passed by. A Levite passed by too. Then a Samaritan stopped. He bandaged the traveler’s wounds, put him on his own animal, and took him to an inn. The next day he paid the innkeeper to keep caring for him.\n\nJesus asked which of the three had been a neighbor to the traveler. The man listening answered that it was the one who showed mercy.',
+   example:'Suppose my desk partner comes in with a stack of books and her pencil box spills. I could ask, “Would you like me to pick up the pencils while you set those books down?” Then I could kneel down and gather them.',
+   items:[open('Your desk partner needs help. What could you say, and what would you do next? Use one action from the Samaritan’s story to explain your choice.','Describe the need, give a specific offer of help, and connect your action to one detail from the story.','My partner missed yesterday’s directions. I could ask, “Want me to show you where we started?” Then I could open my notebook and walk through the first step with him. The Samaritan stopped and gave the traveler the kind of help he needed.')]
+  };
+ }
  const {title,faith}=weeks[w-1], [ref,reflection]=faith.split(' • ');
  const task=[
  'Write one way you might do that in class today.',
