@@ -12,6 +12,8 @@ bible=json.loads((out/'bible-days.js').read_text().strip().removeprefix('export 
 assert len(bible)==180
 math_plan=json.loads((out/'math-plan.js').read_text().strip().removeprefix('export const mathPlan = ').removesuffix(';'))
 assert len(math_plan)==36 and all(len(week)==5 for week in math_plan)
+science=json.loads((out/'science-units.js').read_text().strip().removeprefix('export const scienceUnits = ').removesuffix(';'))
+assert len(science)==36 and all(len(unit['cases'])==5 for unit in science)
 weeks=[]
 for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')[1:]:
     lines=block.strip().splitlines()
@@ -24,11 +26,11 @@ for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')
 assert [w[0] for w in weeks]==list(range(1,37))
 quarters=['Learning to observe','From settlements to a republic','Journeys and a changing nation','The Space Coast flight test']
 days=['Monday','Tuesday','Wednesday','Thursday','Friday']
-subjects=['Arithmetic','Reading & English','Science & social studies']
+subjects=['Arithmetic','Reading & English','Weekly inquiry project']
 intro=[
 ('Your school year','This is an original 36-week plan for Alex’s virtual fifth grade in Lakeview, set in 1988–89. A fictional teacher and a class flight project connect the lessons. The lessons, dialogue, sample passages and calendar are a reconstruction. Count teaching days and pause for holidays whenever you like.'),
 ('Start with an ordinary first morning','Set a pencil and notebook on your desk. Write your name and the date. Read “A desk by the window” and tell what you heard in the room. Work 3,472 in expanded form together. Independently try 2,506. Sketch the top of your desk and label three things. Stop there for the first sitting. The sample answers are 3,000 + 400 + 70 + 2 and 2,000 + 500 + 6. Save your work without a grade.'),
-('A regular school day','Allow 15 minutes for Bible or morning meeting, 50 for arithmetic, 45 for reading, 35 for English and penmanship, 40 for science or social studies, 30 for a special, and 10 for review. Add lunch, recess and transitions around those blocks. For a shorter visit, do one day in two sittings, starting with the reading and math.'),
+('A regular school day','Allow 15 minutes for Bible or morning meeting, 50 for arithmetic, 45 for reading, 35 for English and penmanship, 40 each for science and history, 30 for a special, and 10 for review. Add lunch, recess and transitions around those blocks. For a shorter visit, do one day in two sittings, starting with the reading and math.'),
 ('How to teach a day','Model one example, work a second together, then let the student try alone. Add three similar arithmetic problems and one older skill for review. In reading, use the week’s opening passage on Monday. Read 10–15 minutes daily from a library book, biography or subject reader, then use the day’s prompt. For references, read a short entry together and log its title and page.'),
 ('Spelling, handwriting and specials','Choose five useful or tricky words from that week’s reading. On Monday pronounce and copy them in cursive. Tuesday sort by sound or spelling. Wednesday write sentences. Thursday dictate and correct. Friday check from memory. Rotate art on Monday, PE on Tuesday, music on Wednesday, PE or health on Thursday and library on Friday. Connect art and music to the weekly subject whenever possible.'),
 ('An easy way to check progress','Use the weekly check independently and ask for an explanation. If the idea is shaky, use a drawing or physical model, then try a new example the next day. Use arithmetic pages 45, 90, 135 and 180 for the cumulative math checks. Save the first and revised attempts. At weeks 9, 18, 27 and 36 use the mixed check and a project conference.'),
@@ -74,7 +76,7 @@ H=html.escape
 def copy(items):
     return ''.join('<h3>'+H(a)+'</h3><p>'+H(b)+'</p>' for a,b in items)
 parts=['''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fifth-grade lesson book · Maple Grove</title><style>
-*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><nav aria-label="Lesson book sections">''']
+*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><p><a href="science-book.html#index">Fifth-grade science fieldbook and skills index</a></p><nav aria-label="Lesson book sections">''']
 parts += [''.join(f'<a href="#quarter{i}">Quarter {i}</a>' for i in range(1,5)),'<a href="#checks">Quarter checks</a><a href="#projects">Projects</a></nav><details><summary><strong>Teaching guide and first morning</strong></summary>'+copy(intro)+'</details>']
 for n,title,story,tasks,q,key,faith in weeks:
     if (n-1)%9==0:
@@ -87,7 +89,9 @@ for n,title,story,tasks,q,key,faith in weeks:
         bible_entry=f'<dt>Bible and reflection</dt><dd><a href="index.html?lesson=opening&amp;day={day}">{H(lesson["title"])}</a> · {H(lesson["reference"])}<br>{H(lesson["question"])}</dd>'
         math_title=math_plan[n-1][j][0]
         math_entry=f'<dt>Arithmetic</dt><dd><a href="math-book.html?day={day}">{H(math_title)} · p. {day}</a> · <a href="index.html?lesson=math&amp;day={day}">Open notebook</a></dd>'
-        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
+        science_title=H(science[n-1]['cases'][j]['title'])
+        science_entry=f'<dt>Science</dt><dd><a href="science-book.html?day={day}">{science_title} · p. {day}</a> · <a href="index.html?lesson=science&amp;day={day}">Open notebook</a></dd>'
+        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+science_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
     parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','</details>'])
 parts.append('<h2 id="checks">Quarter checks</h2>')
 for title,items in checks:
@@ -145,7 +149,9 @@ for n,title,story,tasks,q,key,faith in weeks:
         y=paragraph('<b>Bible</b>  '+escape(lesson['reference']+' · '+lesson['title']),44,y,524,10,12.7)-1
         for tag,task in zip(['Math','English','Inquiry'],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',*t[1:]]):
             y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,10,12.7)-1
-        y-=6
+        sc_day=(n-1)*5+j+1
+        y=paragraph('<b>Science</b>  '+escape(science[n-1]['cases'][j]['title'])+f' (Fieldbook p. {sc_day}).',44,y,524,10,12.7)-1
+        y-=4
     y=paragraph('<b>Friday check</b>  '+escape(q)+'  <i>'+escape(key)+'</i>',44,y-2,524,10,13)-6
     end(y)
 for i in range(2):

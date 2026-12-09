@@ -1,3 +1,4 @@
+import {scienceCourse} from './science-course.js';
 import {mathCourse} from './math-course.js';
 import {arithmetic} from './day-arithmetic.js';
 import {firstReaders} from './day-one-readers.js';
@@ -42,6 +43,7 @@ export function assignment(day,index,legacy=false){
  const p=periods[index],week=Math.ceil(day/5),weekday=(day-1)%5;
  if(!p.book)return null;
  const firstPage={opening:1,math:8,reading:6,grammar:10,composition:3,history:4,science:12,special:1};
+ if(p.key==='science'&&!legacy)return {...scienceCourse(day),book:p.book,page:firstPage.science+2*(day-1)};
  if(p.key==='math'&&!legacy){
   return {...mathCourse(day),book:p.book,page:firstPage.math+2*(day-1)};
  }
