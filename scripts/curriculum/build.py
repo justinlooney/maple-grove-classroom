@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, html, json
+import re, html, json, subprocess
 from xml.sax.saxutils import escape
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -22,6 +22,16 @@ composition=handbook_data('composition-year.js','compositionYear')
 assert len(grammar)==len(composition)==36 and all(len(u['days'])==5 for u in grammar)
 history=handbook_data('history-units.js','historyUnits')
 assert len(history)==36 and all(len(u['days'])==5 for u in history)
+# Daily workshop titles come from the same entry points as the classroom.
+workshop_script = '''
+import {literature} from './literature-course.js';
+import {special} from './workshop-course.js';
+import seminars from './seminar-days.js';
+console.log(JSON.stringify(Array.from({length:180},(_,i)=>{
+ const d=i+1;return [literature(d).title,special(d).title,Object.fromEntries(Object.entries(seminars).filter(([key,days])=>days[d]).map(([key,days])=>[key,days[d][0]]))];
+})));
+'''
+workshops=json.loads(subprocess.check_output(['node','--input-type=module','-e',workshop_script],cwd=out,text=True))
 stages=['Plan','Draft','Develop','Revise','Publish']
 weeks=[]
 for block in (Path(__file__).parent/'weeks.txt').read_text().strip().split('# ')[1:]:
@@ -40,7 +50,7 @@ intro=[
 ('Your school year','This is an original 36-week plan for Alex’s virtual fifth grade in Lakeview, set in 1988–89. A fictional teacher and a class flight project connect the lessons. The lessons, dialogue, sample passages and calendar are a reconstruction. Count teaching days and pause for holidays whenever you like.'),
 ('Start with an ordinary first morning','Set a pencil and notebook on your desk. Write your name and the date. Read “A desk by the window” and tell what you heard in the room. Work 3,472 in expanded form together. Independently try 2,506. Sketch the top of your desk and label three things. Stop there for the first sitting. The sample answers are 3,000 + 400 + 70 + 2 and 2,000 + 500 + 6. Save your work without a grade.'),
 ('A regular school day','Allow 15 minutes for Bible or morning meeting, 50 for arithmetic, 45 for reading, 25 for grammar, 35 for composition and penmanship, 40 each for science and history, 30 for a special, and 10 for review. Add lunch, recess and transitions around those blocks. For a shorter visit, do one day in two sittings, starting with the reading and math.'),
-('How to teach a day','Model one example, work a second together, then let the student try alone. Add three similar arithmetic problems and one older skill for review. In reading, use the week’s opening passage on Monday. Read 10–15 minutes daily from a library book, biography or subject reader, then use the day’s prompt. For references, read a short entry together and log its title and page.'),
+('How to teach a day','Model one example, work a second together, then let the student try alone. Add three similar arithmetic problems and one older skill for review. In reading, open the Literature Reader for the day’s novel installment, paired texts or conference. The weekly vignette and library shelf offer additional practice. For references, read a short entry together and log its title and page.'),
 ('Spelling, handwriting and specials','Choose five useful or tricky words from that week’s reading. On Monday pronounce and copy them in cursive. Tuesday sort by sound or spelling. Wednesday write sentences. Thursday dictate and correct. Friday check from memory. Rotate art on Monday, PE on Tuesday, music on Wednesday, PE or health on Thursday and library on Friday. Connect art and music to the weekly subject whenever possible.'),
 ('An easy way to check progress','Use the weekly check independently and ask for an explanation. If the idea is shaky, use a drawing or physical model, then try a new example the next day. Use arithmetic pages 45, 90, 135 and 180 for the cumulative math checks. Save the first and revised attempts. At weeks 9, 18, 27 and 36 use the mixed check and a project conference.'),
 ('What to keep at your desk','Pencil, eraser, lined and squared paper, folder, ruler with inches and centimeters, protractor, clock face, atlas or outline maps and a student dictionary. Borrow an encyclopedia, age-appropriate biographies and library books. Use beans, paper clips, cups, clay, counters, cardboard, string and ordinary paper for models. A clock, drawing or supplied sample data can stand in for equipment.'),
@@ -85,7 +95,7 @@ H=html.escape
 def copy(items):
     return ''.join('<h3>'+H(a)+'</h3><p>'+H(b)+'</p>' for a,b in items)
 parts=['''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fifth-grade lesson book · Maple Grove</title><style>
-*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><p><a href="science-book.html#index">Fifth-grade science fieldbook and skills index</a></p><p><a href="english-book.html#index">Fifth-grade English handbook and skills index</a></p><p><a href="history-book.html#index">Fifth-grade history book, atlas and standards index</a></p><nav aria-label="Lesson book sections">''']
+*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#272f2b;font:17px/1.55 system-ui,sans-serif}main,header div{max-width:790px;margin:auto;padding:24px}header{background:#244438;color:#fffaf0}header a{color:inherit}h1,h2,h3,summary strong{font-family:Georgia,serif}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.05;margin:.35em 0}h2{margin:1.7em 0 .45em;color:#234b3d}h3{margin:1.2em 0 .3em}p{margin:.45em 0 1em}a{color:#215749}nav{margin:1.4em 0;display:flex;flex-wrap:wrap;gap:.55em 1.15em}summary{cursor:pointer;padding:.75em .2em;font-size:1.05rem}summary strong{font-size:1.14em}details{border-bottom:1px solid #c9c9b7}blockquote{border-left:3px solid #b69352;margin:1em 0;padding:.35em 1em;background:#f0ede1;font:1.12em/1.55 Georgia,serif}dl{margin:.3em 0 1.4em}dt{font-weight:650;font-size:.89em;color:#345446}dd{margin:0 0 .35em}summary:focus-visible,a:focus-visible{outline:3px solid #a66424}footer{margin:2em 0} .quarter{scroll-margin-top:16px} .answer{margin:0 0 1em 1em} .answer summary{font-size:.88em}</style></head><body><header><div><a href="index.html">Return to class</a><h1>Fifth-grade lesson book</h1><p>Maple Grove School · Lakeview · 1988–89</p></div></header><main><p>36 weeks, 180 teaching days. Open any week for its reading passage, daily assignments and Friday check.</p><p><a href="index.html?books=1">Open the daily textbook lessons</a></p><a href="Fifth-Grade-Year-Plan.pdf">Download the printable lesson book (PDF)</a><p><a href="math-book.html#index">Fifth-grade arithmetic book and skills index</a></p><p><a href="science-book.html#index">Fifth-grade science fieldbook and skills index</a></p><p><a href="english-book.html#index">Fifth-grade English handbook and skills index</a></p><p><a href="history-book.html#index">Fifth-grade history book, atlas and standards index</a></p><p><a href="workshop-book.html?subject=reading#index">Literature reader and chapter guide</a> · <a href="workshop-book.html?subject=special#index">Studio, Spanish and computer lab</a></p><nav aria-label="Lesson book sections">''']
 parts += [''.join(f'<a href="#quarter{i}">Quarter {i}</a>' for i in range(1,5)),'<a href="#checks">Quarter checks</a><a href="#projects">Projects</a></nav><details><summary><strong>Teaching guide and first morning</strong></summary>'+copy(intro)+'</details>']
 for n,title,story,tasks,q,key,faith in weeks:
     if (n-1)%9==0:
@@ -105,7 +115,10 @@ for n,title,story,tasks,q,key,faith in weeks:
         english_entry=''
         for side,label,entry in [('grammar','Grammar',grammar[n-1]['days'][j]['title']),('composition','Composition',composition[n-1]['title']+' · '+stages[j])]:
             english_entry+=f'<dt>{label}</dt><dd><a href="english-book.html?subject={side}&amp;day={day}">{H(entry)} · p. {day}</a> · <a href="index.html?lesson={side}&amp;day={day}">Open notebook</a></dd>'
-        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+english_entry+history_entry+science_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
+        reading_title,studio_title,seminars=workshops[day-1]
+        workshop_entries=''.join(f'<dt>{label}</dt><dd><a href="workshop-book.html?subject={side}&amp;day={day}">{H(name)}</a> · <a href="index.html?lesson={side}&amp;day={day}">Open notebook</a></dd>' for side,label,name in [('reading','Literature',reading_title),('special','Specials',studio_title)])
+        workshop_entries+=''.join(f'<dt>{H(side.title())} workshop</dt><dd><a href="index.html?lesson={side}&amp;day={day}">{H(title)}</a></dd>' for side,title in seminars.items())
+        parts.append(f'<h3>{days[j]} · Day {day}</h3><dl>'+bible_entry+math_entry+workshop_entries+english_entry+history_entry+science_entry+''.join(f'<dt>{a}</dt><dd>{H(b)}</dd>' for a,b in zip(subjects[1:],t[1:]))+'</dl>')
     parts.extend(['<p><b>Friday check</b> · '+H(q)+'</p><details class="answer"><summary>Check your answer</summary>'+H(key)+'</details>','</details>'])
 parts.append('<h2 id="checks">Quarter checks</h2>')
 for title,items in checks:
@@ -146,7 +159,7 @@ y=entries(y,intro[:3])
 y=paragraph('Find your place',44,y,524,14,18,'Helvetica-Bold',green)-5
 for i,t in enumerate(quarters):
     y=paragraph(f'Quarter {i+1}  ·  {escape(t)}  ·  Weeks {i*9+1}–{i*9+9}  ·  Pages {4+9*i}–{12+9*i}',44,y,524)-5
-y=paragraph('Pages 2–3 · Teaching guide and supplies<br/>Pages 40–41 · Mixed checks and answer keys<br/>Page 42 · Projects, scoring and teacher references',44,y-5,524)
+y=paragraph('Pages 2–3 · Teaching guide and supplies<br/>Pages 40–41 · Mixed checks and answer keys<br/>Page 42 · Projects, scoring and teacher references<br/>Pages 43–46 · Literature, studio and workshop index',44,y-5,524)
 end(y)
 y=head('TEACHING GUIDE  /  1 OF 2','How to teach a week');end(entries(y,intro[3:7]))
 y=head('TEACHING GUIDE  /  2 OF 2','Reading, faith and specials')
@@ -161,8 +174,9 @@ for n,title,story,tasks,q,key,faith in weeks:
         y=paragraph(f'{days[j]}  ·  Day {(n-1)*5+j+1}',44,y,524,12.2,15,'Helvetica-Bold',green)-2
         lesson=bible[(n-1)*5+j]
         y=paragraph('<b>Bible</b>  '+escape(lesson['reference']+' · '+lesson['title']),44,y,524,10,12.7)-1
-        for tag,task in zip(['Math','Reader','History p. '+str((n-1)*5+j+1)],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',t[1],history[n-1]['days'][j]['title']]):
-            y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,10,12.7)-1
+        reading_title,studio_title,seminars=workshops[(n-1)*5+j]
+        for tag,task in zip(['Math','Reader / studio','History p. '+str((n-1)*5+j+1)],[math_plan[n-1][j][0]+f' (Arithmetic p. {(n-1)*5+j+1}).',reading_title.split(' · ')[0]+' / '+studio_title,history[n-1]['days'][j]['title']]):
+            y=paragraph('<b>'+tag+'</b>  '+escape(task),44,y,524,9.5,11.5)-1
         sc_day=(n-1)*5+j+1
         y=paragraph('<b>Science</b>  '+escape(science[n-1]['cases'][j]['title'])+f' (Fieldbook p. {sc_day}).',44,y,524,10,12.7)-1
         label=grammar[n-1]['days'][j]['title']+' / '+stages[j]+' · '+composition[n-1]['title']
@@ -183,4 +197,17 @@ for a,b in project:
     y=paragraph('<b>'+escape(a)+'</b>  '+escape(b),44,y,524,10.4,13.5)-9
 for a,b,url in sources:
     y=paragraph('<b>'+escape(a)+'</b>  '+escape(b)+'  <link href="'+url+'" color="#215749"><u>Source record</u></link>',44,y,524,9.7,12.6)-6
-end(y);pdf.save()
+end(y)
+for quarter in range(4):
+    y=head(f'WORKSHOP INDEX  /  QUARTER {quarter+1}', 'Literature, studios and investigations')
+    start=45*quarter
+    for week in range(9):
+        first=start+week*5
+        y=paragraph('Week '+str(first//5+1)+' · '+escape(workshops[first][0].split(' · ')[0]),44,y,524,11.5,14,'Helvetica-Bold',green)-2
+        y=paragraph(escape(workshops[first+4][1])+' · Friday studio',44,y,524,10,12)-1
+        for d in range(first,first+5):
+            for side,title in workshops[d][2].items():
+                y=paragraph('Day '+str(d+1)+' · '+escape(side.title()+' · '+title),54,y,512,9.5,11.3)-1
+        y-=5
+    end(y)
+pdf.save()

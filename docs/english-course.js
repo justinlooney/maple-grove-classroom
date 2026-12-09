@@ -1,3 +1,4 @@
+import {extendLesson} from './workshop-course.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
 
@@ -96,5 +97,5 @@ function composition(day){
     steps:[['Today’s writing',instructions[j]],['Mrs. Ellis’s conference question',p.focus+' '+g.test],['Check the piece',g.criteria.join(' ')+' Check paragraph order, varied transitions and sentence conventions.']],items:tasks};
 }
 export function englishLesson(day,subject){
-  return subject==='grammar'?grammar(day):composition(day);
+  return extendLesson(subject==='grammar'?grammar(day):composition(day),subject,day);
 }

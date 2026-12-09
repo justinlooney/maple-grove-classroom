@@ -1,3 +1,4 @@
+import {extendLesson} from './workshop-course.js';
 import {arithmetic} from './day-arithmetic.js';
 import {bookPage,mathReading} from './math-readers.js';
 import {mathPlan} from './math-plan.js';
@@ -90,7 +91,7 @@ function chooseItems(day,lesson) {
   items.push({q:question,rubric:'Show your reasoning and include the requested labels or units. Compare your response with the example after checking.',model});
   return items;
 }
-export function mathCourse(day) {
+function baseLesson(day) {
   if(!Number.isInteger(day)||day<1||day>180)throw new RangeError('Choose a day from 1 to 180.');
   const lesson=core(day), items=chooseItems(day,lesson), page=String(day);
   const ref=lesson.supplement;
@@ -101,3 +102,5 @@ export function mathCourse(day) {
   return {title:lesson.title,intro:'Open your arithmetic book to page '+day+'. '+lesson.method,board:lesson.title,
     example:lesson.example,together:requestedForm(lesson.together),items,reader,steps,activity:reader.activity,skill:lesson.skill};
 }
+
+export function mathCourse(day){return extendLesson(baseLesson(day),'math',day)}

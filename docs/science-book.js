@@ -1,3 +1,4 @@
+import {evidenceLab} from './evidence-lab.js';
 import {showScienceLab} from './science-lab.js';
 import {scienceCourse,scienceDay} from './science-course.js';
 import {scienceUnits} from './science-units.js';
@@ -31,8 +32,9 @@ if(scienceTables[day]){
   for(const cells of rows){const row=body.insertRow();for(const value of cells)row.append(node('td',value))}
   get('data').append(table);
 }
-showScienceLab(get('lab'),day);
+showScienceLab(get('lab'),day);evidenceLab(get('lab'),day);
 for(const [title,body] of lesson.steps){get('steps').append(node('h3',title),node('p',body))}
+for(const [label,href] of lesson.sourceLinks||[])get('extra').append(link(label,href),node('br'));
 if(lesson.reader.focusUrl)get('extra').append(link(lesson.reader.focus,lesson.reader.focusUrl));
 get('work').href='index.html?lesson=science&day='+day;
 for(const item of lesson.items){

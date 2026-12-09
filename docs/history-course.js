@@ -1,3 +1,4 @@
+import {extendLesson} from './workshop-course.js';
 import {firstReaders} from './day-one-readers.js';
 import {historyUnits} from './history-units.js';
 import {historySources} from './history-sources.js';
@@ -28,7 +29,7 @@ function sources(day,unit){
   return [...new Set(keys)].map(k=>historySources[k]);
 }
 
-export function historyCourse(day){
+function baseLesson(day){
   const {unit,record}=historyDay(day);
   const reader={book:'Fifth-Grade History & Geography',chapter:unit.unit,pages:String(day),pdf:'history-book.html?day='+day,
     plan:'5 min warm-up · 10 min reading and sources · 10 min guided map or document work · 10 min notebook · 5 min review'};
@@ -51,3 +52,5 @@ export function historyCourse(day){
     steps:[['Read for evidence',record.reading],['Work with the evidence',record.task],['Compare and explain',unit.method]],
     items};
 }
+
+export function historyCourse(day){return extendLesson(baseLesson(day),'history',day)}
