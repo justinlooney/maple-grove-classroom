@@ -3,9 +3,10 @@ const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/
 const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v1']);
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
+const outcomeKey=/^maple-school-v1:outcome:[A-Za-z0-9 .:~-]{1,120}$/;
 function known(key){
  const p=paperPattern.exec(key);
- return special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
+ return outcomeKey.test(key)||special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
 function validConference(record){
  if(!object(record)||!['Submitted','Needs revision','Demonstrated'].includes(record.status))return false;
@@ -14,6 +15,7 @@ function validConference(record){
  return record.draft===undefined||typeof record.draft==='string';
 }
 function valid(key,value){
+ if(outcomeKey.test(key))return object(value)&&typeof value.text==='string'&&value.text.length<=30000;
  if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
  if(key===ns+'bookmark')return value===null||(daySlot(value)&&typeof value.practice==='boolean');
  if(key==='maple-3d-progress')return Number.isInteger(value)&&value>=0&&value<=3;
@@ -54,7 +56,8 @@ export function summary(entries){
  const saved=papers.map(k=>JSON.parse(entries[k]));
  const filed=saved.filter(p=>p.done).length;
  const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||p.flightCode||Object.keys(p.answers||{}).length)).length;
- return [place?'School day '+place.day:null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null].filter(Boolean).join(' · ');
+ const notes=Object.keys(entries).filter(key=>outcomeKey.test(key)).length;
+ return [place?'School day '+place.day:null,notes?notes+' outcome '+(notes===1?'note':'notes'):null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null].filter(Boolean).join(' · ');
 }
 export function restoreBackup(storage,payload){
  payload=checkBackup(payload);

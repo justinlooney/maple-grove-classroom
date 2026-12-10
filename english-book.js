@@ -1,3 +1,4 @@
+import {linkOutcomes} from './outcome-link.js';
 import {writingDemonstration,writingHelp} from './writing-demo.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
@@ -93,3 +94,5 @@ for(const [title,side,rows] of strands){index.append(node('h3',title));const lis
 index.append(link('Florida writing benchmarks','https://www.cpalms.org/PreviewIdea/PrintIdea/3349'),document.createTextNode(' · '),link('Florida conventions benchmark','https://www.cpalms.org/PreviewStandard/Preview/15023'));
 function openIndex(){if(location.hash==='#index'){get('index').open=true;get('index').scrollIntoView()}}
 addEventListener('hashchange',openIndex);openIndex();
+
+linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),subject,day);

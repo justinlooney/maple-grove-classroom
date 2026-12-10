@@ -1,3 +1,4 @@
+import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {reviewPanel,reviewStatus} from './notebook-review.js';
 import {writingDemonstration,writingHelp} from './writing-demo.js';
@@ -261,6 +262,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   }
   if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.passage,l.writingDemo?'Needs work. '+l.writingDemo.weak+' One way to fix it. '+l.example+' '+l.writingDemo.reason:l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
+  linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);
   if(l.together&&!p.guidedOK&&!locked){
    work.append(el('small','Guided practice'),el('h3','Try one with me'),el('p',l.together.q));
@@ -398,7 +400,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    list.append(li)
   });
   const backups=el('a','Back up or restore progress');backups.href='progress.html';
-  roll.append(list,backups,el('p','The daily assignments and Mrs. Ellis’s dialogue were written for this classroom. Linked student books are modern resources.','rubric'));register.append(roll);if(!register.open)register.showModal();
+  const outcomes=el('a','Browse grade-five learning outcomes');outcomes.href='outcomes.html';
+  roll.append(list,outcomes,el('br'),backups,el('p','The daily assignments and Mrs. Ellis’s dialogue were written for this classroom. Linked student books are modern resources.','rubric'));register.append(roll);if(!register.open)register.showModal();
  }
  function openReader(key,day=1){
   if(!Number.isInteger(day)||day<1||day>180)return;
