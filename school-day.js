@@ -1,3 +1,4 @@
+import {writingDemonstration,writingHelp} from './writing-demo.js';
 import {sourceFigure} from './history-figure.js';
 import {evidenceLab} from './evidence-lab.js';
 import {readerPanels} from './reader-panels.js';
@@ -218,7 +219,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
   if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
   if(l.dialog)spanishAudio(source,l.dialog);
-  if(l.example){
+  if(l.writingDemo)source.append(el('h4','At the writing board'),writingDemonstration(l.writingDemo));
+  else if(l.example){
    const example=el('p',l.example);example.style.whiteSpace='pre-line';
    source.append(el('h4','Watch this example'),example);
   }
@@ -253,7 +255,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
    source.append(drafts)
   }
-  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.passage,l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
+  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.passage,l.writingDemo?'Needs work. '+l.writingDemo.weak+' One way to fix it. '+l.example+' '+l.writingDemo.reason:l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   wrap.append(source,work);book.append(wrap);
   if(l.together&&!p.guidedOK&&!locked){
@@ -291,6 +293,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    input.value=p.answers[i]||'';input.disabled=locked;input.onfocus=()=>{shown.lastQuestion=i};
    label.append(input);group.append(label);work.append(group);
    input.oninput=()=>{p.answers[i]=input.value;p.review=false;save();const cb=$('reviewTick');if(cb)cb.checked=false};
+   if(item.comparison)group.append(writingHelp(item.comparison));
    if(item.rubric)group.append(el('span','Look for: '+item.rubric,'rubric'));
    if(locked||shown.checked){
     let msg='';

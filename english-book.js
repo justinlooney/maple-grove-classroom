@@ -1,3 +1,4 @@
+import {writingDemonstration,writingHelp} from './writing-demo.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
 import {bookUrl,englishLesson,stages} from './english-course.js';
@@ -21,8 +22,12 @@ if(day>1)get('prev').href=bookUrl(day-1,subject);
 if(day<180)get('next').href=bookUrl(day+1,subject);
 for(let d=1;d<=180;d++)get('choose').add(new Option(String(d),String(d),false,d===day));
 get('choose').onchange=()=>location.assign(bookUrl(Number(get('choose').value),subject));
-get('example').textContent=l.example;
-get('mentor-label').textContent=isGrammar?'Sentence at the chalkboard':['A possible plan','A mentor opening','How the middle develops','Before and after revision','A possible ending'][j];
+if(l.writingDemo){
+  get('mentor-label').textContent='At the writing board';
+  get('example').replaceWith(writingDemonstration(l.writingDemo));
+}else{
+  get('mentor-label').textContent='Sentence at the chalkboard';get('example').textContent=l.example;
+}
 if(isGrammar){
   const task=l.boardPractice;
   get('materials').append(node('h2','Try one at the board'),node('p',task.q));
@@ -39,6 +44,7 @@ get('work').href='index.html?lesson='+subject+'&day='+day;
 for(const item of l.items){
   const li=node('li',item.q);
   if(item.choices){const choices=node('ul');for(const option of item.choices)choices.append(node('li',option));li.append(choices)}
+  if(item.comparison)li.append(writingHelp(item.comparison));
   if(item.rubric)li.append(node('p','Check for: '+item.rubric));
   get('problems').append(li);get('answers').append(node('li',item.answer?item.answer+' · '+item.hint:item.model));
 }
