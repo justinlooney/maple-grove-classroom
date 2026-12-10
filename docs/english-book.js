@@ -19,7 +19,8 @@ const isGrammar=subject==='grammar',l=englishLesson(day,subject);
 const week=Math.floor((day-1)/5),j=(day-1)%5;
 get('week').textContent='Week '+(week+1)+' · '+['Monday','Tuesday','Wednesday','Thursday','Friday'][j]+' · '+labels[subject]+' · Page '+day;
 get('title').textContent=l.title;document.title=l.title+' · '+labels[subject]+' · Maple Grove';
-get('intro').textContent=l.intro;
+const openPageDirection='Open the grammar side of your handbook to page '+day+'. ';
+get('intro').textContent=isGrammar && l.intro.startsWith(openPageDirection) ? l.intro.slice(openPageDirection.length) : l.intro;
 get('opposite').href=bookUrl(day,other);get('opposite').textContent='Day '+day+' '+labels[other].toLowerCase();
 get('prev').hidden=day===1;get('next').hidden=day===180;
 if(day>1)get('prev').href=bookUrl(day-1,subject);
@@ -44,10 +45,23 @@ if(isGrammar){
   for(const [text,href] of l.sourceLinks){const p=node('p');p.append(link(text,href));get('materials').append(p)}
 }
 for(const [a,b] of l.steps){get('steps').append(node('h3',a),node('p',b))}
-get('work').href='index.html?lesson='+subject+'&day='+day;
+const notebookUrl='index.html?lesson='+subject+'&day='+day;
+function notebookLink(){
+  const a=link('Open my Day '+day+' '+subject+' notebook',notebookUrl);
+  a.className='worklink';
+  return a;
+}
+get('intro').after(notebookLink());
+get('work').href=notebookUrl;
+get('problems').after(notebookLink());
 get('work').after(scratchpad(day, subject, l.items, l.together?.q));
 for(const item of l.items){
   const li=node('li',item.q);
+  const review=isGrammar && /^Review from page (\d+)\. /.exec(item.q);
+  if(review){
+    li.replaceChildren(link('Review from page '+review[1],bookUrl(Number(review[1]),subject)),
+      document.createTextNode('. '+item.q.slice(review[0].length)));
+  }
   if(item.choices){const choices=node('ul');for(const option of item.choices)choices.append(node('li',option));li.append(choices)}
   if(item.comparison)li.append(writingHelp(item.comparison));
   if(item.rubric)li.append(node('p','Check for: '+item.rubric));
