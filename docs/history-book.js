@@ -1,3 +1,4 @@
+import {sourceFigure} from './history-figure.js';
 import {historyDay,historyCourse} from './history-course.js';
 import {historySkills} from './history-skills.js';
 import {historyUnits} from './history-units.js';
@@ -8,11 +9,14 @@ function link(label,url){const a=node('a',label);a.href=url;return a}
 const url=day=>'history-book.html?day='+day;
 const requested=Number(new URLSearchParams(location.search).get('day'));
 const day=Number.isInteger(requested)&&requested>=1&&requested<=180?requested:1;
-const {unit,record}=historyDay(day),lesson=historyCourse(day);
+const {unit}=historyDay(day),lesson=historyCourse(day);
 document.title=lesson.title+' · Grade 5 History';
 get('title').textContent=lesson.title;get('week').textContent='Week '+Math.ceil(day/5)+' · Page '+day+' of 180';
-get('unit').append(node('strong',unit.unit));get('reading').textContent=unit.reading;
-get('evidence').textContent=day===1?lesson.passage:record.reading;
+get('unit').append(node('strong','Week '+Math.ceil(day/5)+' theme · '+unit.unit));
+for(const [i,paragraph] of lesson.passage.split('\n\n').entries()){
+  get('evidence').append(node('p',paragraph));
+  if(i===0&&lesson.sourcePhoto)get('evidence').append(sourceFigure(lesson.sourcePhoto));
+}
 get('example').textContent=lesson.example;
 for(const [title,body] of lesson.steps)get('steps').append(node('h3',title),node('p',body));
 const sources=[...lesson.sourceLinks];
