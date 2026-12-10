@@ -27,14 +27,14 @@ export const historyUnits = [
     "skills": [
      "A.1.1"
     ],
-    "reading": "A photograph taken on the day a bridge opened records a moment. A museum caption written fifty years later explains the scene using other records. These sources can answer different questions.",
+    "reading": "Source A · Opening-day photograph. Look at Tower Bridge in London on June 30, 1894. Start with details you can point to.\n\nSource B · Later classroom caption, based on the official Tower Bridge history. London needed another road crossing over the Thames. Ships still needed a way to reach the docks. The center of the bridge could lift to let tall vessels pass.",
     "question": "Which source was made at the opening?",
     "options": [
      "The photograph",
      "The later caption"
     ],
-    "task": "Choose a question for each source. Describe something neither one automatically proves.",
-    "model": "The photograph shows who stood in view. The caption might explain the occasion. Neither alone proves everyone in town agreed about the bridge."
+    "task": "Write one question you can answer by looking at the photograph and one you can answer by reading the later caption. Give a detail from each source. Name one question about opening day that neither source answers.",
+    "model": "What is on the water? The photograph shows boats near the bridge. Why did the center need to lift? The caption explains that tall vessels still needed access to the docks. Neither source tells us what everyone watching thought of the bridge."
    },
    {
     "title": "Building a timeline",
@@ -77,7 +77,7 @@ export const historyUnits = [
      "Port B",
      "Port A"
     ],
-    "task": "Draw the equator direction and a simple grid. Plot both ports and explain the coordinate they share.",
+    "task": "Draw a north-up grid with the equator running east–west. Plot both ports, label their coordinates and explain which coordinate they share.",
     "model": "Both lie on 30°N. On this western-longitude grid 90°W lies farther west than 80°W."
    }
   ]
@@ -761,7 +761,7 @@ export const historyUnits = [
      "AA.1.6",
      "E.2.1"
     ],
-    "reading": "A trade chart records goods traveling through a port. A record from Fort Mose identifies a free Black settlement in 1738. These sources concern the Atlantic world but answer different questions about commerce, coercion and freedom.",
+    "reading": "A trade chart records goods traveling through a port. A record from Fort Mose identifies a free Black settlement in 1738. These sources concern the Atlantic world but answer different questions about commerce, coercion and freedom.\n\nClassroom source summaries. A · Port trade chart: sugar from the Caribbean arrives at a mainland colonial port. B · Settlement record: in 1738, Fort Mose near St. Augustine was home to a free Black community that included people who had escaped slavery in British territory.",
     "question": "Which source best locates a free Black community?",
     "options": [
      "The Fort Mose record",
@@ -1157,7 +1157,7 @@ export const historyUnits = [
      "A.5.8",
      "CG.2.1"
     ],
-    "reading": "Some Loyalists lost property, faced hostility or left for places such as Canada or Britain. Other Loyalists remained in the United States. Neither label reveals every family’s experience. A departing family’s inventory records some losses but not all feelings.",
+    "reading": "Some Loyalists lost property, faced hostility or left for places such as Canada or Britain. Other Loyalists remained in the United States. Neither label reveals every family’s experience. A departing family’s inventory records some losses but not all feelings.\n\nImagined inventory for this exercise: “Packed: two blankets, one kettle. Left: a barn and a plow.”",
     "question": "Which claim fits the range of outcomes?",
     "options": [
      "Some fled and some stayed",
@@ -1706,7 +1706,7 @@ export const historyUnits = [
      "CG.2.6",
      "A.1.1"
     ],
-    "reading": "The Great Seal uses an eagle, olive branch and arrows. The Star-Spangled Banner grew from the 1814 defense of Baltimore. The Emancipation Proclamation was a wartime order addressing slavery. Symbols and legal documents can both carry national meaning.",
+    "reading": "The Great Seal uses an eagle, olive branch and arrows. The Star-Spangled Banner grew from the 1814 defense of Baltimore. The Emancipation Proclamation was a wartime order addressing slavery. Symbols and legal documents can both carry national meaning. In 1863 President Abraham Lincoln issued the Emancipation Proclamation as a wartime order. It declared enslaved people free in designated areas in rebellion.",
     "question": "Which item exercised a president’s wartime authority?",
     "options": [
      "Emancipation Proclamation",
@@ -2584,7 +2584,7 @@ export const historyUnits = [
      "AA.1.4",
      "CG.2.6"
     ],
-    "reading": "The Emancipation Proclamation of January 1, 1863 declared enslaved people in designated areas in rebellion free. It did not apply to loyal slaveholding border states. Its promise became effective on the ground as Union forces advanced and enslaved people acted to claim freedom.",
+    "reading": "President Abraham Lincoln issued the Emancipation Proclamation of January 1, 1863; it declared enslaved people in designated areas in rebellion free. It did not apply to loyal slaveholding border states. Its promise became effective on the ground as Union forces advanced and enslaved people acted to claim freedom.",
     "question": "Where did the wartime proclamation apply?",
     "options": [
      "Designated areas in rebellion",
@@ -2599,7 +2599,7 @@ export const historyUnits = [
      "AA.1.4",
      "CG.3.4"
     ],
-    "reading": "The Thirteenth Amendment, ratified in 1865, abolished slavery and involuntary servitude except as punishment for crime after conviction. A constitutional amendment had nationwide authority beyond the wartime order.",
+    "reading": "The Thirteenth Amendment, ratified in 1865, abolished slavery and involuntary servitude except as punishment for crime after conviction. A constitutional amendment had nationwide authority beyond the wartime order. A freedpeople’s school provided a place to learn after emancipation. Attendance records can show educational opportunity, while a law or military surrender records a different kind of change.",
     "question": "Which measure abolished slavery nationwide with the stated exception?",
     "options": [
      "Thirteenth Amendment",
@@ -3083,7 +3083,7 @@ export const historyUnits = [
      "The Bill of Rights was ratified in 1791, according to the National Archives",
      "A long time ago some things changed"
     ],
-    "task": "Answer the unit question in one paragraph. Cite two sources from different eras, use your map or timeline, and identify one limitation. Score evidence, chronology, geography and perspective from 0 to 1 each.",
+    "task": "How did power or rights change for a named group over time? Answer in one paragraph. Cite two dated sources from different eras, refer to your map or timeline and identify one limitation. Score your evidence, chronology, geography and perspective from 0 to 1 each.",
     "model": "An exhibit might link 1803 territorial claims to the purchase treaty and 1868 citizenship protections to the Fourteenth Amendment, locate one affected community and explain whose viewpoint a government document omits."
    }
   ]

@@ -1,3 +1,4 @@
+import {sourceFigure} from './history-figure.js';
 import {evidenceLab} from './evidence-lab.js';
 import {readerPanels} from './reader-panels.js';
 import {mountFlight,spanishAudio} from './flight-lab.js';
@@ -211,7 +212,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }
    source.append(el('p',r.plan,'reader-plan'));
   }
-  if(l.passage){for(const paragraph of l.passage.split('\n\n')){const block=el('p',paragraph,'example');if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';source.append(block)}}
+  if(l.passage){for(const [i,paragraph] of l.passage.split('\n\n').entries()){const block=el('p',paragraph,'example');if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';source.append(block);if(i===0&&l.sourcePhoto)source.append(sourceFigure(l.sourcePhoto))}}
   for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';source.append(a)}
   if(!legacy&&periods[slot].key==='science')evidenceLab(source,day);
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
