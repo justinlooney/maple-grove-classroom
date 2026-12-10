@@ -8,7 +8,7 @@ const url=day=>'math-book.html?day='+day;
 function link(label,href){const a=el('a',label);a.href=href;return a}
 const value=Number(new URLSearchParams(location.search).get('day')||1);
 const day=Number.isInteger(value)&&value>=1&&value<=180?value:1;
-const lesson=mathCourse(day);
+const lesson=mathCourse(day,new URLSearchParams(location.search).get('edition')==='original');
 const getAnswer=item=>item.answer===undefined?item.model:[].concat(item.answer)[0];
 byId('title').textContent=lesson.title;
 document.title=lesson.title+' · Grade 5 Arithmetic';
@@ -22,7 +22,7 @@ byId('solution').textContent=lesson.together.solution||lesson.together.hint+' An
 byId('activity').textContent=lesson.steps[0][1];
 byId('work').href='index.html?lesson=math&day='+day;
 drawModel(byId('visual'),lesson.skill);
-if(lesson.workshopTitle){const [heading,body]=lesson.steps.at(-1);byId('activity').after(el('h3',heading),el('p',body))}
+for(const [heading,body] of lesson.steps.slice(2).reverse())byId('activity').after(el('h3',heading),el('p',body));
 if(lesson.reader.focusUrl)byId('extra').append(link(lesson.reader.focus,lesson.reader.focusUrl));
 for(const p of lesson.items){
   byId('problems').append(el('li',p.q));
