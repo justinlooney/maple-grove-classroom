@@ -16,7 +16,7 @@ document.title=lesson.title+' · Maple Grove';get('title').textContent=lesson.ti
 get('intro').textContent=lesson.intro;get('caption').textContent=lesson.reader.chapter;
 get('work').href=work;
 for(const paragraph of lesson.passage.split('\n\n'))get('text').append(el('p',paragraph));
-if(reading)readerPanels(get('panels'),day);
+if(reading){readerPanels(get('panels'),day);get('steps').append(el('h3','Read with Mrs. Ellis'),el('p',lesson.example))}
 if(lesson.mission){
  const key='maple-school-v1:paper:'+day+':9:reader';
  function paper(){try{return JSON.parse(localStorage.getItem(key))||{answers:{}}}catch{return {answers:{}}}}
@@ -28,7 +28,7 @@ if(lesson.mission){
 }
 if(lesson.dialog)spanishAudio(get('lab'),lesson.dialog);
 for(const [heading,body] of lesson.steps)get('steps').append(el('h3',heading),el('p',body));
-for(const item of lesson.items){get('questions').append(el('li',item.q));const m=el('li',item.model);m.className='model';get('models').append(m)}
+for(const item of lesson.items){get('questions').append(el('li',item.q));const m=el('li',item.model??item.answer);m.className='model';get('models').append(m)}
 get('questions').after(link('Write and save my answers',work));
 for(const [label,href] of lesson.sourceLinks||[])get('shelf').append(link(label,href));
 for(const [id,to] of [['back',day-1],['next',day+1]]){if(to<1||to>180)get(id).hidden=true;else get(id).href=url(side,to)}

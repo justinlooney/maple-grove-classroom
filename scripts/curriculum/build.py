@@ -159,7 +159,7 @@ y=entries(y,intro[:3])
 y=paragraph('Find your place',44,y,524,14,18,'Helvetica-Bold',green)-5
 for i,t in enumerate(quarters):
     y=paragraph(f'Quarter {i+1}  ·  {escape(t)}  ·  Weeks {i*9+1}–{i*9+9}  ·  Pages {4+9*i}–{12+9*i}',44,y,524)-5
-y=paragraph('Pages 2–3 · Teaching guide and supplies<br/>Pages 40–41 · Mixed checks and answer keys<br/>Page 42 · Projects, scoring and teacher references<br/>Pages 43–46 · Literature, studio and workshop index',44,y-5,524)
+y=paragraph('Pages 2–3 · Teaching guide and supplies<br/>Pages 40–41 · Mixed checks and answer keys<br/>Page 42 · Projects, scoring and teacher references<br/>Pages 43–46 · Literature, studio and workshop index<br/>Page 47 · Reading conferences and additional practice',44,y-5,524)
 end(y)
 y=head('TEACHING GUIDE  /  1 OF 2','How to teach a week');end(entries(y,intro[3:7]))
 y=head('TEACHING GUIDE  /  2 OF 2','Reading, faith and specials')
@@ -210,4 +210,14 @@ for quarter in range(4):
                 y=paragraph('Day '+str(d+1)+' · '+escape(side.title()+' · '+title),54,y,512,9.5,11.3)-1
         y-=5
     end(y)
+y=head('TEACHING GUIDE  /  NOTEBOOKS', 'Conferences and additional practice')
+bookmark('Conferences and additional practice','conferences')
+y=entries(y,[
+ ('Reading and composition','Use the daily example with the student. Ask for a different detail or a fresh paragraph. Each Friday, discuss one choice and ask for evidence. After submission, open the notebook conference. A teacher or adult can record a specific revision request or mark the first response demonstrated. In solo study the student can self-review and preserve successive drafts.'),
+ ('Progress over time','Days 1, 90 and 180 contain independent reading and math checks. In reading, record an oral hesitation or self-correction. Use a new example after reteaching. Saved work lists the status of each submitted reading and composition paper.'),
+ ('Earth and life science','Compare Moon observations on Day 83. Trace all four Earth systems on Days 94 and 97. Follow flowering-plant reproduction on Day 143 and classify rocks by formation evidence on Day 166.'),
+ ('Civics and mathematics','Read the fictional clean-water policy on Day 95. Analyze town records on Days 168 and 170. Day 2 math checks zero placeholders in whole numbers and decimals. On Day 121 construct a shape Venn diagram.'),
+ ('Studio enrichment','Find keyboarding on Day 5, crediting an image on Day 25, document editing on Day 55, concurrent scripts on Day 85 and a portfolio on Day 155. Art, music, PE and Spanish also include new short practical tasks.')
+])
+end(y)
 pdf.save()

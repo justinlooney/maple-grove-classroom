@@ -35,7 +35,7 @@ function baseLesson(day){
   }
   return {title:record.title,board:record.question,reader,passage:unit.reading,
     intro:'Open your fieldbook to page '+day+'. '+record.evidence,
-    example:unit.example,activity:'At the science table',
+    example:day===3?record.model+" A marker from 4 to 11 cm spans 11 − 4 = 7 cm. Count the spaces between the marks to check.":record.model,activity:'At the science table',
     steps:[['Read the case and make a prediction',record.evidence+' '+record.question],
       ['Investigate and record',record.task+' Use a labeled sketch, a small table or complete sentences. Label supplied observations as class data.'],
       ['Continue the unit investigation',unit.workshop]],

@@ -1,3 +1,6 @@
+import {learningCheck} from './learning-checks.js';
+import {readingModel} from './reading-demonstrations.js';
+import {wordStudy} from './word-study.js';
 import conferences from './reader-conferences.js';
 import alice from './alice-chapters.js';
 import oz from './oz-chapters.js';
@@ -44,13 +47,23 @@ export function literature(day){
  }
  const conference=j===4?'Read a short selection to a listener or record two readings for yourself. Note accuracy, meaningful pauses and a self-correction. Summarize a partner’s interpretation before defending your own. Working alone, give one plausible competing interpretation.':moves[j][1];
  const q=j===4?weekly:j===0?'What first question does this passage raise? Cite a detail, then explain your inference.':j===1?'Choose a line worth rereading. What does its wording, rhythm or structure help you understand?':j===2?'How does the later detail change or build on the earlier one? Locate both in the text.':novel?'How could another character understand the same moment differently? Give two details.':weekly;
- const result={title,board:focus,intro:'Open your reader to page '+day+'. '+(j===4?'Return to this week’s selections and prepare your evidence.':moves[j][1]),reader:{book:'Maple Grove Literature Reader',chapter:page,pages:String(day),pdf:book(day),plan:'5 min teacher model · 20 min independent reading · 12 min notebook · 8 min conference'},passage:text,example:'I start with what the text actually gives me. I mark the words, name the inference they support and test it against another part of the passage.',activity:'At the reading table',steps:[['This week’s question',focus],moves[j],['Discuss or reread',conference]],sourceLinks,items:[
+ const result={title,board:focus,intro:'Open your reader to page '+day+'. '+(j===4?'Return to this week’s selections and prepare your evidence.':moves[j][1]),reader:{book:'Maple Grove Literature Reader',chapter:page,pages:String(day),pdf:book(day),plan:'5 min teacher model · 20 min independent reading · 12 min notebook · 8 min conference'},passage:text,example:readingModel(w,j,text,model),activity:'At the reading table',steps:[['This week’s question',focus],moves[j],['Discuss or reread',conference]],sourceLinks,items:[
  {q,rubric:'Locate a specific line or event, make a claim, and explain the connection.',model:j===4?model:'A complete response identifies the passage by its opening words, gives an accurate quotation or paraphrase, and explains the inference it supports.'},
  {q:j===4?'Record your oral reading and discussion notes. Which interpretation or performance choice did you revise, and what prompted the revision?':'Write a question about today’s selection. Answer with evidence or name the additional evidence you need.',rubric:'Record your own observation and a specific detail from the text or conference.',model:j===4?'Record the words that caused a pause, a phrasing choice and a reason for keeping or revising an interpretation.':'Quote a short phrase or point to a specific action. Explain why it answers the question or leaves room for another interpretation.'}]};
  if(conferences[day]){
   const [heading,a,b,prompt,model]=conferences[day];
   result.steps.push([heading+' · Independent source conference','Two original classroom records. Record A: '+a+' Record B: '+b]);
   result.items.push({q:prompt,rubric:'Use a detail from each record. Compare the sources’ purposes or limits and defend your conclusion.',model});
+ }
+ const word=wordStudy(w,j);
+ result.steps.unshift(word.step);
+ result.intro+=' After the teacher example, choose a different line or detail for your own response.';
+ if(j===2||j===4){result.items.push(word.item);result.supplementalCount=1}
+ const check=learningCheck(day,'reading');
+ if(check){
+  result.steps.push([check.title,check.record+' Work independently before looking at the model.']);
+  result.items.push({q:check.title+' · '+check.record+' '+check.task,rubric:'Use evidence from the new passage. If you read aloud, record one hesitation or correction and a goal.',model:check.model});
+  result.supplementalCount=(result.supplementalCount||0)+1;
  }
  return result;
 }

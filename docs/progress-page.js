@@ -1,3 +1,4 @@
+import {reviewStatus} from './notebook-review.js';
 import {makeBackup,checkBackup,restoreBackup,summary} from './progress-files.js';
 const $=id=>document.getElementById(id);
 let pending=null;
@@ -6,6 +7,22 @@ function refresh(){
   const {entries}=makeBackup(localStorage);
   const hasWork=Object.keys(entries).some(k=>entries[k]!=='null');
   $('local').textContent=hasWork?'On this device: '+summary(entries)+'. Answers save automatically as you work.':'This browser has no saved classroom work yet.';
+  const list=$('papers');list.replaceChildren();
+  const rows=[];
+  for(const [key,raw] of Object.entries(entries)){
+   const match=/^maple-school-v1:paper:(\d+):(2|5):reader$/.exec(key);
+   if(!match)continue;
+   const paper=JSON.parse(raw);if(!paper.done)continue;
+   rows.push({day:Number(match[1]),subject:match[2]==='2'?'reading':'composition',status:reviewStatus(paper)});
+  }
+  rows.sort((a,b)=>b.day-a.day||a.subject.localeCompare(b.subject));
+  for(const row of rows){
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.href='index.html?lesson='+row.subject+'&day='+row.day;
+   a.textContent='Day '+row.day+' '+row.subject+' · '+row.status;
+   li.append(a);list.append(li);
+  }
+  $('conferences').hidden=!rows.length;
   $('download').disabled=!hasWork;
  }catch{$('local').textContent='This browser could not access saved work.';$('download').disabled=true}
 }

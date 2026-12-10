@@ -7,12 +7,18 @@ function known(key){
  const p=paperPattern.exec(key);
  return special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
+function validConference(record){
+ if(!object(record)||!['Submitted','Needs revision','Demonstrated'].includes(record.status))return false;
+ if(!Array.isArray(record.versions)||!record.versions.length||!record.versions.every(v=>object(v)&&typeof v.text==='string'))return false;
+ if(!Array.isArray(record.events)||!record.events.every(e=>object(e)&&typeof e.note==='string'&&['Student','Reviewer'].includes(e.by)))return false;
+ return record.draft===undefined||typeof record.draft==='string';
+}
 function valid(key,value){
  if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
  if(key===ns+'bookmark')return value===null||(daySlot(value)&&typeof value.practice==='boolean');
  if(key==='maple-3d-progress')return Number.isInteger(value)&&value>=0&&value<=3;
  if(key==='maple-day-v1')return object(value)&&(!('scene' in value)||[0,1,2].includes(value.scene));
- return object(value)&&object(value.answers)&&Object.values(value.answers).every(x=>typeof x==='string')&&(!('guided' in value)||typeof value.guided==='string');
+ return object(value)&&(!Object.hasOwn(value,'conference')||validConference(value.conference))&&object(value.answers)&&Object.values(value.answers).every(x=>typeof x==='string')&&(!('guided' in value)||typeof value.guided==='string');
 }
 function snapshot(storage){
  const entries={};

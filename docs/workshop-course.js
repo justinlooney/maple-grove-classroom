@@ -1,3 +1,4 @@
+import {addPractice} from './curriculum-practice.js';
 import units from './studio-units.js';
 import missions from './flight-missions.js';
 import spanish from './spanish-lessons.js';
@@ -23,9 +24,9 @@ export function special(day){
   focus='Work with today’s materials. Perform or make something first, then document what another person could observe.';
   model='Describe your actual '+({Art:'artwork',Music:'performance',PE:'movement trial',Health:'scenario or demonstration'}[u.subject])+'. Identify the specific choice you made, what happened and what you would keep or revise.';
  }
- return {title,board:title,intro:focus,passage:lesson,reader:{book:'Maple Grove Studio Book',chapter:title,pages:String(day),pdf:'workshop-book.html?subject=special&day='+day,plan:'5 min demonstration · 17 min studio practice · 8 min performance and reflection'},
+ return addPractice({title,board:title,intro:focus,passage:lesson,reader:{book:'Maple Grove Studio Book',chapter:title,pages:String(day),pdf:'workshop-book.html?subject=special&day='+day,plan:'5 min demonstration · 17 min studio practice · 8 min performance and reflection'},
   activity:'At the studio table',steps:[['Today’s assignment',task],['Document your work','Record enough detail for another pupil to reproduce or interpret what you did.']],mission,dialog,
-  items:[{q:task+(j<4?' Describe the work or performance and one observable detail in your notebook.':''),model,rubric:j===4&&dialog?'Communicate the intended meaning, respond to the prompt and use an expression from the lesson.':'Complete the activity and support your reflection with a specific observed result.'}]};
+  items:[{q:task+(j<4?' Describe the work or performance and one observable detail in your notebook.':''),model,rubric:j===4&&dialog?'Communicate the intended meaning, respond to the prompt and use an expression from the lesson.':'Complete the activity and support your reflection with a specific observed result.'}]},'special',day);
 }
 
 const archive='https://www.archives.gov/';
@@ -44,6 +45,9 @@ const sources={
  'science:100':[['USGS · Runoff','https://www.usgs.gov/water-science-school/science/runoff-surface-and-overland-water-runoff'],['EPA · Green infrastructure','https://www.epa.gov/green-infrastructure/about-green-infrastructure']]
 };
 export function extendLesson(base,side,day){
+ return addPractice(withSeminar(base,side,day),side,day);
+}
+function withSeminar(base,side,day){
  const record=seminars[side]?.[day];if(!record)return base;
  const [name,reading,q,model]=record;
  return {...base,workshopTitle:name,originalItemCount:base.items.length,

@@ -1,5 +1,5 @@
 export const mathPlan = [
-  [["Thousands, hundreds, tens and ones"], ["Compose whole numbers"], ["Add with regrouping"], ["Subtract across zeros"], ["How much is a digit worth?"]],
+  [["Thousands, hundreds, tens and ones"], ["Place the zero, then cross the decimal point"], ["Add with regrouping"], ["Subtract across zeros"], ["How much is a digit worth?"]],
   [["Compare five-digit numbers"], ["Round on a number line"], ["Put three numbers in order"], ["Estimate before calculating"], ["Powers of ten on a place-value chart", "powers"]],
   [["Column addition"], ["Subtract and check by adding"], ["Choose a subtraction strategy"], ["Find the missing addend"], ["Two-step inventory problems"]],
   [["Turn an array"], ["Split an array into parts"], ["Use the distributive property"], ["Multiply two two-digit numbers"], ["Rows and seats"]],

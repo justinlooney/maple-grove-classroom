@@ -1,3 +1,5 @@
+import {learningCheck} from './learning-checks.js';
+import {placeValueCheck} from './place-value-check.js';
 import {extendLesson} from './workshop-course.js';
 import {arithmetic} from './day-arithmetic.js';
 import {bookPage,mathReading} from './math-readers.js';
@@ -103,4 +105,18 @@ function baseLesson(day) {
     example:lesson.example,together:requestedForm(lesson.together),items,reader,steps,activity:reader.activity,skill:lesson.skill};
 }
 
-export function mathCourse(day){return extendLesson(baseLesson(day),'math',day)}
+export function mathCourse(day,earlier=false){
+ if(day===2&&!earlier)return placeValueCheck();
+ const lesson=extendLesson(baseLesson(day),'math',day);
+ const check=learningCheck(day,'math');
+ if(check){
+  lesson.steps=[...lesson.steps,[check.title,check.record+' Work independently before checking the example.']];
+  lesson.items=[...lesson.items,{q:check.title+' · '+check.record+' '+check.task,model:check.model,rubric:'Calculate independently and explain your check.'}];
+  lesson.supplementalCount=(lesson.supplementalCount||0)+1;
+ }
+ if(day===2){
+  lesson.title='Compose whole numbers';lesson.board=lesson.title;
+  lesson.reader={...lesson.reader,chapter:lesson.title,pdf:'math-book.html?day=2&edition=original'};
+ }
+ return lesson;
+}
