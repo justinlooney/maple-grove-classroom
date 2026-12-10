@@ -1,3 +1,4 @@
+import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
@@ -44,6 +45,7 @@ if(isGrammar){
 }
 for(const [a,b] of l.steps){get('steps').append(node('h3',a),node('p',b))}
 get('work').href='index.html?lesson='+subject+'&day='+day;
+get('work').after(scratchpad(day, subject, l.items, l.together?.q));
 for(const item of l.items){
   const li=node('li',item.q);
   if(item.choices){const choices=node('ul');for(const option of item.choices)choices.append(node('li',option));li.append(choices)}

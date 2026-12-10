@@ -1,3 +1,4 @@
+import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
@@ -26,6 +27,7 @@ const sources=[...lesson.sourceLinks];
 if(lesson.reader.focusUrl)sources.unshift([lesson.reader.focus,lesson.reader.focusUrl]);
 for(const [label,href] of sources){const li=node('li');li.append(link(label,href));get('sources').append(li)}
 get('work').href='index.html?lesson=history&day='+day;
+get('work').after(scratchpad(day, 'history', lesson.items, lesson.together?.q));
 for(const item of lesson.items){
   const entry=node('li',item.q);
   if(item.choices){const ul=node('ul');for(const choice of item.choices)ul.append(node('li',choice));entry.append(ul)}
