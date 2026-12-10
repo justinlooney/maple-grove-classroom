@@ -1,3 +1,4 @@
+import {linkOutcomes} from './outcome-link.js';
 import {readerPanels} from './reader-panels.js';
 import {literature} from './literature-course.js';
 import {special} from './workshop-course.js';
@@ -46,3 +47,5 @@ function shelf(){
 get('index').ontoggle=()=>{if(get('index').open)shelf()};
 function fromHash(){if(location.hash==='#index'){get('index').open=true;shelf();get('index').scrollIntoView()}}
 addEventListener('hashchange',fromHash);fromHash();
+
+linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),side,day);

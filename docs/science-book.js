@@ -1,3 +1,4 @@
+import {linkOutcomes} from './outcome-link.js';
 import {evidenceLab} from './evidence-lab.js';
 import {showScienceLab} from './science-lab.js';
 import {scienceCourse,scienceDay} from './science-course.js';
@@ -79,3 +80,5 @@ for(const [label,href] of [
 ]){const p=node('p');p.append(link(label,href));index.append(p)}
 function openIndex(){if(location.hash==='#index'){get('index').open=true;get('index').scrollIntoView()}}
 addEventListener('hashchange',openIndex);openIndex();
+
+linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'science',day);

@@ -1,0 +1,21 @@
+{"cards":{
+"FL~ELA.5.C.3.1":{"day":179,"p":"grammar","subject":"grammar","title":"Apply grade-five writing conventions","task":"Edit a paragraph from your portfolio. Check tense, clauses, conjunctions, pronoun agreement, spelling, capitals and punctuation. Explain three edits.","kind":"Course activity","lesson":"Check number and case","book":"english-book.html?subject=grammar&day=179","mode":"written"},
+"CCSS~L.5.1b":{"day":60,"p":"grammar","subject":"grammar","title":"Edit a verb timeline","task":"Write a paragraph about something completed before a later event. Use past, present and future perfect forms across examples. Explain how each form shows time, condition, sequence or state and correct one inappropriate tense shift.","kind":"Course activity","lesson":"A justified change","book":"english-book.html?subject=grammar&day=60","mode":"written"},
+"CCSS~L.5.1a":{"day":35,"p":"grammar","subject":"grammar","title":"Connect sentences precisely","task":"Mark conjunctions, prepositions and interjections in three original sentences and explain their jobs. Write a fourth sentence using either/or and one using neither/nor.","kind":"Course activity","lesson":"Choosing a repair","book":"english-book.html?subject=grammar&day=35","mode":"written"},
+"CCSS~L.5.2a":{"day":145,"p":"grammar","subject":"grammar","title":"Edit a short announcement","task":"Write an announcement containing a three-item series, an introductory phrase, direct address, a tag question and a yes/no reply. Punctuate each, format a book and poem title correctly and check two difficult spellings in a reference.","kind":"Course activity","lesson":"Possessive pronoun","book":"english-book.html?subject=grammar&day=145","mode":"written"},
+"CCSS~L.5.3a":{"day":129,"p":"grammar","subject":"grammar","title":"Revise for voice","task":"Expand one sentence, shorten another and combine two to change emphasis. Compare informal speech in an Alice dialogue with formal narration and explain the effect of one language variety or register.","kind":"Course activity","lesson":"Vary a repeated beginning","book":"english-book.html?subject=grammar&day=129","mode":"written"}
+},"rows":[
+{"fr":"FL","code":"ELA.5.C.3.1","label":"Apply grade-five writing conventions","card":"FL~ELA.5.C.3.1"},
+{"fr":"CCSS","code":"L.5.1b","label":"Form and use perfect tenses","card":"CCSS~L.5.1b"},
+{"fr":"CCSS","code":"L.5.1c","label":"Use verbs to convey time, sequence and conditions","card":"CCSS~L.5.1b"},
+{"fr":"CCSS","code":"L.5.1d","label":"Correct unintentional tense shifts","card":"CCSS~L.5.1b"},
+{"fr":"CCSS","code":"L.5.1a","label":"Explain functions of conjunctions, prepositions and interjections","card":"CCSS~L.5.1a"},
+{"fr":"CCSS","code":"L.5.1e","label":"Use correlative conjunctions","card":"CCSS~L.5.1a"},
+{"fr":"CCSS","code":"L.5.2a","label":"Punctuate items in a series","card":"CCSS~L.5.2a"},
+{"fr":"CCSS","code":"L.5.2b","label":"Separate an introductory element","card":"CCSS~L.5.2a"},
+{"fr":"CCSS","code":"L.5.2c","label":"Use commas for replies, tags and direct address","card":"CCSS~L.5.2a"},
+{"fr":"CCSS","code":"L.5.2d","label":"Format titles","card":"CCSS~L.5.2a"},
+{"fr":"CCSS","code":"L.5.2e","label":"Check grade-appropriate spelling","card":"CCSS~L.5.2a"},
+{"fr":"CCSS","code":"L.5.3a","label":"Vary sentence length and structure for effect","card":"CCSS~L.5.3a"},
+{"fr":"CCSS","code":"L.5.3b","label":"Compare varieties of English in texts","card":"CCSS~L.5.3a"}
+]}

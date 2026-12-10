@@ -1,3 +1,4 @@
+import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {mathPlan} from './math-plan.js';
 import {drawModel} from './math-models.js';
@@ -107,3 +108,5 @@ mathPlan.forEach((week,w)=>{
 });
 function openIndex(){if(location.hash==='#index'){byId('index').open=true;byId('index').scrollIntoView()}}
 window.addEventListener('hashchange',openIndex);openIndex();
+
+linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'math',day);

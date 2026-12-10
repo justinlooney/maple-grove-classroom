@@ -1,0 +1,25 @@
+{"cards":{
+"NCAS Media~MA:Cr1.1.5a":{"day":36,"p":"special","subject":"media","title":"Plan a one-minute broadcast","task":"Use a personal experience and a credited example to brainstorm an original classroom broadcast. Sketch two storyboards, test them with listeners and explain your intended audience. Combine narration, images and sound, emphasize one detail, and revise the sequence after feedback so the message is clearer.","kind":"Course activity","lesson":"Color and value · Practice","book":"workshop-book.html?subject=special&day=36","mode":"performance"},
+"NCAS Media~MA:Pr5.1.5a":{"day":66,"p":"special","subject":"media","title":"Produce and present two versions","task":"Rotate writer, editor and presenter roles. Try a conventional and experimental camera angle or sound cue to solve a storytelling problem. Show a live and a recorded version. Keep a role log and compare audience responses to the two formats, then revise one presentation choice.","kind":"Course activity","lesson":"Pictures tell time · Practice","book":"workshop-book.html?subject=special&day=66","mode":"performance"},
+"NCAS Media~MA:Re7.1.5a":{"day":101,"p":"special","subject":"media","title":"Compare two media messages","task":"View a public-service message and a news item on the same topic. Explain how image, sequence and sound create different meanings and guide an audience. Compare your interpretation with a partner’s, considering intent and context. Agree on two criteria and give constructive feedback about the product and its production choices.","kind":"Course activity","lesson":"Map and print design · Develop","book":"workshop-book.html?subject=special&day=101","mode":"performance"},
+"NCAS Media~MA:Cn10.1.5a":{"day":161,"p":"special","subject":"media","title":"Create a community media story","task":"Use an interest of your own and an outside source to tell a local story. Compare an informational and a commercial portrayal. Explain how each shapes perceptions of the community. Use original or licensed media, credit sources, obtain permission for others’ work, and reflect on an ethical or copyright choice.","kind":"Course activity","lesson":"Exhibit curator · Develop","book":"workshop-book.html?subject=special&day=161","mode":"performance"}
+},"rows":[
+{"fr":"NCAS Media","code":"MA:Cr1.1.5a","label":"Imagine original media ideas","card":"NCAS Media~MA:Cr1.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cr2.1.5a","label":"Test and present production plans","card":"NCAS Media~MA:Cr1.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cr3.1.5a","label":"Combine components for meaning","card":"NCAS Media~MA:Cr1.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cr3.1.5b","label":"Revise for clarity and effect","card":"NCAS Media~MA:Cr1.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr4.1.5a","label":"Integrate multiple media forms","card":"NCAS Media~MA:Cr1.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr5.1.5a","label":"Carry out different production roles","card":"NCAS Media~MA:Pr5.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr5.1.5b","label":"Use creative problem solving","card":"NCAS Media~MA:Pr5.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr5.1.5c","label":"Use tools conventionally and experimentally","card":"NCAS Media~MA:Pr5.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr6.1.5a","label":"Take a role in presentation and compare formats","card":"NCAS Media~MA:Pr5.1.5a"},
+{"fr":"NCAS Media","code":"MA:Pr6.1.5b","label":"Evaluate results and improve presentation","card":"NCAS Media~MA:Pr5.1.5a"},
+{"fr":"NCAS Media","code":"MA:Re7.1.5a","label":"Distinguish how components convey meaning","card":"NCAS Media~MA:Re7.1.5a"},
+{"fr":"NCAS Media","code":"MA:Re7.1.5b","label":"Compare how form shapes audience experience","card":"NCAS Media~MA:Re7.1.5a"},
+{"fr":"NCAS Media","code":"MA:Re8.1.5a","label":"Compare individual and group interpretations","card":"NCAS Media~MA:Re7.1.5a"},
+{"fr":"NCAS Media","code":"MA:Re9.1.5a","label":"Evaluate products and processes with criteria","card":"NCAS Media~MA:Re7.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cn10.1.5a","label":"Relate media to personal and community life","card":"NCAS Media~MA:Cn10.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cn10.1.5b","label":"Use media environments ethically","card":"NCAS Media~MA:Cn10.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cn11.1.5a","label":"Use internal and external creative resources","card":"NCAS Media~MA:Cn10.1.5a"},
+{"fr":"NCAS Media","code":"MA:Cn11.1.5b","label":"Explain how media shape cultural experience","card":"NCAS Media~MA:Cn10.1.5a"}
+]}
