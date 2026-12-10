@@ -220,7 +220,23 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    }
    source.append(el('p',r.plan,'reader-plan'));
   }
-  if(l.passage){for(const [i,paragraph] of l.passage.split('\n\n').entries()){const block=el('p',paragraph,'example');if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';source.append(block);if(i===0&&l.sourcePhoto)source.append(sourceFigure(l.sourcePhoto))}}
+  if(l.passage){
+   for(const [i,paragraph] of l.passage.split('\n\n').entries()){
+    if(l.comparisonReading&&i>0){
+     for(const verse of paragraph.split('\n'))source.append(el('p',verse,'bible-verse'));
+    }else{
+     const block=el('p',paragraph,'example');
+     if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';
+     source.append(block);
+    }
+    if(i===0&&l.sourcePhoto)source.append(sourceFigure(l.sourcePhoto));
+   }
+  }
+  if(l.comparisonReading){
+   const comparison=el('details');
+   comparison.append(el('summary','Compare with the King James Version'),el('p',l.comparisonReading));
+   source.append(comparison);
+  }
   for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';source.append(a)}
   if(!legacy&&periods[slot].key==='science')evidenceLab(source,day);
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
@@ -262,7 +278,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
    source.append(drafts)
   }
-  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.passage,l.writingDemo?'Needs work. '+l.writingDemo.weak+' One way to fix it. '+l.example+' '+l.writingDemo.reason:l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
+  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.comparisonReading?l.passage.replace(/^\d+\. /gm,''):l.passage,l.writingDemo?'Needs work. '+l.writingDemo.weak+' One way to fix it. '+l.example+' '+l.writingDemo.reason:l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);

@@ -38,7 +38,8 @@ function bibleLesson(day){
   title:lesson.title,
   board:lesson.reference+' · '+lesson.title,
   intro:welcome+'Open your Bible to '+lesson.reference+'. '+lesson.discussion,
-  passage:lesson.reference+' · King James Version\n\n'+lesson.reading,
+  passage:lesson.reference+' · Maple Grove student paraphrase\n\n'+lesson.studentReading,
+  comparisonReading:lesson.reading,
   example:lesson.example,
   items:[{q:lesson.question,rubric:'Answer the notebook question in your own words. Use a detail from today’s reading to explain your thinking.',model:lesson.example}]
  };
