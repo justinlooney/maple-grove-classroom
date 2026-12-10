@@ -1,3 +1,5 @@
+import {dailyRubrics} from './assignment-rubrics.js';
+import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {reviewPanel,reviewStatus} from './notebook-review.js';
@@ -264,6 +266,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);
+  work.append(rubricPanel(dailyRubrics(periods[slot].key,day,l)));
   if(l.together&&!p.guidedOK&&!locked){
    work.append(el('small','Guided practice'),el('h3','Try one with me'),el('p',l.together.q));
    const id='guidedAnswer',label=el('label','Your answer','qfield'),input=el('input');input.id=id;input.value=p.guided||'';label.append(input);
@@ -316,11 +319,16 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   work.append(nav);
   const status=el('p','','day-status');status.setAttribute('role','status');work.append(status);
   if(!legacy&&day%45===0&&['reading','math','composition','history','science'].includes(periods[slot].key)){
-   const marks=el('details'),heading=el('summary','Quarter portfolio review');marks.append(heading,el('p','Choose a mark for each part after reviewing the independent work. You or a teacher can record this review. Marks save on this device.'));
+   const marks=el('details'),heading=el('summary','Quarter portfolio review');marks.append(heading,el('p','Use this three-mark reflection for the quarter portfolio. Use the assignment rubric above to review today’s work. Marks save on this device.'));
+   const portfolioCriteria={
+    Accuracy:'2 · The answers or facts checked agree with the work. 1 · Some are correct, with a specific error remaining. 0 · The central answer or fact needs correction.',
+    Evidence:'2 · A relevant detail, calculation or example supports the answer. 1 · Evidence is present but incomplete or loosely connected. 0 · The answer has no supporting evidence.',
+    Explanation:'2 · The steps or reasons clearly connect the evidence to the conclusion. 1 · Part of the reasoning can be followed, with a gap. 0 · The reader cannot yet follow how the conclusion was reached.'
+   };
    for(const key of ['Accuracy','Evidence','Explanation']){
     const label=el('label',key+' '),select=el('select');
     for(const option of ['Unscored','0 · Still developing','1 · Partial','2 · Demonstrated'])select.add(new Option(option,option));
-    select.value=p.portfolio?.[key]||'Unscored';select.onchange=()=>{p.portfolio={...p.portfolio,[key]:select.value};save()};label.append(select);marks.append(label,el('br'));
+    select.value=p.portfolio?.[key]||'Unscored';select.onchange=()=>{p.portfolio={...p.portfolio,[key]:select.value};save()};label.append(select);marks.append(label,el('p',portfolioCriteria[key]));
    }
    work.append(marks);
   }

@@ -1,0 +1,10 @@
+details.grading-guide{display:block;margin:1em 0;padding:.7rem .9rem;color:#213b30;background:#fffdf5;border:1px solid #728778;border-radius:.35rem;font:normal 1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+details.grading-guide>summary{cursor:pointer;font:700 1.02rem/1.5 system-ui,sans-serif;color:#244b38;padding:.2rem 0}
+details.grading-guide section{padding:.75rem 0;margin:0;border-top:1px solid #c2c8bb}
+details.grading-guide h3,details.grading-guide h4{margin:.45rem 0;font:600 1.05rem/1.4 system-ui,sans-serif;color:#243d31}
+details.grading-guide p,details.grading-guide dd{font:normal 1rem/1.5 system-ui,sans-serif;margin:.35rem 0 .7rem}
+details.grading-guide small{font:600 .85rem/1.4 system-ui,sans-serif;color:#405849;text-transform:none;letter-spacing:normal}
+details.grading-guide dl{display:grid;grid-template-columns:minmax(8em,.6fr) 2fr;gap:0 .8em;margin:.45rem 0}
+details.grading-guide dt,details.grading-guide dd{margin:0;padding:.4rem 0;border-top:1px solid #d7dbcd}
+details.grading-guide dt{font-weight:700}details.grading-guide a{color:#22503a;background:transparent;text-decoration:underline}
+@media(max-width:580px){details.grading-guide dl{display:block}details.grading-guide dt{padding-bottom:0}details.grading-guide dd{border:0;padding:.1rem 0 .55rem}}

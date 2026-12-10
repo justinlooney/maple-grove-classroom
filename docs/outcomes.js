@@ -1,8 +1,11 @@
+import {activityRubric} from './assignment-rubrics.js';
+import {rubricPanel} from './rubric-view.js';
 const el = (tag, text) => Object.assign(document.createElement(tag), {textContent:text ?? ''});
 const $ = id => document.getElementById(id);
 const url = new URL(location.href);
 const filters = ['query','framework','subject','day'];
 const cards = new Map();
+const activityGoals = new Map();
 let subjects, rows, visible = [], limit = 20;
 const names = {'NCAS Theatre':'National Core Arts · theatre','NCAS Dance':'National Core Arts · dance','NCAS Media':'National Core Arts · media arts',FL:'Florida · CPALMS',CCSS:'Common Core',C3:'C3 social studies',NGSS:'Next Generation Science Standards',CSTA:'CSTA computer science','SHAPE PE':'SHAPE physical education','SHAPE Health':'SHAPE health education','NCAS Art':'National Core Arts · visual art','NCAS Music':'National Core Arts · general music',ACTFL:'ACTFL World-Readiness','Maple Grove':'Maple Grove · local goals'};
 const source = {
@@ -43,6 +46,7 @@ function activity(id,rs,expand){
   for(const r of rs){const li=el('li');li.append(anchor(r.code,publisher(r)),document.createTextNode(' · '+r.label+' ('+names[r.fr]+', '+band(r)+')'));related.append(li)}
   const urls=el('p');urls.className='links';urls.append(anchor('Open day’s lesson',bookURL(c,c.day)),anchor('Open class notebook',lessonURL(c,c.day)),anchor('Link to this activity',taskURL(id)));
   panel.append(el('h3','Your assignment'),el('p',c.task),urls,el('h3','Evidence to keep'),el('p',evidence(c)),el('h3','Mapped outcomes'),related);
+  panel.insertBefore(rubricPanel([activityRubric(id,c,activityGoals.get(id))],url.searchParams.get('task')===id?'assignment-rubric':null),related.previousElementSibling);
   if(c.resources){const list=el('ul');for(const [title,href] of c.resources){const item=el('li');item.append(anchor(title,href));list.append(item)}panel.append(el('h3','Assignment sources'),list)}
   const other=(c.related||[]).filter(x=>x!==c.day);
   if(other.length){const revisit=el('details'),p=el('p');revisit.append(el('summary','Related practice days'));for(const day of other)p.append(anchor(String(day),bookURL(c,day)),document.createTextNode('  '));revisit.append(p);panel.append(revisit)}
@@ -82,6 +86,8 @@ async function read(path){const r=await fetch(path);if(!r.ok)throw Error(path);r
 async function start(){
  const index=await read('outcomes-index.json');subjects=index.subjects;
  const packs=await Promise.all(index.files.map(read));rows=packs.flatMap(x=>x.rows);
+ for(const r of rows){if(!activityGoals.has(r.card))activityGoals.set(r.card,[]);activityGoals.get(r.card).push(r.label)}
+ $('rubricFile').disabled=false;
  for(const pack of packs)for(const [id,c] of Object.entries(pack.cards))cards.set(id,c);
  for(const [k,v] of Object.entries(names))$('framework').add(new Option(v,k));
  for(const [k,v] of Object.entries(subjects).sort((a,b)=>a[1].localeCompare(b[1])))$('subject').add(new Option(v,k));
@@ -90,3 +96,10 @@ async function start(){
  render();
 }
 start().catch(()=>{$('count').textContent='The map could not load. Reload this page to try again.'});
+
+$('rubricFile').addEventListener('click',async()=>{
+ const button=$('rubricFile');button.disabled=true;button.textContent='Preparing rubrics…';
+ try{const {downloadRubrics}=await import('./rubric-export.js');downloadRubrics(cards,subjects,rows)}
+ catch{$('count').textContent='Rubric download could not finish. Try again.'}
+ finally{button.disabled=false;button.textContent='Download all assignment rubrics'}
+});
