@@ -1,3 +1,4 @@
+import {writingWorkshop,teachWriting} from './writing-workshop.js';
 import {extendLesson} from './workshop-course.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
@@ -62,40 +63,49 @@ genre.Research={...genre.Explanation,test:'Can the reader trace two details to t
 function composition(day){
   const week=Math.floor((day-1)/5),j=(day-1)%5,p=compositionYear[week],g=genre[p.kind],narrative=p.kind==='Narrative';
   const sources=projectSources(p),sourceText=sources.map(([label,body])=>label+' — '+body).join('\n\n');
-  const audience='Write for '+p.audience+'. ', goal=p.prompt, full=p.paragraphs.join('\n\n');
+  const audience='Write for '+p.audience+'. ', goal=p.prompt;
+  const demo=writingWorkshop(p,week+1,j,sources);
   const research=p.kind==='Research'?' State a focused question, inspect who produced each source and what it can establish, then organize paraphrased notes under a heading with source credits.':'';
   const plan=narrative?'List three events in order. Add a line a character might say and one detail a reader could see or hear.':'Organize two reasons or subtopics. Under each, name a source and jot a detail in your own words. Distinguish the source detail from your explanation.';
   const instructions=[
     'Make a plan for “'+p.title+'.” '+audience+goal+' '+plan+research,
-    'Start your draft of “'+p.title+'.” Write an opening paragraph and a first body paragraph for '+p.audience+'. Use your plan for '+g.shape+'. '+g.moves,
+    'Start your draft of “'+p.title+'.” Write an opening paragraph and a first body paragraph for '+p.audience+'. Use your plan for '+g.shape+'. '+(narrative?'Place the reader in the scene and show the next action.':'Name a source for a detail and explain how it supports the first reason or subtopic.'),
     'Continue “'+p.title+'.” Reopen the draft or start from your plan. Develop the middle and write an ending so the piece now has '+g.parts+'. '+p.focus,
     'Revise the whole draft of “'+p.title+'” using feedback. Ask a classmate or adult: '+g.test+' If working alone, use Mrs. Ellis’s conference question below. Paste or copy your draft, then make a change that improves meaning or organization.',
     'Publish “'+p.title+'” for '+p.audience+'. Enter the complete final piece in paragraphs. Include '+g.parts+'. '+g.moves+' Check spelling, capitalization and punctuation. Sign a letter if you chose letter form.'
   ];
-  const mini=[
-    'A plan earns its place when it helps you decide what to leave out. Today we will choose a focus and put the pieces in order.',
-    'Read the mentor opening aloud. Notice where the writer puts the reader first. Draft your own beginning and keep going into the first developed paragraph.',
-    'Find the place where your first draft moves too quickly. Add the detail, evidence or action your reader needs there. Give the piece an ending.',
-    'Read your draft as someone seeing it for the first time. Change meaning and organization first. Then reread once for sentence boundaries and once for other conventions.',
-    'Read the final draft aloud at a pace a listener can follow. Pause between ideas and use a clear voice. Make any last edit before handing it in.'
-  ];
-  const examples=[p.outline,p.paragraphs[0],p.paragraphs[1],p.edit,p.paragraphs[2]];
-  const samples=[p.outline,p.paragraphs.slice(0,2).join('\n\n'),full,full,full];
-  const rubrics=[plan,'Orient your reader and develop one event, reason or subtopic. Use purposeful details.',g.criteria.join(' '),'Show a substantive improvement prompted by feedback and an edit for conventions.',g.criteria.join(' ')+' Use purposeful transitions and readable, edited sentences.'];
-  const tasks=[written(instructions[j],rubrics[j],samples[j])];
-  if(j===0&&!narrative)tasks.push(written('Record your sources. Who made each card or reference? Which question can each answer, and what is one limit?', 'Name both sources, describe their usefulness, and identify a limit.',sources.map(s=>s[0]+' — '+s[1]).join('\n')+' Limit: use each only for the claims its details support.'));
-  if(j===2)tasks.push(written('Point to one sentence you added today. What does it help your particular reader understand?', 'Quote your sentence and explain its job.',p.paragraphs[1]+' This develops the middle of the piece. '+p.focus));
-  if(j===3)tasks.push(written('Leave an editor’s note. Name the feedback, quote a before-and-after change for meaning, and identify one punctuation, spelling or grammar check.', 'Give specific evidence of both revision and proofreading.',p.edit+' I checked the sentence opening, verb and ending punctuation after revising.'));
+  const tasks=[written(instructions[j],demo.criteria,demo.model)];
+  if(j===0&&!narrative)tasks.push(teachWriting(written('Record your sources. Who made each card or reference? Which question can each answer, and what is one limit?', 'Name both sources, describe their usefulness and identify a specific limit.',demo.notes),'Writing a source note','I used two sources. They prove everything.',demo.notes,'Keep the source name next to its information. State one question it cannot answer.'));
+  if(j===2){
+    const model='A sentence I added: '+demo.added+'\nIts job in the paragraph: '+demo.addedJob;
+    tasks.push(teachWriting(written('Quote one sentence you added today. What does it help your reader understand?', 'Quote the sentence and explain its job in this particular piece.',model),'Explaining your addition','I added a sentence because my paper was short.',model,'Point to the words and explain what the reader now sees, learns or understands.'));
+  }
+  if(j===3)tasks.push(teachWriting(written('Leave an editor’s note. Name the feedback, quote a before-and-after change for meaning, and identify one punctuation, spelling or grammar check.','Show one change that helped your reader and one check for conventions.',demo.editor),'Writing an editor’s note','I fixed stuff and checked everything.',demo.editor,'A partner can find the changed passage and repeat the proofreading check.'));
   if(j===4){
     const tips=['Keep the baseline steady and leave a small gap between words.','Practice a smooth exit stroke into the next lowercase letter.','Compare the heights of short letters and tall loops.','Slow down at joins between round letters so a and o remain distinct.','Keep the downstrokes parallel and let the pen move lightly.','Practice the capital that begins your heading, then connect the lowercase letters.'];
     tasks.push(written('Cursive practice on paper. Copy a short selection from your piece in print for one minute and in joined cursive for one minute. '+tips[week%tips.length]+' Record legible words in each trial. Identify a join, spacing choice or letter you will practice.', 'Compare actual writing at a comfortable pace. Ask a reader to circle a hard-to-read word. Use your own counts and keep the sheet.', 'Example log: 12 legible words in print, 10 in cursive. I could read my words, but my lowercase a sometimes resembled o. Next time I will close the oval before the exit stroke.'));
   }
   const media=[18,24,28,31,34,35].includes(week+1);
   if(media&&j===4)tasks.push(written('Create the display on paper or digitally. Place a labeled diagram, chart, picture or sound cue beside the passage it explains. Present it aloud in logical order at an understandable volume and pace. Look toward the listeners and point to a detail when you explain it. Record your caption, placement and one listener or rehearsal note.', 'Produce the display and identify what the arrangement emphasizes. Explain the connection aloud.',p.focus+' I would introduce the main point first, pause at the display and explain how its selected detail supports the passage.'));
+  if(j===4){
+    const handwriting=tasks[1];
+    tasks[1]=teachWriting(handwriting,'Recording handwriting practice','My handwriting was good.',handwriting.model,'Time both trials separately. Enter your own legible word counts, name one join or letter and describe what you will practice.');
+    if(media){
+      const [weak,caption]=demo.display;
+      const model=caption+' Rehearsal note (example): I paused beside the labeled detail so the listener could find it before I continued.';
+      tasks[2]=teachWriting({...tasks[2],model},'Presenting your display',weak,model,'Match the label, the placement and your spoken explanation to the same passage. Record what actually happened in your rehearsal.');
+    }
+  }
   return {title:p.title+' · '+stages[j],board:stages[j]+' · '+p.kind,reader:reader(day,'composition',p.title),
-    intro:audience+goal+' '+mini[j],passage:sourceText,example:examples[j],activity:'Writing workshop',sourceLinks:sources.filter(s=>s[2]).map(s=>[s[0],s[2]]),
-    steps:[['Today’s writing',instructions[j]],['Mrs. Ellis’s conference question',p.focus+' '+g.test],['Check the piece',g.criteria.join(' ')+' Check paragraph order, varied transitions and sentence conventions.']],items:tasks};
+    intro:audience+goal+' '+demo.how,passage:sourceText,example:demo.strong,writingDemo:demo,activity:'Writing workshop',sourceLinks:sources.filter(s=>s[2]).map(s=>[s[0],s[2]]),
+    steps:[['Today’s writing',instructions[j]],['Mrs. Ellis’s conference question',p.focus+' '+g.test],['Before you hand it in',demo.criteria]],items:tasks};
 }
 export function englishLesson(day,subject){
-  return extendLesson(subject==='grammar'?grammar(day):composition(day),subject,day);
+  const lesson=extendLesson(subject==='grammar'?grammar(day):composition(day),subject,day);
+  if(subject==='composition'&&lesson.writingDemo.independent){
+    const [weak,strong,reason]=lesson.writingDemo.independent;
+    const last=lesson.items.length-1;
+    lesson.items[last]=teachWriting(lesson.items[last],'Practice on a different case',weak,strong,reason+' Apply this move to the assigned case in your own words.');
+  }
+  return lesson;
 }
