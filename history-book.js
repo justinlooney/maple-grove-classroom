@@ -1,3 +1,5 @@
+import {dailyRubrics} from './assignment-rubrics.js';
+import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
 import {sourceFigure} from './history-figure.js';
 import {historyDay,historyCourse} from './history-course.js';
@@ -76,3 +78,5 @@ function showSection(){
 addEventListener('hashchange',showSection);showSection();
 
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'history',day);
+
+document.getElementById('work').before(rubricPanel(dailyRubrics('history',day,lesson),'assignment-rubric'));

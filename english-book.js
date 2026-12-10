@@ -1,3 +1,5 @@
+import {dailyRubrics} from './assignment-rubrics.js';
+import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
 import {writingDemonstration,writingHelp} from './writing-demo.js';
 import {grammarYear} from './grammar-year.js';
@@ -96,3 +98,5 @@ function openIndex(){if(location.hash==='#index'){get('index').open=true;get('in
 addEventListener('hashchange',openIndex);openIndex();
 
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),subject,day);
+
+document.getElementById('work').before(rubricPanel(dailyRubrics(subject,day,l),'assignment-rubric'));

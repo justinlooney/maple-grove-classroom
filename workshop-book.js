@@ -1,3 +1,5 @@
+import {dailyRubrics} from './assignment-rubrics.js';
+import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
 import {readerPanels} from './reader-panels.js';
 import {literature} from './literature-course.js';
@@ -49,3 +51,5 @@ function fromHash(){if(location.hash==='#index'){get('index').open=true;shelf();
 addEventListener('hashchange',fromHash);fromHash();
 
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),side,day);
+
+document.getElementById('work').before(rubricPanel(dailyRubrics(side,day,lesson),'assignment-rubric'));
