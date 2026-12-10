@@ -233,6 +233,25 @@ export function arithmetic(week,weekday){
  const items=Array.from({length:20},(_,i)=>build(week,weekday,i));
  const sample=build(week,weekday,20),guided=build(week,weekday,21);
  const answer=Array.isArray(sample.answer)?sample.answer[0]:sample.answer;
+ if(week===1&&weekday===2){
+  const example=[
+   'Line up 1,479 and 275 so the ones digits (9 and 5) are in the same column. Start there.',
+   'Ones. 9 + 5 = 14. Write 4 in the ones column. The other 10 ones make 1 ten. Carry it above the tens.',
+   'Tens. 7 + 7 + 1 carried ten = 15 tens. Write 5 in the tens column. Trade 10 tens for 1 hundred and carry it.',
+   'Hundreds. 4 + 2 + 1 carried hundred = 7 hundreds. Write 7. There is nothing to carry.',
+   'Thousands. Only the 1 in 1,479 is in this column. Write 1. Read the answer from the left: 1,754.'
+  ].join('\n\n');
+  const solution=[
+   'Line up 1,876 and 282 with the 6 above the 2. Leave room above the digits for carries.',
+   'Ones. 6 + 2 = 8. Write 8. There is nothing to carry.',
+   'Tens. 7 + 8 = 15 tens. Write 5 under the tens. Trade the other 10 tens for 1 hundred and carry it above the 8 in 1,876.',
+   'Hundreds. 8 + 2 + 1 carried hundred = 11 hundreds. Write 1 under the hundreds. Trade the other 10 hundreds for 1 thousand and carry it above the 1 in 1,876.',
+   'Thousands. 1 + 1 carried thousand = 2 thousands. Write 2. Read the digits from the left: 2,158.',
+   'Check by splitting 282 into 200 + 80 + 2. Start at 1,876 and add each part: 2,076, then 2,156, then 2,158.'
+  ].join('\n\n');
+  return {title:goals[0],intro:'Line up the ones, tens and hundreds. Write each carried 1 above the column where it belongs.',
+   example,together:{...guided,solution},items};
+ }
  if(week===1&&weekday===0)return {
   title:goals[0],intro:'Open your arithmetic book to the first place-value lesson. Put your pencil down for our example. Then try one with me before starting numbers 1 through 20.',
   example:'I see four digits in 3,472. Starting at the left, I write 3,000 + 400 + 70 + 2. Put those amounts back together and I get 3,472 again.',

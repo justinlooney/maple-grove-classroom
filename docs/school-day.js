@@ -217,7 +217,10 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
   if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
   if(l.dialog)spanishAudio(source,l.dialog);
-  if(l.example)source.append(el('h4','Watch this example'),el('p',l.example));
+  if(l.example){
+   const example=el('p',l.example);example.style.whiteSpace='pre-line';
+   source.append(el('h4','Watch this example'),example);
+  }
   if(l.steps){
    source.append(el('h4',l.activity));
    for(const [title,record] of l.steps){
@@ -258,7 +261,13 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    input.oninput=()=>{p.guided=input.value;save()};
    const feedback=el('p','','feedback');feedback.setAttribute('role','status');
    const check=()=>{if(matches(input.value,l.together.answer,periods[slot].key,l.together.form)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
-   work.append(label,action('Check with Mrs. Ellis',check),feedback);if(practice)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));input.onkeydown=e=>{if(e.key==='Enter')check()};return;
+   work.append(label,action('Check with Mrs. Ellis',check),feedback);
+   if(l.together.solution){
+    const details=el('details'),solution=el('p',l.together.solution);
+    solution.style.whiteSpace='pre-line';
+    details.append(el('summary','Show how to regroup each column'),solution);work.append(details);
+   }
+   if(practice)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));input.onkeydown=e=>{if(e.key==='Enter')check()};return;
   }
   const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
   work.append(el('small',(locked?'Filed work':'Alex’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
