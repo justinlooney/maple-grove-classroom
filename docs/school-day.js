@@ -1,3 +1,4 @@
+import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
@@ -282,6 +283,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);
+  work.append(scratchpad(day, periods[slot].key, l.items, l.together?.q));
   work.append(rubricPanel(dailyRubrics(periods[slot].key,day,l)));
   if(l.together&&!p.guidedOK&&!locked){
    work.append(el('small','Guided practice'),el('h3','Try one with me'),el('p',l.together.q));

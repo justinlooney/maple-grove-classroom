@@ -1,3 +1,4 @@
+import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
@@ -18,6 +19,7 @@ get('week').textContent='Week '+Math.ceil(day/5)+' · Day '+day+' of 180';
 document.title=lesson.title+' · Maple Grove';get('title').textContent=lesson.title;
 get('intro').textContent=lesson.intro;get('caption').textContent=lesson.reader.chapter;
 get('work').href=work;
+get('work').parentElement.after(scratchpad(day, side, lesson.items, lesson.together?.q));
 for(const paragraph of lesson.passage.split('\n\n'))get('text').append(el('p',paragraph));
 if(reading){readerPanels(get('panels'),day);get('steps').append(el('h3','Read with Mrs. Ellis'),el('p',lesson.example))}
 if(lesson.mission){

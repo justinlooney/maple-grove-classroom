@@ -1,0 +1,16 @@
+details.ink-pad {margin:1em 0;padding:.65em .8em;background:#f2f3e9;border:1px solid #9ba99a;border-radius:5px;color:#25382f;font:15px/1.45 system-ui,sans-serif;}
+.ink-pad > summary {color:#214b39;cursor:pointer;font-weight:700;}
+.ink-pad > div {margin-top:.7em;}
+.ink-pad .ink-tools,.ink-pad .ink-status {display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.55em 0;}
+.ink-pad button,.ink-pad select,.day-dialog .ink-pad button,.day-dialog .ink-pad select {padding:.4em .65em;color:#25382f;background:#fffdf5;border:1px solid #7f927f;border-radius:4px;font:inherit;cursor:pointer;}
+.ink-pad button[aria-pressed=true],.day-dialog .ink-pad button[aria-pressed=true] {background:#244838;color:white;}
+.ink-pad button:disabled {opacity:.55;cursor:default;}
+.ink-pad .ink-tools label {display:inline-flex;align-items:center;gap:.3em;}
+.ink-pad p {margin:.5em 0;overflow-wrap:anywhere;}
+.ink-pad .ink-paper {display:block;width:100%;height:auto;aspect-ratio:560 / 480;outline:1px solid #a1ab9e;background-color:#fffdf6;touch-action:none;user-select:none;cursor:crosshair;}
+.ink-pad .ink-grid {background-image:linear-gradient(to right,#c5dacd 1px,transparent 1px),linear-gradient(to bottom,#c5dacd 1px,transparent 1px);background-size:5% 5.833333%;}
+.ink-pad .ink-ruled {background-image:linear-gradient(to bottom,#c3d5de 1px,transparent 1px);background-size:100% 8.333333%;}
+.ink-pad polyline {fill:none;stroke:#233c63;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;}
+.ink-pad .ink-status,.ink-pad > div > p:last-child {font-size:.88em;}
+.ink-pad [hidden]{display:none;}
+@media print {.ink-pad {display:none;}}

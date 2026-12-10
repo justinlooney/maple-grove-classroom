@@ -1,3 +1,4 @@
+import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
@@ -24,6 +25,7 @@ byId('solution').style.whiteSpace='pre-line';
 byId('solution').textContent=lesson.together.solution||lesson.together.hint+' Answer: '+getAnswer(lesson.together)+'.';
 byId('activity').textContent=lesson.steps[0][1];
 byId('work').href='index.html?lesson=math&day='+day;
+byId('work').after(scratchpad(day, 'math', lesson.items, lesson.together?.q));
 drawModel(byId('visual'),lesson.skill);
 for(const [heading,body] of lesson.steps.slice(2).reverse())byId('activity').after(el('h3',heading),el('p',body));
 if(lesson.reader.focusUrl)byId('extra').append(link(lesson.reader.focus,lesson.reader.focusUrl));
