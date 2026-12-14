@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice room · Maple Grove</title><link rel="stylesheet" href="learn.css"></head>
+<body><header><nav aria-label="School"><a href="./">Classroom</a><a href="lesson-book.html">Lesson book</a><a href="practice.html" aria-current="page">Practice room</a><a href="reading.html">Reading corner</a><a href="benchmark.html">Benchmark</a><a href="outcomes.html">Outcomes</a><a href="progress.html">Saved work</a><a href="parent.html">For parents</a></nav></header>
+<main>
+<h1>Practice room</h1>
+<p class="lede">Ten minutes a day keeps old skills sharp. Missed problems come back sooner; skills you know well come back later.</p>
+<div class="tabs" role="tablist" aria-label="Practice">
+ <button role="tab" id="tab-daily" aria-controls="daily" aria-selected="true">Today’s practice</button>
+ <button role="tab" id="tab-placement" aria-controls="placement" aria-selected="false">Placement check</button>
+ <button role="tab" id="tab-facts" aria-controls="facts" aria-selected="false">Math facts</button>
+ <button role="tab" id="tab-spelling" aria-controls="spelling" aria-selected="false">Spelling</button>
+</div>
+<section id="daily" role="tabpanel" aria-labelledby="tab-daily"></section>
+<section id="placement" role="tabpanel" aria-labelledby="tab-placement" hidden></section>
+<section id="facts" role="tabpanel" aria-labelledby="tab-facts" hidden></section>
+<section id="spelling" role="tabpanel" aria-labelledby="tab-spelling" hidden></section>
+<noscript><p>The practice room needs JavaScript.</p></noscript>
+</main>
+<script type="module" src="practice.js"></script></body></html>
