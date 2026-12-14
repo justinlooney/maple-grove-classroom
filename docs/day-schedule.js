@@ -69,9 +69,22 @@ function numeric(s){
  if(/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return Number(s);
  return NaN;
 }
+// Forgive how a child writes a math answer without changing its value:
+// a closing period, a.m./p.m. spelled any way, or a unit after a number.
+const UNIT=/\s*(?:(?:square|sq\.?|cubic|cu\.?)\s+)?(?:feet|foot|ft|inches|inch|in|yards?|yds?|miles?|mi|meters?|metres?|m|centimeters?|cm|millimeters?|mm|kilometers?|km|liters?|litres?|l|milliliters?|ml|grams?|g|kilograms?|kg|pounds?|lbs?|ounces?|oz|cups?|pints?|pts?|quarts?|qts?|gallons?|gal|minutes?|mins?|seconds?|secs?|hours?|hrs?|degrees?|dollars?|units?)\.?$/i;
+export function tidyMath(s){
+ let t=String(s).trim().replace(/,$/,'').trim();
+ t=t.replace(/\s*([ap])\.?\s*m\.?$/i,(_,x)=>' '+x.toLowerCase()+'.m.');
+ if(/[a-z]\.$/i.test(t)&&!/[ap]\.m\.$/i.test(t))t=t.slice(0,-1);
+ const unitless=t.replace(UNIT,'').replace(/\s*[°%]$/,'');
+ if(unitless!==t&&/\d$/.test(unitless))t=unitless;
+ return t;
+}
 export function matches(input,expected,subject='math',form){
  if(subject==='math'){
-  const raw=String(input).trim().replace(/,$/,'').trim();
+  const raw=tidyMath(input);
+  input=raw;
+  expected=[].concat(expected).map(tidyMath);
   const coordinate=s=>{
    let pair=s.trim();
    if(pair.startsWith('(')&&pair.endsWith(')'))pair=pair.slice(1,-1);
