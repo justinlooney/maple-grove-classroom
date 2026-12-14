@@ -10,6 +10,7 @@ import {evidenceLab} from './evidence-lab.js';
 import {readerPanels} from './reader-panels.js';
 import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
+const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
 const $=id=>document.getElementById(id);
 const namespace='maple-school-v1:';
@@ -301,6 +302,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   }
   const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
   work.append(el('small',(locked?'Filed work':'Alex’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
+  if(p.home){const note=el('p',(p.home.status==='Redo'?'Please redo · ':'Approved · ')+'Note from home: '+(p.home.note||'Nice work.'),'home-note');note.setAttribute('role','status');work.append(note)}
   if(!locked&&!legacy&&periods[slot].key==='composition'&&(day-1)%5>=2&&!p.answers[0]?.trim()){
    const monday=day-(day-1)%5;
    for(let prev=day-1;prev>monday;prev--){
@@ -360,14 +362,26 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     status.textContent='Mrs. Ellis: '+help;teacher.speak(help,sound());
    },true));
    if(p.reviewReady&&evaluated){
+    const self=el('fieldset',undefined,'self-check');self.append(el('legend','Rate your own writing before you hand it in'));
+    for(const [key,text] of selfCriteria){
+     const lab=el('label',text+' '),sel=el('select');
+     for(const [v,t] of [['','Choose'],['3','3 · Yes, clearly'],['2','2 · Partly'],['1','1 · Not yet']])sel.add(new Option(t,v));
+     sel.value=p.self?.[key]||'';sel.onchange=()=>{p.self={...p.self,[key]:sel.value};if(!sel.value)delete p.self[key];save()};lab.append(sel);self.append(lab);
+    }
+    work.append(self);
     const lab=el('label',undefined,'day-check'),cb=el('input');cb.type='checkbox';cb.id='reviewTick';cb.checked=p.review;
     cb.onchange=()=>{p.review=cb.checked;save()};lab.append(cb,document.createTextNode('I reread my written answers and checked them against Mrs. Ellis’s examples.'));work.append(lab)
    }
    work.append(action(p.reviewReady?'Hand in assignment':'Check my work',()=>{
     const wrong=l.items.findIndex((it,i)=>!String(p.answers[i]||'').trim()||(it.answer!==undefined&&!matches(p.answers[i],it.answer,periods[slot].key,it.form)));
+    // Keep a record of answers that were wrong when checked, for the parent dashboard and practice room.
+    l.items.forEach((it,i)=>{if(it.answer!==undefined&&String(p.answers[i]||'').trim()&&!matches(p.answers[i],it.answer,periods[slot].key,it.form))p.missed={...p.missed,[i]:(p.missed?.[i]||0)+1}});
+    p.checks=(p.checks||0)+1;
     shown.checked=true;
     if(wrong!==-1){shown.spread=Math.floor(wrong/pageSize);p.lastSpread=shown.spread;p.reviewReady=false;p.review=false;save();bookView(true);$('bookNotice').textContent='Check question '+(wrong+1)+' before handing this in.';return}
     if(evaluated&&(!p.reviewReady||!p.review)){p.reviewReady=true;save();bookView(true);$('bookNotice').textContent='Read the examples, revise if you like, then tick the review box.';return}
+    if(evaluated&&selfCriteria.some(([key])=>!p.self?.[key])){save();$('bookNotice').textContent='Rate your own writing on all three checks before handing it in.';return}
+    if(p.home?.status==='Redo')p.resubmitted=true;
     if(l.reader?.extraItems?.length)p.bookEdition=1;
     if(l.originalItemCount)p.workshopEdition=1;
     if(l.supplementalCount)p.supplementEdition=1;
