@@ -11,6 +11,8 @@ import {readerPanels} from './reader-panels.js';
 import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 import * as ai from './ai-helper.js';
+import {studentName,firstName} from './profiles.js';
+import {teachButton} from './teach.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
 const $=id=>document.getElementById(id);
@@ -189,7 +191,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    button('Class folder',schedule);button('Leave your desk',stand);return;
   }
   if(current.key==='opening'&&!paper.present){
-   ui('Morning roll · '+dayLabel(state.day),'“Alex Reed?”','Mrs. Ellis looks up from her attendance book and waits for your answer.');
+   ui('Morning roll · '+dayLabel(state.day),'“'+studentName()+'?”','Mrs. Ellis looks up from her attendance book and waits for your answer.');
    button('Here, Mrs. Ellis',()=>{paper.present=true;savePaper();board();front();announce()});
    button('Day schedule',schedule);button('Leave your desk',stand);return;
   }
@@ -212,7 +214,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   show(0);
  }
  function enterPeriod(){
-  loadPeriod();faceFront();board();updateClock();front();if(!state.ended){bell();if(current.key==='opening'&&!paper.present)teacher.speak('Good morning, class. Let me take attendance. Alex Reed?',sound());else announce()}
+  loadPeriod();faceFront();board();updateClock();front();if(!state.ended){bell();if(current.key==='opening'&&!paper.present)teacher.speak('Good morning, class. Let me take attendance. '+studentName()+'?',sound());else announce()}
  }
  function start(){
   const target=pendingBook();
@@ -356,6 +358,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    const feedback=el('p','','feedback');feedback.setAttribute('role','status');
    const check=()=>{if(matches(input.value,l.together.answer,periods[slot].key,l.together.form)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
    work.append(label,action('Check with Mrs. Ellis',check),feedback);
+   if(periods[slot].key==='math'){const t=teachButton(day,'plain');if(t)work.append(t)}
    if(l.together.solution){
     const details=el('details'),solution=el('p',l.together.solution);
     solution.style.whiteSpace='pre-line';
@@ -364,7 +367,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(practice)work.append(action('Back to class books',()=>{closeBook();schedule(day)},true));input.onkeydown=e=>{if(e.key==='Enter')check()};return;
   }
   const n=l.items.length,start=spread*pageSize,end=Math.min(n,start+pageSize);
-  work.append(el('small',(locked?'Filed work':'Alex’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
+  work.append(el('small',(locked?'Filed work':firstName()+'’s notebook')+' · '+(start+1)+'–'+end+' of '+n),el('h3',locked?'Returned assignment':'Your assignment'));
   if(p.home){const note=el('p',(p.home.status==='Redo'?'Please redo · ':'Approved · ')+'Note from home: '+(p.home.note||'Nice work.'),'home-note');note.setAttribute('role','status');work.append(note)}
   if(!locked&&!legacy&&periods[slot].key==='composition'&&(day-1)%5>=2&&!p.answers[0]?.trim()){
    const monday=day-(day-1)%5;
@@ -424,6 +427,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     const it=l.items[i],help='For question '+(i+1)+', '+(it.hint||it.rubric||'read the example again and try its first step.').replace(/^./,c=>c.toLowerCase());
     status.textContent='Mrs. Ellis: '+help;teacher.speak(help,sound());
    },true));
+   if(periods[slot].key==='math'){const t=teachButton(day,'plain');if(t)work.append(t)}
    const aiOn=ai.settings(),coachOn=aiOn.coach&&periods[slot].key==='composition';
    if(aiOn.help||coachOn)work.append(aiPanel({l,p,day,slot,start,end,save,coachOn,helpOn:aiOn.help}));
    if(p.reviewReady&&evaluated){
@@ -458,7 +462,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
      teacher.speak('Your work is submitted. Open your notebook conference to see feedback or revise it.',sound());
      bookView(true);return;
     }
-    teacher.speak(evaluated?'Thank you, Alex. Put your writing in your folder.':'That checks out, Alex. File your page.',sound());closeBook();if(!practice&&active&&state.seconds>=duration())next();
+    teacher.speak(evaluated?'Thank you, '+firstName()+'. Put your writing in your folder.':'That checks out, '+firstName()+'. File your page.',sound());closeBook();if(!practice&&active&&state.seconds>=duration())next();
    }));
   }else{
    status.textContent=conference?'You can return to this conference from the day’s schedule.':'Filed in your class folder.';work.append(action('Close book',closeBook,true));

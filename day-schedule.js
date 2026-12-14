@@ -10,6 +10,7 @@ import {mathReading} from './math-readers.js';
 import {englishReading} from './english-readers.js';
 import {boardPractice} from './grammar-board.js';
 import {bibleDays} from './bible-days.js';
+import {firstName} from './profiles.js';
 import {subjectLesson} from './day-subjects.js';
 
 export const periods=[
@@ -33,7 +34,7 @@ export function dayLabel(d){
 }
 function bibleLesson(day){
  const lesson=bibleDays[day-1];
- const welcome=day===1?'Good morning, Alex. Find your desk and set out your pencil. ':'';
+ const welcome=day===1?'Good morning, '+firstName()+'. Find your desk and set out your pencil. ':'';
  return {
   title:lesson.title,
   board:lesson.reference+' · '+lesson.title,

@@ -2,6 +2,8 @@ import {assignment, periods, dayLabel} from './day-schedule.js';
 import {mathPlan} from './math-plan.js';
 import {read, write, readPaper, lessonSlots, subjectNames, el, button, today, daysBetween} from './learn-store.js';
 import * as ai from './ai-helper.js';
+import {studentPanel, badge} from './students-ui.js';
+import {active, students} from './profiles.js';
 
 const $ = id => document.getElementById(id);
 const mathTitle = day => mathPlan[Math.ceil(day / 5) - 1]?.[(day - 1) % 5]?.[0] || 'Day ' + day;
@@ -162,6 +164,9 @@ function render() {
   tools.append(bcard);
 
   renderAi();
+  studentPanel($('studentsBox'), {manage: true, onChange: () => setTimeout(render)});
+  $('glance').textContent = students().length > 1 ? 'At a glance: ' + active().name : 'At a glance';
+  badge();
 
   // Recently approved
   const ap = $('approved'); ap.replaceChildren();
