@@ -134,3 +134,12 @@ function buildMathCourse(day,earlier){
  }
  return lesson;
 }
+
+// A practice problem for a taught skill. Index i walks through fresh variants for workshop
+// skills and through the day's problem set otherwise. Returns null for model-answer items.
+export function mathPractice(day,i){
+ if(!Number.isInteger(day)||day<1||day>180)return null;
+ const item=tidy(requestedForm(core(day).problem(Math.abs(i|0))));
+ return item&&item.answer!==undefined?item:null;
+}
+export function mathSkillTitle(day){return dayInfo(day).title}

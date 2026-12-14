@@ -2,12 +2,15 @@ import {isInkKey,validInk} from './ink-records.js';
 const ns='maple-school-v1:';
 const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/;
 const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v1']);
+// Learning-tool records (practice room, reading corner, benchmark, parent dashboard).
+const tools=new Set(['practice','facts','spelling','reading','benchmark','home'].map(k=>ns+k));
+const toolLimit=400000;
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
 const outcomeKey=/^maple-school-v1:outcome:[A-Za-z0-9 .:~-]{1,120}$/;
 function known(key){
  const p=paperPattern.exec(key);
- return isInkKey(key)||outcomeKey.test(key)||special.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
+ return isInkKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
 function validConference(record){
  if(!object(record)||!['Submitted','Needs revision','Demonstrated'].includes(record.status))return false;
@@ -15,14 +18,18 @@ function validConference(record){
  if(!Array.isArray(record.events)||!record.events.every(e=>object(e)&&typeof e.note==='string'&&['Student','Reviewer'].includes(e.by)))return false;
  return record.draft===undefined||typeof record.draft==='string';
 }
+function validHome(h){
+ return object(h)&&['Approved','Redo'].includes(h.status)&&typeof h.note==='string'&&h.note.length<=4000;
+}
 function valid(key,value){
  if(isInkKey(key))return validInk(value);
+ if(tools.has(key))return object(value)&&JSON.stringify(value).length<=toolLimit;
  if(outcomeKey.test(key))return object(value)&&typeof value.text==='string'&&value.text.length<=30000;
  if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
  if(key===ns+'bookmark')return value===null||(daySlot(value)&&typeof value.practice==='boolean');
  if(key==='maple-3d-progress')return Number.isInteger(value)&&value>=0&&value<=3;
  if(key==='maple-day-v1')return object(value)&&(!('scene' in value)||[0,1,2].includes(value.scene));
- return object(value)&&(!Object.hasOwn(value,'conference')||validConference(value.conference))&&object(value.answers)&&Object.values(value.answers).every(x=>typeof x==='string')&&(!('guided' in value)||typeof value.guided==='string');
+ return object(value)&&(!Object.hasOwn(value,'conference')||validConference(value.conference))&&(!Object.hasOwn(value,'home')||validHome(value.home))&&object(value.answers)&&Object.values(value.answers).every(x=>typeof x==='string')&&(!('guided' in value)||typeof value.guided==='string');
 }
 function snapshot(storage){
  const entries={};
@@ -60,7 +67,9 @@ export function summary(entries){
  const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||p.flightCode||Object.keys(p.answers||{}).length)).length;
  const sheets=new Set(Object.keys(entries).filter(isInkKey).map(key=>key.slice(0,key.lastIndexOf(':')))).size;
  const notes=Object.keys(entries).filter(key=>outcomeKey.test(key)).length;
- return [place?'School day '+place.day:null,sheets?sheets+' handwritten '+(sheets===1?'page':'pages'):null,notes?notes+' outcome '+(notes===1?'note':'notes'):null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null].filter(Boolean).join(' · ');
+ const tool=k=>{try{return JSON.parse(entries[ns+k]||'null')}catch{return null}};
+ const practiced=Object.keys(tool('practice')?.skills||{}).length,books=(tool('reading')?.log||[]).length,tests=(tool('benchmark')?.attempts||[]).length;
+ return [place?'School day '+place.day:null,sheets?sheets+' handwritten '+(sheets===1?'page':'pages'):null,notes?notes+' outcome '+(notes===1?'note':'notes'):null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null,practiced?practiced+' practiced math '+(practiced===1?'skill':'skills'):null,books?books+' reading log '+(books===1?'entry':'entries'):null,tests?tests+' benchmark '+(tests===1?'attempt':'attempts'):null].filter(Boolean).join(' · ');
 }
 export function restoreBackup(storage,payload){
  payload=checkBackup(payload);
