@@ -2,6 +2,7 @@
 // page keeps working unchanged. Switching students sets the current work aside under a
 // per-student record and brings the other student's work back.
 import {profileRegistry, stashKey, isStudentKey} from './progress-files.js';
+import {asOwner} from './student-guard.js';
 
 const fallback = {active: 's1', students: [{id: 's1', name: 'Alex'}]};
 export function registry() {
@@ -44,7 +45,8 @@ function studentEntries() {
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isStudentKey(k)) out[k] = localStorage.getItem(k); }
   return out;
 }
-export function switchTo(id) {
+export function switchTo(id) { return asOwner(() => switchNow(id)); }
+function switchNow(id) {
   const r = registry();
   if (id === r.active) return;
   const target = r.students.find(s => s.id === id);

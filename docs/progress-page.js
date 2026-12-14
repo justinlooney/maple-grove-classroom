@@ -1,6 +1,8 @@
 import {studentPanel,badge} from './students-ui.js';
+import {asOwner} from './student-guard.js';
 import {reviewStatus} from './notebook-review.js';
 import {makeBackup,checkBackup,restoreBackup,summary} from './progress-files.js';
+import './student-guard.js';
 const $=id=>document.getElementById(id);
 let pending=null;
 function refresh(){
@@ -53,7 +55,7 @@ $('file').onchange=async()=>{
 $('restore').onclick=()=>{
  if(!pending)return;
  try{
-  restoreBackup(localStorage,pending);pending=null;$('restore').hidden=true;$('file').value='';refresh();studentPanel($('studentPanel'),{onChange:refresh});
+  asOwner(()=>restoreBackup(localStorage,pending));pending=null;$('restore').hidden=true;$('file').value='';refresh();studentPanel($('studentPanel'),{onChange:refresh});badge(true);
   $('message').textContent='Work restored. Open the classroom to continue.';
  }catch{$('message').textContent='Restore failed. Check this browser’s available storage and try again.'}
 };
