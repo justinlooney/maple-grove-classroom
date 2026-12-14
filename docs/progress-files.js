@@ -3,7 +3,7 @@ const ns='maple-school-v1:';
 const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/;
 const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v1']);
 // Learning-tool records (practice room, reading corner, benchmark, parent dashboard).
-const tools=new Set(['practice','facts','spelling','reading','benchmark','home'].map(k=>ns+k));
+const tools=new Set(['practice','facts','spelling','reading','benchmark','home','ai'].map(k=>ns+k));
 const toolLimit=400000;
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;

@@ -19,6 +19,15 @@ Beside the daily lessons, four pages support practice, reading and progress chec
 
 Before handing in written work, students rate their own answer on three checks. Every chapter-quiz question cites a phrase from its chapter; run `node scripts/check-quizzes.mjs` after editing `docs/books/quizzes.js` to confirm each phrase is still in the right chapter.
 
+## Optional AI helper
+
+A parent can turn on two small helpers in **For parents → AI helper**. Both are off by default.
+
+- **Writing coach** (composition only): before handing in, the student can ask up to three times per page for one strength and one next step. The parent sees the coach's suggestion and its 1–3 estimates beside the student's self-rating. The coach never grades, approves or rewrites work.
+- **Question help**: up to five short questions per page about one notebook question. The helper is told to give hints only. It never sees the answer key, and a reply that names an accepted answer is replaced with the teacher's hint. Questions that look like personal information (phone numbers, addresses, links) are not sent to the model.
+
+The model runs entirely in the browser with [WebLLM](https://github.com/mlc-ai/web-llm) 0.2.89 (Apache-2.0, bundled in `docs/vendor/web-llm-0.2.89/` with its license) over WebGPU, so nothing a student types leaves the device. A parent prepares it once on each computer; the weights download from Hugging Face and stay cached in the browser. Choices: Llama 3.2 1B (about 0.9 GB), Llama 3.2 3B (about 2.3 GB, recommended) or Phi-4 mini (about 3.4 GB). The Llama models use Meta's Llama 3.2 Community License and Phi-4 mini uses the MIT license. Every exchange is listed in the parent dashboard and included in Saved work backups. It needs a recent Chrome or Edge on a computer; other browsers show a message instead.
+
 ## Saved work
 
 Answers are stored in the current browser. To move to a new address or another device, select **Saved work → Download backup** in the old classroom, then open **Saved work → Restore a backup** in the new classroom. The backup stays on your device.
