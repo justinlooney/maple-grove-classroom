@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>For parents · Maple Grove</title><link rel="stylesheet" href="learn.css"></head>
+<body><header><nav aria-label="School"><a href="./">Classroom</a><a href="lesson-book.html">Lesson book</a><a href="practice.html">Practice room</a><a href="reading.html">Reading corner</a><a href="benchmark.html">Benchmark</a><a href="outcomes.html">Outcomes</a><a href="progress.html">Saved work</a><a href="parent.html" aria-current="page">For parents</a></nav></header>
+<main>
+<h1>For parents</h1>
+<p class="lede">See what your student has finished, where they stumbled, and which written answers are waiting for you. Everything here reads the work saved in this browser.</p>
+
+<section id="gate" hidden>
+ <div class="card">
+  <h2 id="gateTitle">Grown-ups only</h2>
+  <p id="gateText"></p>
+  <form id="gateForm" class="row"><label for="pin">PIN</label><input id="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8" required><button id="gateButton">Continue</button></form>
+  <p id="gateMsg" role="status"></p>
+  <p class="muted">The PIN only keeps students from approving their own work on a shared computer. It is stored on this device and is not a password for anything else.</p>
+ </div>
+</section>
+
+<section id="dash" hidden>
+ <h2>At a glance</h2>
+ <div class="cards" id="overview"></div>
+
+ <h2>Waiting for your review</h2>
+ <p class="muted">Written answers are checked by your student against a model answer. Read each one, then approve it or ask for a redo with a short note. Your student sees the note in their notebook.</p>
+ <div id="queue"></div>
+
+ <h2>By subject</h2>
+ <p class="muted">“First try” counts the answers the notebook can check automatically. It shows how many were right the first time they were checked, before your student fixed any mistakes.</p>
+ <div class="table-wrap"><table id="subjects"><thead><tr><th scope="col">Subject</th><th scope="col">Filed</th><th scope="col">First try</th><th scope="col">Latest day</th></tr></thead><tbody></tbody></table></div>
+
+ <h2>Skills to practice</h2>
+ <div id="skills"></div>
+
+ <h2>Practice, reading and benchmark</h2>
+ <div class="cards" id="tools"></div>
+
+ <h2>Recently approved</h2>
+ <div id="approved"></div>
+
+ <details class="card"><summary>Change or remove the PIN</summary>
+  <form id="pinForm" class="row"><label for="newPin">New PIN (4–8 digits, blank to remove)</label><input id="newPin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8"><button>Save PIN</button></form>
+  <p id="pinMsg" role="status"></p>
+ </details>
+</section>
+<noscript><p>This page needs JavaScript to read the work saved in this browser.</p></noscript>
+</main>
+<script type="module" src="parent.js"></script></body></html>

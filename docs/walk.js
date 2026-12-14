@@ -63,7 +63,7 @@ function start(){
  function roomOverview(){
   if(day.active)day.leave();clear();transition=null;flight=-1;seated=false;cam.position.set(1.99,1.49,-2.95);cam.rotation.set(-.105,2.90,0,'YXZ');
   ui('Maple Grove · 1988–89','Mrs. Ellis’s classroom','Mrs. Ellis is at the front. Take your seat for the school day, or walk over to a classmate.');
-  progressButtons();button('Science glider lab',lab);button('Class books',()=>day.schedule());button('Saved work',()=>location.href='progress.html')
+  progressButtons();button('Science glider lab',lab);button('Class books',()=>day.schedule());button('Practice room',()=>location.href='practice.html');button('Reading corner',()=>location.href='reading.html');button('Saved work',()=>location.href='progress.html')
  }
  $('firstView').onclick=roomOverview;
  $('desk').onclick=startDay;
