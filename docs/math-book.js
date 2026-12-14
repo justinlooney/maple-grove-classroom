@@ -5,6 +5,7 @@ import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {mathPlan} from './math-plan.js';
 import {drawModel} from './math-models.js';
+import {teachButton} from './teach.js';
 
 const byId=id=>document.getElementById(id);
 const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
@@ -20,6 +21,7 @@ byId('week').textContent='Week '+Math.ceil(day/5)+' · '+['Monday','Tuesday','We
 byId('method').textContent=lesson.intro.replace(/^Open your arithmetic book to page \d+\. /,'');
 byId('example').textContent=lesson.example;
 byId('example').style.whiteSpace='pre-line';
+{const t=teachButton(day,'teach-btn');if(t){t.style.marginTop='10px';byId('example').after(t)}}
 byId('guided').textContent=lesson.together.q;
 byId('solution').style.whiteSpace='pre-line';
 byId('solution').textContent=lesson.together.solution||lesson.together.hint+' Answer: '+getAnswer(lesson.together)+'.';

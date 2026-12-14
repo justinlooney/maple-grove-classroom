@@ -19,6 +19,13 @@ Beside the daily lessons, four pages support practice, reading and progress chec
 
 Before handing in written work, students rate their own answer on three checks. Every chapter-quiz question cites a phrase from its chapter; run `node scripts/check-quizzes.mjs` after editing `docs/books/quizzes.js` to confirm each phrase is still in the right chapter.
 
+## Students, Teach me and earlier skills
+
+- **Students:** add each child under **Saved work → Students** (rename or remove them in **For parents**). Each student has their own school day, notebooks, practice, reading and benchmark; Mrs. Ellis greets them by name. The parent PIN and helper settings are shared. A backup includes every student. Work still lives in one browser; move it with a backup.
+- **Teach me** (`teach.js`, `teach-lessons.js`): 28 narrated lessons that step through a worked example while a picture builds (place-value charts, fraction bars, number lines, arrays, area models, grids, angles, tables). Every arithmetic day links to one from the arithmetic book, the math notebook and missed practice problems. Steps are read aloud where the browser supports speech and are always captioned.
+- **Your own videos:** add a YouTube ID or a video file for any lesson in `docs/videos.js` (instructions are in the file). “Teach me” then shows a “Watch the video” section.
+- **Earlier skills** (Practice room): 16 fourth-grade review units, each with an explanation, a worked example, Teach me and eight fresh practice problems. Units that support missed placement or practice skills are marked “Suggested for you.”
+
 ## Optional AI helper
 
 A parent can turn on two small helpers in **For parents → AI helper**. Both are off by default.
