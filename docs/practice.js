@@ -2,6 +2,8 @@ import {mathPractice, mathSkillTitle} from './math-course.js';
 import {matches} from './day-schedule.js';
 import {spellingLists} from './spelling-lists.js';
 import {read, write, readPaper, el, button, today, addDays, shuffle, speak, tabs} from './learn-store.js';
+import {units, unitsFor} from './review4.js';
+import {teach, lessonForDay, lessons} from './teach.js';
 
 const $ = id => document.getElementById(id);
 const place = read('place', null);
@@ -89,6 +91,8 @@ function runner(host, problems, {title, feedback, onAnswer, onDone}) {
       if (feedback) {
         msg.className = 'feedback ' + (ok ? 'ok' : 'no');
         msg.textContent = ok ? '✓ Correct.' : 'Not quite. The answer is ' + [].concat(p.answer)[0] + '. ' + (p.hint || '');
+        const lid = p.lesson || lessonForDay(p.day);
+        if (!ok && lid) row.append(button('Teach me: ' + lessons[lid].title, () => teach(lid), 'secondary'));
       } else msg.textContent = 'Saved.';
       go.textContent = i + 1 < problems.length ? 'Next problem' : 'See results';
       go.focus();
@@ -96,7 +100,7 @@ function runner(host, problems, {title, feedback, onAnswer, onDone}) {
     const go = button('Check', check);
     input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
     row.append(go);
-    card.append(el('p', title + ' · ' + (i + 1) + ' of ' + problems.length, 'muted'), el('p', mathSkillTitle(p.day), 'pill'), label, input, row, msg);
+    card.append(el('p', title + ' · ' + (i + 1) + ' of ' + problems.length, 'muted'), el('p', p.label || mathSkillTitle(p.day), 'pill'), label, input, row, msg);
     host.append(meter, card);
     input.focus();
   }
@@ -191,6 +195,12 @@ function placementReport(pl) {
     const ul = el('ul');
     for (const d of missed) { const li = el('li'); const a = el('a', mathSkillTitle(d)); a.href = 'math-book.html?day=' + d; li.append(a, document.createTextNode(' · lesson ' + d)); ul.append(li); }
     wrap.append(el('h3', 'Skills added to practice'), ul);
+  }
+  const suggest = units.filter(u => missed.some(d => u.before.includes(d)));
+  if (suggest.length) {
+    const ul2 = el('ul');
+    for (const u of suggest) { const li = el('li'); const a2 = el('a', u.title); a2.href = '#review'; a2.onclick = e => { e.preventDefault(); showTab('review'); openUnit(u.id); }; li.append(a2); ul2.append(li); }
+    wrap.append(el('h3', 'Fourth-grade skills to review first'), el('p', 'These earlier skills support the ones that were missed. They are also marked in the Earlier skills tab.', 'muted'), ul2);
   }
   return wrap;
 }
@@ -334,5 +344,64 @@ function spellTest(host, week, voice) {
   show();
 }
 
-const renderers = {daily: renderDaily, placement: renderPlacement, facts: renderFacts, spelling: () => renderSpelling()};
+// ---------------------------------------------------------------------------
+// Earlier skills: fourth-grade review units
+// ---------------------------------------------------------------------------
+function recommended(P) {
+  const missed = new Set([
+    ...Object.entries(P.placement?.results || {}).filter(([, v]) => !v).map(([d]) => +d),
+    ...Object.entries(P.skills).filter(([, s]) => s.box <= 1 && s.wrong >= 2).map(([d]) => +d)
+  ]);
+  return new Set(units.filter(u => u.before.some(d => missed.has(d))).map(u => u.id));
+}
+function renderReview() {
+  const host = $('review'); host.replaceChildren();
+  const P = loadPractice(), R = P.review4 || {}, rec = recommended(P);
+  host.append(el('h2', 'Earlier skills'), el('p', 'Fifth grade builds on these fourth-grade skills. If a fifth-grade lesson feels hard, review the skill underneath it first. A unit is mastered at 7 of 8 correct.'));
+  const grid = el('div', null, 'cards');
+  for (const u of units) {
+    const c = el('article', null, 'card'), r = R[u.id];
+    const h = el('h3', u.title);
+    c.append(h, el('p', 'Standard ' + u.std, 'muted'));
+    const tags = el('p');
+    if (r?.best >= 7) tags.append(el('span', 'Mastered', 'pill'));
+    else if (rec.has(u.id)) tags.append(el('span', 'Suggested for you', 'pill warn'));
+    if (r) tags.append(document.createTextNode(' Best: ' + r.best + '/8'));
+    if (tags.childNodes.length) c.append(tags);
+    c.append(button('Open', () => openUnit(u.id), 'small'));
+    grid.append(c);
+  }
+  host.append(grid);
+}
+function openUnit(id) {
+  const host = $('review'), u = units.find(x => x.id === id);
+  host.replaceChildren(button('← All earlier skills', renderReview, 'secondary small'));
+  const h = el('h2', u.title); h.tabIndex = -1;
+  host.append(h, el('p', 'Fourth-grade standard ' + u.std, 'muted'), el('p', u.explain));
+  const ex = el('div', null, 'card'); ex.append(el('h3', 'Worked example'));
+  const ol = el('ol'); u.example.forEach(t => ol.append(el('li', t))); ex.append(ol);
+  host.append(ex);
+  const row = el('div', null, 'row');
+  row.append(button('Teach me: ' + lessons[u.lesson].title, () => teach(u.lesson), 'secondary'),
+    button('Practice 8 problems', () => {
+      const seed = Math.floor(Math.random() * 100000);
+      const set = Array.from({length: 8}, (_, k) => ({...u.gen(seed + k * 7), label: u.title, lesson: u.lesson}));
+      runner(host, set, {title: u.title, feedback: true, onDone: (results, right) => {
+        const P = loadPractice(); P.review4 ||= {};
+        const old = P.review4[u.id] || {best: 0, tries: 0};
+        P.review4[u.id] = {best: Math.max(old.best, right), tries: old.tries + 1, last: today()};
+        P.log.push({date: today(), right, total: results.length, review: u.id}); P.log = P.log.slice(-400);
+        write('practice', P);
+        host.replaceChildren(el('h2', right + ' of 8 correct'), el('p', right >= 7 ? 'Mastered! You are ready for the fifth-grade lessons that use this skill.' : 'Keep going. Watch “Teach me,” then try another set.'),
+          button('Try another set', () => openUnit(u.id)), button('All earlier skills', renderReview, 'secondary'));
+        host.querySelector('h2').tabIndex = -1; host.querySelector('h2').focus();
+      }});
+    }));
+  host.append(row);
+  const days = u.before.slice(0, 6);
+  if (days.length) { const p = el('p', 'Fifth-grade lessons that build on this: ', 'muted'); days.forEach((d, k) => { const a = el('a', mathSkillTitle(d)); a.href = 'math-book.html?day=' + d; p.append(a, document.createTextNode(k < days.length - 1 ? ' · ' : '')); }); host.append(p); }
+  h.focus();
+}
+
+const renderers = {daily: renderDaily, placement: renderPlacement, review: renderReview, facts: renderFacts, spelling: () => renderSpelling()};
 const showTab = tabs(id => renderers[id]());

@@ -1,0 +1,220 @@
+// Narrated "Teach me" lessons. Each step is spoken and shown as a caption while its picture is drawn.
+// Picture types are drawn by teach.js: eq, pv, bars, line, array, area, grid, fgrid, decgrid,
+// coord, angle, table, prism and shapes.
+const eq = (lines, hi = 'last', o = {}) => ({type: 'eq', lines, hi, ...o});
+const PV4 = ['thousands', 'hundreds', 'tens', 'ones'];
+
+export const lessons = {
+ L01: {title: 'Place value', steps: [
+  {say: 'Every digit in a number has a place. Each place is worth ten times the place to its right.', show: {type: 'pv', heads: PV4, digits: ['', '', '', '']}},
+  {say: 'Look at 3,472. The 3 is in the thousands place, so it is worth 3,000.', show: {type: 'pv', heads: PV4, digits: [3, 4, 7, 2], hi: [0], note: '3 thousands = 3,000'}},
+  {say: 'The 4 is in the hundreds place, worth 400. The 7 is in the tens place, worth 70. The 2 is 2 ones.', show: {type: 'pv', heads: PV4, digits: [3, 4, 7, 2], hi: [1, 2, 3], note: '400 + 70 + 2'}},
+  {say: 'Put the values together and you have expanded form: 3,472 equals 3,000 plus 400 plus 70 plus 2.', show: eq(['3,472', '= 3,000 + 400 + 70 + 2'])},
+  {say: 'When a digit moves one place to the left, it is worth ten times as much. Seven tens is 70, but seven hundreds is 700.', show: eq(['7 tens = 70', '7 hundreds = 700', '700 = 10 × 70'])},
+  {say: 'Your turn: in 4,815, what is the 4 worth? It is in the thousands place, so it is worth 4,000.', show: {type: 'pv', heads: PV4, digits: [4, 8, 1, 5], hi: [0], note: '4 thousands = 4,000'}}
+ ]},
+ L02: {title: 'Rounding', steps: [
+  {say: 'Rounding finds a nearby number that is easier to work with. Let’s round 47,382 to the nearest thousand.', show: eq(['Round 47,382', 'to the nearest thousand'], 0)},
+  {say: 'First find the two thousands it falls between: 47,000 and 48,000.', show: {type: 'line', min: 47000, max: 48000, ticks: 10, labels: [[47000, '47,000'], [48000, '48,000']], points: [[47382, '47,382']]}},
+  {say: 'The halfway point is 47,500. Our number, 47,382, comes before halfway.', show: {type: 'line', min: 47000, max: 48000, ticks: 10, labels: [[47000, '47,000'], [47500, '47,500'], [48000, '48,000']], points: [[47382, '47,382']]}},
+  {say: 'So it is closer to 47,000. 47,382 rounded to the nearest thousand is 47,000.', show: {type: 'line', min: 47000, max: 48000, ticks: 10, labels: [[47000, '47,000'], [48000, '48,000']], points: [[47382, '47,382']], jumps: [[47382, 47000, 'closer']]}},
+  {say: 'A quick check: look at the digit just to the right of the place you are rounding to. Here it is a 3. Less than 5 rounds down; 5 or more rounds up.', show: {type: 'pv', heads: ['ten thousands', 'thousands', 'hundreds', 'tens', 'ones'], digits: [4, 7, 3, 8, 2], hi: [2], note: '3 is less than 5, so round down'}}
+ ]},
+ L03: {title: 'Adding and subtracting with regrouping', steps: [
+  {say: 'To subtract 1,867 from 5,042, line up the places and start with the ones.', show: eq(['  5 0 4 2', '− 1 8 6 7'], -1, {mono: true})},
+  {say: 'We can’t take 7 ones from 2 ones. Trade 1 ten for 10 ones. Now there are 3 tens and 12 ones. 12 minus 7 is 5.', show: eq(['  5 0 3 12', '− 1 8 6  7', '        5'], 'last', {mono: true})},
+  {say: 'Next the tens: 3 tens minus 6 tens won’t work, and the hundreds place is empty. Trade 1 thousand for 10 hundreds, then 1 hundred for 10 tens.', show: eq(['  4 9 13 12', '− 1 8  6  7'], -1, {mono: true})},
+  {say: 'Now subtract each place: 13 minus 6 is 7 tens, 9 minus 8 is 1 hundred, and 4 minus 1 is 3 thousands. The answer is 3,175.', show: eq(['  4 9 13 12', '− 1 8  6  7', '  3 1  7  5'], 'last', {mono: true})},
+  {say: 'Check by adding: 3,175 plus 1,867 equals 5,042. It matches, so the subtraction is right.', show: eq(['3,175 + 1,867 = 5,042', 'It matches ✓'])},
+  {say: 'Adding works the same way in reverse. When a column adds to 10 or more, carry one to the next place.', show: eq(['  1 1', '  4 6 8', '+ 3 5 7', '  8 2 5'], 'last', {mono: true})}
+ ]},
+ L04: {title: 'Multiplying with arrays', steps: [
+  {say: 'Multiplication counts equal groups. 7 times 13 means 7 rows with 13 in each row.', show: {type: 'array', rows: 7, cols: 13}},
+  {say: 'Thirteen is easier to handle in two parts: 10 and 3. Split the array between them.', show: {type: 'array', rows: 7, cols: 13, split: 10}},
+  {say: 'The left part is 7 times 10, which is 70. The right part is 7 times 3, which is 21.', show: {type: 'array', rows: 7, cols: 13, split: 10, labels: ['7 × 10 = 70', '7 × 3 = 21']}},
+  {say: 'Add the parts: 70 plus 21 is 91. So 7 times 13 is 91.', show: eq(['7 × 13 = 7 × (10 + 3)', '= 70 + 21', '= 91'])},
+  {say: 'Bigger numbers split the same way: 6 times 214 is 6 times 200, plus 6 times 10, plus 6 times 4. That is 1,200 plus 60 plus 24, or 1,284.', show: eq(['6 × 214', '= 1,200 + 60 + 24', '= 1,284'])}
+ ]},
+ L05: {title: 'Multiplying two-digit numbers', steps: [
+  {say: 'To multiply 34 by 26, split each number into tens and ones: 34 is 30 and 4, and 26 is 20 and 6.', show: {type: 'area', w: [30, 4], h: [20, 6]}},
+  {say: 'Each box is a partial product. The big box is 30 times 20, which is 600.', show: {type: 'area', w: [30, 4], h: [20, 6], cells: [['600']], hi: [0, 0]}},
+  {say: '30 times 6 is 180. 4 times 20 is 80. And 4 times 6 is 24.', show: {type: 'area', w: [30, 4], h: [20, 6], cells: [['600', '80'], ['180', '24']]}},
+  {say: 'Add all four partial products: 600 plus 180 plus 80 plus 24 is 884.', show: eq(['600 + 180 + 80 + 24', '= 884'])},
+  {say: 'The standard algorithm does the same work in two rows: 34 times 6 is 204, and 34 times 20 is 680. 204 plus 680 is 884.', show: eq(['    34', '  × 26', '   204', '+  680', '   884'], 'last', {mono: true})}
+ ]},
+ L06: {title: 'Long division', steps: [
+  {say: 'Let’s divide 1,457 by 6. We work from the left, one place at a time.', show: eq(['1,457 ÷ 6'], 0)},
+  {say: '6 doesn’t fit into 1, so look at 14. 6 fits into 14 two times, which is 12. 14 minus 12 leaves 2.', show: eq(['14 ÷ 6 → 2', '2 × 6 = 12', '14 − 12 = 2'])},
+  {say: 'Bring down the 5 to make 25. 6 fits into 25 four times, which is 24, leaving 1.', show: eq(['25 ÷ 6 → 4', '4 × 6 = 24', '25 − 24 = 1'])},
+  {say: 'Bring down the 7 to make 17. 6 fits two times, which is 12, leaving 5. Nothing is left to bring down, so 5 is the remainder.', show: eq(['17 ÷ 6 → 2', '2 × 6 = 12', '17 − 12 = 5'])},
+  {say: 'The quotient is 242 with a remainder of 5. Check: 242 times 6 is 1,452, and 1,452 plus 5 is 1,457.', show: eq(['1,457 ÷ 6 = 242 R 5', '242 × 6 + 5 = 1,457 ✓'])},
+  {say: 'The same steps work with a two-digit divisor. Estimate each step with friendly numbers: to divide 126 by 24, think 125 divided by 25, which is about 5.', show: eq(['126 ÷ 24', 'think 125 ÷ 25 = 5'])}
+ ]},
+ L07: {title: 'Factors, multiples and primes', steps: [
+  {say: 'Factors are numbers that multiply to make a number. 24 can be made as 1 times 24, 2 times 12, 3 times 8, and 4 times 6.', show: eq(['1 × 24    2 × 12', '3 × 8      4 × 6'], -1)},
+  {say: 'Each factor pair is an array. Here are 4 rows of 6.', show: {type: 'array', rows: 4, cols: 6}},
+  {say: 'A prime number has exactly two factors: 1 and itself. 13 is prime. The only array is one row of 13.', show: {type: 'array', rows: 1, cols: 13}},
+  {say: 'Multiples are what you get when you skip-count. The multiples of 6 are 6, 12, 18, 24, 30, and so on.', show: {type: 'line', min: 0, max: 36, ticks: 6, labels: [[0, '0'], [6, '6'], [12, '12'], [18, '18'], [24, '24'], [30, '30'], [36, '36']], jumps: [[0, 6, '+6'], [6, 12, '+6'], [12, 18, '+6'], [18, 24, '+6']]}},
+  {say: 'The greatest common factor is the largest factor two numbers share. 24 and 36 both have 12 as a factor, and nothing bigger, so their greatest common factor is 12.', show: eq(['24: 1, 2, 3, 4, 6, 8, 12, 24', '36: 1, 2, 3, 4, 6, 9, 12, 18, 36', 'greatest shared factor: 12'], 'last', {size: 20})}
+ ]},
+ L08: {title: 'Expressions and two-step problems', steps: [
+  {say: 'When an expression has more than one operation, the order matters. Do what is inside parentheses first. Then multiply and divide from left to right. Then add and subtract.', show: eq(['1. parentheses', '2. × and ÷, left to right', '3. + and −, left to right'], -1)},
+  {say: 'In 5 plus 2 times 4, multiply first: 2 times 4 is 8. Then 5 plus 8 is 13.', show: eq(['5 + 2 × 4', '= 5 + 8', '= 13'])},
+  {say: 'Parentheses change the order. In 5 plus 2, times 4, add first: 5 plus 2 is 7. Then 7 times 4 is 28.', show: eq(['(5 + 2) × 4', '= 7 × 4', '= 28'])},
+  {say: 'Many word problems have two steps. A box holds 24 pencils. A teacher buys 6 boxes and gives away 35 pencils. How many are left?', show: eq(['6 boxes of 24 pencils', 'gives away 35', 'how many are left?'], -1)},
+  {say: 'Step one: 6 times 24 is 144 pencils. Step two: 144 minus 35 is 109. As one expression: 6 times 24, minus 35, equals 109.', show: eq(['6 × 24 = 144', '144 − 35 = 109', '6 × 24 − 35 = 109'])}
+ ]},
+ L09: {title: 'Mean, median, mode and range', steps: [
+  {say: 'Five paper gliders flew 8, 5, 9, 5 and 13 feet. Let’s describe this data.', show: {type: 'line', min: 0, max: 14, ticks: 14, labels: [[0, '0'], [5, '5'], [10, '10'], [14, '14']], points: [[5, '5 (twice)'], [8, '8'], [9, ''], [13, '13']]}},
+  {say: 'The range is the spread: the largest value minus the smallest. 13 minus 5 is 8 feet.', show: eq(['range = 13 − 5', '= 8 feet'])},
+  {say: 'The median is the middle value when the data are in order: 5, 5, 8, 9, 13. The middle one is 8.', show: eq(['5, 5, 8, 9, 13', 'median = 8'])},
+  {say: 'The mean shares the total equally. 8 plus 5 plus 9 plus 5 plus 13 is 40. 40 divided by 5 flights is 8 feet.', show: eq(['8 + 5 + 9 + 5 + 13 = 40', '40 ÷ 5 = 8', 'mean = 8 feet'])},
+  {say: 'The mode is the value that appears most often. Here, 5 appears twice, so the mode is 5.', show: eq(['5 appears twice', 'mode = 5'])}
+ ]},
+ L10: {title: 'What fractions mean', steps: [
+  {say: 'A fraction names equal parts of a whole. The bottom number tells how many equal parts the whole has. The top number tells how many parts we mean.', show: {type: 'bars', bars: [{parts: 4, shaded: 3, label: '3/4'}]}},
+  {say: 'On a number line from 0 to 1, cut the space into 4 equal parts. Three fourths is the third mark.', show: {type: 'line', min: 0, max: 1, ticks: 4, labels: [[0, '0'], [1, '1']], points: [[0.75, '3/4']]}},
+  {say: 'To compare 3/5 and 4/8, compare each one with one half.', show: {type: 'bars', bars: [{parts: 5, shaded: 3, label: '3/5'}, {parts: 8, shaded: 4, label: '4/8'}, {parts: 2, shaded: 1, label: '1/2', color: 2}]}},
+  {say: '4/8 is exactly one half. 3/5 is more than one half. So 3/5 is greater than 4/8.', show: eq(['4/8 = 1/2', '3/5 > 1/2', 'so 3/5 > 4/8'])},
+  {say: 'Another way is a common denominator. 3/5 equals 24/40, and 4/8 equals 20/40. 24 fortieths is more than 20 fortieths.', show: eq(['3/5 = 24/40', '4/8 = 20/40', '24/40 > 20/40'])}
+ ]},
+ L11: {title: 'Equivalent fractions', steps: [
+  {say: 'Equivalent fractions name the same amount using different-sized pieces. 3/4 and 9/12 cover the same part of the bar.', show: {type: 'bars', bars: [{parts: 4, shaded: 3, label: '3/4'}, {parts: 12, shaded: 9, label: '9/12'}]}},
+  {say: 'Cut each fourth into 3 equal pieces. There are now 12 pieces, and 9 of them are shaded.', show: {type: 'bars', bars: [{parts: 4, shaded: 3, label: '3/4'}, {parts: 12, shaded: 9, label: '9/12', hi: true}]}},
+  {say: 'That is the same as multiplying the top and bottom by 3. Three times 3 is 9, and 4 times 3 is 12.', show: eq(['3/4 = (3 × 3)/(4 × 3)', '= 9/12'])},
+  {say: 'To simplify a fraction, divide the top and bottom by a common factor. 18 and 24 can both be divided by 6, so 18/24 equals 3/4.', show: eq(['18 ÷ 6 = 3', '24 ÷ 6 = 4', '18/24 = 3/4'])},
+  {say: 'An improper fraction is more than one whole. 11/4 is 8 fourths, which make 2 wholes, plus 3 fourths more. So 11/4 equals 2 and 3/4.', show: {type: 'bars', bars: [{parts: 4, shaded: 4, label: '1'}, {parts: 4, shaded: 4, label: '1'}, {parts: 4, shaded: 3, label: '3/4'}]}}
+ ]},
+ L12: {title: 'Adding and subtracting like fractions', steps: [
+  {say: 'When the pieces are the same size, add or subtract the number of pieces. 3/8 plus 2/8 is 5/8. The denominator stays 8.', show: {type: 'bars', bars: [{parts: 8, shaded: 3, label: '3/8'}, {parts: 8, shaded: 2, label: '2/8'}, {parts: 8, shaded: 5, label: '5/8', hi: true}]}},
+  {say: 'Now mixed numbers: 2 and 3/8 plus 1 and 7/8. Add the wholes first: 2 plus 1 is 3.', show: eq(['2 3/8 + 1 7/8', 'wholes: 2 + 1 = 3'])},
+  {say: 'Then add the eighths: 3/8 plus 7/8 is 10/8. Ten eighths is one whole and 2/8 more.', show: {type: 'bars', bars: [{parts: 8, shaded: 8, label: '8/8 = 1'}, {parts: 8, shaded: 2, label: '2/8'}]}},
+  {say: 'So the total is 3 plus 1 and 2/8, which is 4 and 2/8. That simplifies to 4 and 1/4.', show: eq(['3 + 1 2/8 = 4 2/8', '= 4 1/4'])},
+  {say: 'To subtract 2 and 3/4 from 5 and 1/4, you need more fourths. Trade 1 whole for 4/4: 5 and 1/4 becomes 4 and 5/4. Now 4 and 5/4 minus 2 and 3/4 is 2 and 2/4, or 2 and 1/2.', show: eq(['5 1/4 = 4 5/4', '4 5/4 − 2 3/4 = 2 2/4', '= 2 1/2'])}
+ ]},
+ L13: {title: 'Adding unlike fractions', steps: [
+  {say: 'Thirds and fourths are different-sized pieces, so we can’t add 1/3 and 1/4 by counting pieces yet.', show: {type: 'bars', bars: [{parts: 3, shaded: 1, label: '1/3'}, {parts: 4, shaded: 1, label: '1/4'}]}},
+  {say: 'Find a common denominator. 12 works, because both 3 and 4 divide into 12.', show: eq(['3 × 4 = 12', 'common denominator: 12'])},
+  {say: '1/3 is the same as 4/12, and 1/4 is the same as 3/12.', show: {type: 'bars', bars: [{parts: 12, shaded: 4, label: '1/3 = 4/12'}, {parts: 12, shaded: 3, label: '1/4 = 3/12'}]}},
+  {say: 'Now the pieces match. 4/12 plus 3/12 is 7/12.', show: {type: 'bars', bars: [{parts: 12, shaded: 7, label: '7/12', hi: true}]}},
+  {say: 'Check with a benchmark: 1/3 plus 1/4 should be a little more than one half, which is 6/12. 7/12 makes sense.', show: {type: 'line', min: 0, max: 1, ticks: 12, labels: [[0, '0'], [0.5, '1/2'], [1, '1']], points: [[7 / 12, '7/12']]}}
+ ]},
+ L14: {title: 'Multiplying fractions', steps: [
+  {say: '4 times 2/3 means 4 groups of 2/3.', show: {type: 'bars', bars: [0, 1, 2, 3].map(() => ({parts: 3, shaded: 2}))}},
+  {say: 'Count the shaded thirds: 2, 4, 6, 8. That is 8/3, which is 2 and 2/3.', show: eq(['4 × 2/3 = 8/3', '= 2 2/3'])},
+  {say: 'A fraction of a fraction: 1/2 of 3/4. First shade 3/4 of a square, then take half of that shaded part.', show: {type: 'fgrid', rows: 2, cols: 4, a: 3, b: 1, label: 'dark: 3 of 8 equal pieces'}},
+  {say: 'The darkest part is 3 of the 8 equal pieces. So 1/2 of 3/4 is 3/8. Multiply the tops, then multiply the bottoms.', show: eq(['1/2 × 3/4', '= (1 × 3)/(2 × 4)', '= 3/8'])},
+  {say: 'A fraction of a set works the same way. 2/3 of 12 eggs: split the 12 into 3 equal groups of 4. Two groups make 8 eggs.', show: {type: 'array', rows: 3, cols: 4, groups: 3}}
+ ]},
+ L15: {title: 'Decimal place value', steps: [
+  {say: 'Decimals show parts of one whole. To the right of the decimal point are tenths, hundredths and thousandths.', show: {type: 'pv', heads: ['ones', 'tenths', 'hundredths', 'thousandths'], digits: [2, 4, 1, 5], point: 0, note: '2.415'}},
+  {say: 'This square is one whole cut into 100 equal parts. 37 shaded parts is 37 hundredths, written 0.37.', show: {type: 'decgrid', shaded: 37, label: '0.37'}},
+  {say: '0.5 and 0.50 are the same amount. 5 tenths fills the same space as 50 hundredths.', show: {type: 'decgrid', shaded: 50, label: '0.5 = 0.50'}},
+  {say: 'To compare 0.45 and 0.5, write both with two places: 0.45 and 0.50. 50 hundredths is more, so 0.5 is greater.', show: eq(['0.45 and 0.50', '0.5 is greater'])},
+  {say: 'To round 4.648 to the nearest tenth, look at the next digit, the hundredths. It is 4, which is less than 5, so round down to 4.6.', show: {type: 'pv', heads: ['ones', 'tenths', 'hundredths', 'thousandths'], digits: [4, 6, 4, 8], point: 0, hi: [2], note: '4.648 → 4.6'}}
+ ]},
+ L16: {title: 'Adding and subtracting decimals', steps: [
+  {say: 'To add decimals, line up the decimal points so tenths add to tenths and hundredths to hundredths.', show: eq(['  1.341', '+ 0.570', '  1.911'], 'last', {mono: true})},
+  {say: 'You can write a zero in an empty place. 0.57 is the same as 0.570, and the zero helps keep the columns straight.', show: eq(['0.57 = 0.570'])},
+  {say: 'Money works the same way: 4 dollars 75 plus 2 dollars 60 is 7 dollars 35.', show: eq(['  $4.75', '+ $2.60', '  $7.35'], 'last', {mono: true})},
+  {say: 'To subtract 3 dollars 47 from 10 dollars, write 10 dollars as 10.00. Think in cents: 1,000 minus 347 is 653 cents, or 6 dollars 53.', show: eq(['$10.00 − $3.47', '1,000 − 347 = 653 cents', '= $6.53'])},
+  {say: 'Estimate to check. 10 dollars minus about 3 dollars 50 is about 6 dollars 50. Our answer is close, so it makes sense.', show: eq(['$10 − $3.50 ≈ $6.50', '$6.53 is close ✓'])}
+ ]},
+ L17: {title: 'Multiplying decimals', steps: [
+  {say: '0.3 times 0.4: on a 10 by 10 grid, shade 3 columns and 4 rows. The overlap is 12 small squares out of 100, or 0.12.', show: {type: 'fgrid', rows: 10, cols: 10, a: 3, b: 4, label: '0.3 × 0.4 = 0.12'}},
+  {say: 'For 2.35 times 1.2, estimate first. 2.35 is about 2.4, and 1.2 is a little more than 1, so the answer is a little more than 2.4.', show: eq(['2.35 × 1.2', 'a little more than 2.4'])},
+  {say: 'Multiply as if there were no decimal points: 235 times 12 is 2,820.', show: eq(['235 × 12 = 2,820'])},
+  {say: 'Count the decimal places in the factors: 2.35 has two, and 1.2 has one. That makes three, so the product is 2.820, or 2.82.', show: eq(['2 places + 1 place = 3 places', '2.820 = 2.82'])},
+  {say: 'Check with the estimate: 2.82 is a little more than 2.4. It makes sense.', show: eq(['2.82 ✓'])}
+ ]},
+ L18: {title: 'Dividing decimals', steps: [
+  {say: 'Sharing money equally: 6 yards of ribbon cost 6 dollars 24. Each yard costs 6.24 divided by 6, which is 1 dollar 4 cents.', show: eq(['$6.24 ÷ 6 = $1.04'])},
+  {say: 'To divide by a decimal, make the divisor a whole number. For 2.16 divided by 0.18, multiply both numbers by 100.', show: eq(['2.16 ÷ 0.18', '= 216 ÷ 18'])},
+  {say: '216 divided by 18 is 12. So 12 pieces that are 0.18 meters long fit in 2.16 meters.', show: eq(['216 ÷ 18 = 12'])},
+  {say: 'Multiplying both numbers by the same power of ten doesn’t change the answer, just like making an equivalent fraction.', show: eq(['2.16 / 0.18 = 216 / 18'])},
+  {say: 'Check: 12 times 0.18 is 2.16. It matches.', show: eq(['12 × 0.18 = 2.16 ✓'])}
+ ]},
+ L19: {title: 'Converting measurements', steps: [
+  {say: 'To change a big unit into a smaller unit, multiply. One foot is 12 inches.', show: {type: 'table', head: ['feet', 'inches'], rows: [[1, 12], [2, 24], [3, 36], [4, 48]]}},
+  {say: '4 feet 7 inches: 4 times 12 is 48 inches, plus 7 more is 55 inches.', show: {type: 'table', head: ['feet', 'inches'], rows: [[1, 12], [2, 24], [3, 36], [4, 48]], hi: 3, note: '48 + 7 = 55 inches'}},
+  {say: 'To change a small unit into a bigger unit, divide. 2,875 grams divided by 1,000 is 2.875 kilograms.', show: eq(['1 kilogram = 1,000 grams', '2,875 ÷ 1,000 = 2.875 kg'])},
+  {say: 'Metric units go by tens. One meter is 100 centimeters, or 1,000 millimeters.', show: {type: 'table', head: ['meters', 'centimeters', 'millimeters'], rows: [[1, 100, 1000], [2, 200, 2000], [3, 300, 3000]]}},
+  {say: 'For liquids: 1 gallon is 4 quarts, 1 quart is 2 pints, and 1 pint is 2 cups. So 1 gallon is 16 cups.', show: {type: 'table', head: ['gallons', 'quarts', 'pints', 'cups'], rows: [[1, 4, 8, 16]], note: '1 gallon = 16 cups'}}
+ ]},
+ L20: {title: 'Elapsed time', steps: [
+  {say: 'A bus leaves at 10:27 and arrives at 12:40. How much time passes? Use a timeline and jump to friendly times.', show: {type: 'line', min: 0, max: 180, ticks: 6, labels: [[0, '10:00'], [60, '11:00'], [120, '12:00'], [180, '1:00']], points: [[27, '10:27'], [160, '12:40']]}},
+  {say: 'From 10:27 to 11:00 is 33 minutes.', show: {type: 'line', min: 0, max: 180, ticks: 6, labels: [[0, '10:00'], [60, '11:00'], [120, '12:00'], [180, '1:00']], points: [[27, '10:27'], [160, '12:40']], jumps: [[27, 60, '33 min']]}},
+  {say: 'From 11:00 to 12:00 is 60 minutes, and from 12:00 to 12:40 is 40 minutes.', show: {type: 'line', min: 0, max: 180, ticks: 6, labels: [[0, '10:00'], [60, '11:00'], [120, '12:00'], [180, '1:00']], points: [[27, '10:27'], [160, '12:40']], jumps: [[27, 60, '33'], [60, 120, '60'], [120, 160, '40']]}},
+  {say: 'Add the jumps: 33 plus 60 plus 40 is 133 minutes, which is 2 hours and 13 minutes.', show: eq(['33 + 60 + 40 = 133 minutes', '= 2 hours 13 minutes'])},
+  {say: 'You can also work backward. A trip of 89 minutes ends at 10:39. Jump back 39 minutes to 10:00, then 50 more minutes to 9:10.', show: eq(['10:39 − 39 min = 10:00', '10:00 − 50 min = 9:10', '39 + 50 = 89 ✓'])}
+ ]},
+ L21: {title: 'Angles and triangles', steps: [
+  {say: 'Angles are measured in degrees. A right angle is 90 degrees, like the corner of a sheet of paper.', show: {type: 'angle', deg: 90, label: 'right'}},
+  {say: 'An acute angle is smaller than a right angle, less than 90 degrees.', show: {type: 'angle', deg: 40, label: 'acute'}},
+  {say: 'An obtuse angle is bigger than a right angle but less than a straight line: between 90 and 180 degrees.', show: {type: 'angle', deg: 130, label: 'obtuse'}},
+  {say: 'Angles that make a straight line add up to 180 degrees. If one is 87 degrees, the other is 180 minus 87, which is 93 degrees.', show: {type: 'angle', deg: 87, straight: true}},
+  {say: 'The three angles of any triangle add up to 180 degrees. A triangle with one angle over 90 degrees is obtuse. If every angle is under 90, it is acute.', show: eq(['40° + 40° + 100° = 180°', 'one angle over 90°: obtuse'])},
+  {say: 'Triangles are also named by their sides: equilateral has all sides equal, isosceles has at least two equal, and scalene has none equal.', show: eq(['equilateral: 3 equal sides', 'isosceles: at least 2 equal', 'scalene: no equal sides'], -1)}
+ ]},
+ L22: {title: 'Quadrilaterals and solids', steps: [
+  {say: 'A quadrilateral has four straight sides. Different families are named by their sides and angles.', show: {type: 'shapes', names: ['square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid']}},
+  {say: 'A parallelogram has two pairs of parallel sides. A rectangle is a parallelogram with four right angles. A rhombus has four equal sides.', show: {type: 'shapes', names: ['square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid'], hi: [1, 2, 3]}},
+  {say: 'A square is both a rectangle and a rhombus. It has four right angles and four equal sides.', show: {type: 'shapes', names: ['square', 'rectangle', 'rhombus'], hi: [0], note: 'a square is a rectangle and a rhombus'}},
+  {say: 'In this book, a trapezoid has exactly one pair of parallel sides.', show: {type: 'shapes', names: ['trapezoid'], hi: [0], note: 'exactly one pair of parallel sides'}},
+  {say: 'Solid shapes: a prism has two matching bases joined by rectangles. A pyramid has one base and triangle faces that meet at a point called the apex. A triangular prism has 2 triangles and 3 rectangles, so 5 faces.', show: eq(['prism: 2 bases + rectangles', 'pyramid: 1 base + triangles', 'triangular prism: 2 + 3 = 5 faces'], 'last', {size: 22})}
+ ]},
+ L23: {title: 'Perimeter and area', steps: [
+  {say: 'Perimeter is the distance around a shape. Area is how many square units cover it. Here is a rectangle 9 units long and 6 units wide.', show: {type: 'grid', w: 9, h: 6}},
+  {say: 'To find the perimeter, add all four sides: 9 plus 6 plus 9 plus 6 is 30 units.', show: {type: 'grid', w: 9, h: 6, outline: true}},
+  {say: 'To find the area, count rows of squares: 6 rows of 9 is 6 times 9, which is 54 square units.', show: {type: 'grid', w: 9, h: 6, shade: true}},
+  {say: 'For an odd-shaped garden, split it into rectangles or subtract a missing corner. A 16 by 12 garden with a 2 by 3 corner cut away has 192 minus 6, which is 186 square feet.', show: eq(['16 × 12 = 192', '2 × 3 = 6', '192 − 6 = 186 sq ft'])},
+  {say: 'Area works with fraction sides too. A mat 1 and a half by 2 and a half feet has an area of 3 and 3 fourths square feet.', show: eq(['1½ × 2½ = 3¾ square feet'])}
+ ]},
+ L24: {title: 'Volume', steps: [
+  {say: 'Volume measures how many unit cubes fill a solid. This box is 4 cubes long, 3 cubes deep and 2 cubes high.', show: {type: 'prism', l: 4, w: 3, h: 2}},
+  {say: 'One layer is 4 by 3, which is 12 cubes.', show: {type: 'prism', l: 4, w: 3, h: 1, hiLayer: 0, label: '1 layer = 12'}},
+  {say: 'There are 2 layers, so the volume is 12 times 2, which is 24 cubic units.', show: {type: 'prism', l: 4, w: 3, h: 2, label: '12 × 2 = 24'}},
+  {say: 'That is why volume equals length times width times height, or the area of the base times the height.', show: eq(['V = l × w × h', '= 4 × 3 × 2 = 24'])},
+  {say: 'If two boxes are joined, find each volume and add. 3 by 4 by 2 is 24, and 2 by 2 by 1 is 4, so together they are 28 cubic units.', show: eq(['3 × 4 × 2 = 24', '2 × 2 × 1 = 4', '24 + 4 = 28'])}
+ ]},
+ L25: {title: 'The coordinate grid', steps: [
+  {say: 'A coordinate grid has two number lines that meet at zero. That point, zero comma zero, is called the origin.', show: {type: 'coord', points: [[0, 0, '(0, 0)']]}},
+  {say: 'To plot 5 comma 4, start at the origin. The first number says go 5 to the right. The second says go 4 up.', show: {type: 'coord', path: [[0, 0], [5, 0], [5, 4]], points: [[5, 4, '(5, 4)']]}},
+  {say: 'From 5 comma 4, move 4 right and 4 up to reach 9 comma 8.', show: {type: 'coord', path: [[5, 4], [9, 4], [9, 8]], points: [[5, 4, '(5, 4)'], [9, 8, '(9, 8)']]}},
+  {say: 'Along a grid line, the distance is a subtraction. From 5 comma 4 to 9 comma 4 is 9 minus 5, which is 4 units.', show: {type: 'coord', path: [[5, 4], [9, 4]], points: [[5, 4, '(5, 4)'], [9, 4, '(9, 4)']]}},
+  {say: 'Points can show data. On a graph of weeks and plant height, the point 2 comma 8 means the plant was 8 inches tall in week 2.', show: {type: 'coord', points: [[1, 4, ''], [2, 8, '(2, 8)', 'below'], [4, 9, '']], path: [[1, 4], [2, 8], [4, 9]]}}
+ ]},
+ L26: {title: 'Patterns and rules', steps: [
+  {say: 'Look at how the outputs change. When the input goes up by 1, what happens to the output?', show: {type: 'table', head: ['input n', 'output'], rows: [[0, 5], [1, 8], [2, 11], [3, 14]]}},
+  {say: 'The outputs grow by 3 each time, and when n is zero the output is 5.', show: {type: 'table', head: ['input n', 'output'], rows: [[0, 5], [1, 8], [2, 11], [3, 14]], note: '+3 each step, starts at 5'}},
+  {say: 'So the rule is 3 times n, plus 5. Test it: when n is 2, 3 times 2 plus 5 is 11. It matches the table.', show: eq(['rule: 3 × n + 5', 'n = 2: 3 × 2 + 5 = 11 ✓'])},
+  {say: 'Now use the rule for a new input. When n is 10, 3 times 10 plus 5 is 35.', show: eq(['n = 10: 3 × 10 + 5 = 35'])},
+  {say: 'Compare two patterns. Adding 2 from 0 gives 0, 2, 4, 6. Adding 6 from 0 gives 0, 6, 12, 18. Each term in the second is 3 times the matching term in the first.', show: {type: 'table', head: ['add 2', 'add 6'], rows: [[0, 0], [2, 6], [4, 12], [6, 18]], note: 'second = 3 × first'}}
+ ]},
+ L27: {title: 'Dividing with unit fractions', steps: [
+  {say: '1/3 divided by 2 means split one third into 2 equal parts. Each part is 1/6.', show: {type: 'bars', bars: [{parts: 3, shaded: 1, label: '1/3'}, {parts: 6, shaded: 1, label: '1/6', hi: true}]}},
+  {say: 'Check by multiplying: 2 times 1/6 is 2/6, which is 1/3.', show: eq(['2 × 1/6 = 2/6 = 1/3 ✓'])},
+  {say: '6 divided by 1/2 asks: how many halves fit in 6? Each whole has 2 halves, so 6 wholes have 12 halves.', show: {type: 'line', min: 0, max: 6, ticks: 12, labels: [[0, '0'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]}},
+  {say: 'Check: 12 times 1/2 is 6.', show: eq(['6 ÷ 1/2 = 12', '12 × 1/2 = 6 ✓'])},
+  {say: 'A story: you have 3 cups of oats, and each serving uses 1/4 cup. 3 divided by 1/4 is 12 servings.', show: eq(['3 ÷ 1/4 = 12 servings'])}
+ ]},
+ L28: {title: 'Percents and chance', steps: [
+  {say: 'Percent means out of 100. If 20 of 100 squares are shaded, that is 20 percent.', show: {type: 'decgrid', shaded: 20, label: '20 out of 100 = 20%'}},
+  {say: 'One fourth is 25 hundredths, or 25 percent. One half is 50 percent.', show: {type: 'decgrid', shaded: 25, label: '1/4 = 25/100 = 25%'}},
+  {say: 'Probability compares the outcomes you want with all possible outcomes. A bag holds 1 red counter and 3 blue ones. The chance of drawing red is 1 out of 4.', show: eq(['1 red, 3 blue', 'chance of red = 1/4'])},
+  {say: 'If you draw 40 times, putting the counter back each time, you would expect about 1/4 of 40, or 10 reds. Real results can be a little different.', show: eq(['1/4 × 40 = 10', 'expect about 10 reds'])}
+ ]}
+};
+
+// Fifth-grade arithmetic lesson day → Teach me lesson.
+const ranges = [
+ [1, 2, 'L01'], [3, 4, 'L03'], [5, 6, 'L01'], [7, 7, 'L02'], [8, 8, 'L01'], [9, 9, 'L02'], [10, 10, 'L01'], [11, 15, 'L03'],
+ [16, 18, 'L04'], [19, 19, 'L05'], [20, 20, 'L04'], [21, 25, 'L05'], [26, 30, 'L06'], [31, 34, 'L07'], [35, 35, 'L08'],
+ [36, 40, 'L09'], [41, 42, 'L05'], [43, 44, 'L06'], [45, 45, 'L08'], [46, 50, 'L10'], [51, 55, 'L11'], [56, 60, 'L12'],
+ [61, 65, 'L13'], [66, 70, 'L12'], [71, 75, 'L14'], [76, 80, 'L15'], [81, 85, 'L16'], [86, 86, 'L12'], [87, 87, 'L14'],
+ [88, 88, 'L15'], [89, 90, 'L16'], [91, 95, 'L17'], [96, 100, 'L18'], [101, 110, 'L19'], [111, 115, 'L20'], [116, 121, 'L21'],
+ [122, 125, 'L22'], [126, 135, 'L23'], [136, 140, 'L24'], [141, 145, 'L25'], [146, 150, 'L26'], [151, 155, 'L09'],
+ [156, 158, 'L27'], [159, 160, 'L14'], [161, 161, 'L28'], [162, 165, 'L08'], [166, 168, 'L28'], [169, 169, 'L06'],
+ [170, 170, 'L08'], [171, 175, 'L09'], [176, 176, 'L01'], [177, 177, 'L14'], [178, 178, 'L16'], [179, 179, 'L25'], [180, 180, 'L08']
+];
+export function lessonForDay(day) { return ranges.find(([a, b]) => day >= a && day <= b)?.[2] || null; }

@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import {firstName} from './profiles.js';
 
 export function classroomChat({students,cam,ui,button,resume,available,clear,getStage}){
  let active=null,nearest=null,previousView=null,lastRefresh=-1000;
@@ -15,7 +16,7 @@ export function classroomChat({students,cam,ui,button,resume,available,clear,get
    if(!s||active||!available())return;
    clear();active=s;talk.hidden=true;previousView=cam.quaternion.clone();
    target.set(s.root.position.x,1.09,s.root.position.z);cam.lookAt(target);
-   const greeting=met.has(s.id)?'Hey, Alex. What’s up?':s.def[6];met.add(s.id);
+   const greeting=met.has(s.id)?'Hey, '+firstName()+'. What’s up?':s.def[6];met.add(s.id);
    topics(greeting)
  }
  function topics(message){
