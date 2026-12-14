@@ -4,7 +4,7 @@ import {periods} from './day-schedule.js';
 
 export const ns = 'maple-school-v1:';
 // Records added for the learning tools. progress-files.js validates each one in backups.
-export const toolKeys = ['practice', 'facts', 'spelling', 'reading', 'benchmark', 'home'];
+export const toolKeys = ['practice', 'facts', 'spelling', 'reading', 'benchmark', 'home', 'ai'];
 
 export function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(ns + key)) ?? fallback; } catch { return fallback; }

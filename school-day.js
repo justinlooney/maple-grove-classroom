@@ -10,6 +10,7 @@ import {evidenceLab} from './evidence-lab.js';
 import {readerPanels} from './reader-panels.js';
 import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
+import * as ai from './ai-helper.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
 const $=id=>document.getElementById(id);
@@ -18,6 +19,68 @@ function read(key,fallback){try{return JSON.parse(localStorage.getItem(namespace
 function write(key,value){try{localStorage.setItem(namespace+key,JSON.stringify(value));return true}catch{return false}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function action(label,fn,plain=false){const b=el('button',label,plain?'plain':'');b.type='button';b.onclick=fn;return b}
+// Optional AI helper panel: a writing coach for composition and short hints on one question.
+function aiPanel({l,p,day,slot,start,end,save,coachOn,helpOn}){
+ const box=el('details',undefined,'ai-panel'),subject=periods[slot].key;
+ box.append(el('summary',coachOn&&helpOn?'Writing coach and question help':coachOn?'Writing coach':'Ask about a question'));
+ box.append(el('p','This helper runs on this computer. It can be wrong, so check what it says against the lesson. A grown-up can read everything you ask it. '+ai.credit(),'ai-note'));
+ const out=el('div',undefined,'ai-out');out.setAttribute('aria-live','polite');
+ const busy=on=>box.querySelectorAll('button').forEach(b=>b.disabled=on);
+ const progress=e=>{out.textContent='Getting the helper ready… '+Math.round((e.progress||0)*100)+'%'};
+ async function ready(){
+  if(await ai.isReady())return true;
+  out.textContent=ai.supported()?'The helper is not set up on this computer yet. Ask a grown-up to open For parents and prepare it.':'This browser cannot run the helper. A grown-up can try Chrome or Edge on a computer.';
+  return false;
+ }
+ if(coachOn){
+  const used=(p.coach||[]).length,left=ai.limits.coachPerPage-used;
+  const idx=l.items.findIndex(it=>it.answer===undefined);
+  box.append(el('h4','Writing coach'),el('p',left>0?'The coach reads your writing and suggests one strength and one next step. You can ask '+left+' more '+(left===1?'time':'times')+' on this page, so revise between asks.':'You have used all the coach’s visits for this page.','ai-note'));
+  const last=(p.coach||[]).at(-1);
+  if(last)box.append(coachView(last));
+  if(left>0&&idx>=0)box.append(action('Ask the writing coach',async()=>{
+   if(!(await ready()))return;
+   busy(true);out.textContent='The coach is reading your writing…';
+   try{
+    const r=await ai.coach({day,subject,item:l.items[idx],answer:p.answers[idx]||''},progress);
+    if(r.error){out.textContent=r.error;return}
+    p.coach=[...(p.coach||[]),{at:new Date().toISOString().slice(0,10),strength:r.strength,next:r.next,scores:r.scores}].slice(-ai.limits.coachPerPage);save();
+    out.replaceChildren(coachView(p.coach.at(-1)));
+   }catch(e){out.textContent='The helper had a problem. Try again later, or raise your hand for Mrs. Ellis’s hint.'}
+   finally{busy(false)}
+  },true));
+ }
+ if(helpOn){
+  const asked=p.helpAsks||0,left=ai.limits.helpPerPage-asked;
+  box.append(el('h4','Ask about a question'));
+  if(left<=0)box.append(el('p','You have used all your questions for this page. Raise your hand for Mrs. Ellis’s hint.','ai-note'));
+  else{
+   const pick=el('select'),ask=el('textarea'),lab1=el('label','Question '),lab2=el('label','What are you stuck on?');
+   for(let i=start;i<end;i++)pick.add(new Option(String(i+1),String(i)));
+   ask.maxLength=ai.limits.askLength;ask.rows=2;ask.placeholder='For example: I don’t know where to start.';
+   lab1.append(pick);lab2.append(ask);
+   box.append(lab1,lab2,el('p',left+' '+(left===1?'question':'questions')+' left on this page. The helper gives hints, not answers.','ai-note'),action('Ask the helper',async()=>{
+    if(!ask.value.trim()){out.textContent='Type your question first.';return}
+    if(!(await ready()))return;
+    busy(true);out.textContent='Thinking…';
+    try{
+     const r=await ai.help({day,subject,lesson:l,index:+pick.value,ask:ask.value},progress);
+     if(r.error){out.textContent=r.error;return}
+     p.helpAsks=(p.helpAsks||0)+1;save();
+     out.replaceChildren(el('p','Helper: '+r.reply,'ai-reply'));ask.value='';
+    }catch(e){out.textContent='The helper had a problem. Try again later, or raise your hand for Mrs. Ellis’s hint.'}
+    finally{busy(false)}
+   },true));
+  }
+ }
+ box.append(out);
+ return box;
+}
+function coachView(c){
+ const d=el('div',undefined,'ai-reply');
+ d.append(el('p','What works: '+c.strength),el('p','Next step: '+c.next));
+ return d;
+}
 function dialogTop(dialog,kicker,title,close){
  const top=el('div',undefined,'book-top'),titles=el('div');titles.append(el('small',kicker),el('h2',title));
  top.append(titles,action('Close',close));dialog.append(top);
@@ -361,6 +424,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     const it=l.items[i],help='For question '+(i+1)+', '+(it.hint||it.rubric||'read the example again and try its first step.').replace(/^./,c=>c.toLowerCase());
     status.textContent='Mrs. Ellis: '+help;teacher.speak(help,sound());
    },true));
+   const aiOn=ai.settings(),coachOn=aiOn.coach&&periods[slot].key==='composition';
+   if(aiOn.help||coachOn)work.append(aiPanel({l,p,day,slot,start,end,save,coachOn,helpOn:aiOn.help}));
    if(p.reviewReady&&evaluated){
     const self=el('fieldset',undefined,'self-check');self.append(el('legend','Rate your own writing before you hand it in'));
     for(const [key,text] of selfCriteria){

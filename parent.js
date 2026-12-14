@@ -1,6 +1,7 @@
 import {assignment, periods, dayLabel} from './day-schedule.js';
 import {mathPlan} from './math-plan.js';
 import {read, write, readPaper, lessonSlots, subjectNames, el, button, today, daysBetween} from './learn-store.js';
+import * as ai from './ai-helper.js';
 
 const $ = id => document.getElementById(id);
 const mathTitle = day => mathPlan[Math.ceil(day / 5) - 1]?.[(day - 1) % 5]?.[0] || 'Day ' + day;
@@ -160,6 +161,8 @@ function render() {
   if (last) { const a = el('a', 'See the report'); a.href = 'benchmark.html#report'; bcard.append(a); }
   tools.append(bcard);
 
+  renderAi();
+
   // Recently approved
   const ap = $('approved'); ap.replaceChildren();
   const done = papers.filter(e => e.paper.home?.status === 'Approved' || e.paper.conference?.status === 'Demonstrated').sort((a, b) => b.day - a.day).slice(0, 10);
@@ -184,6 +187,14 @@ function reviewCard(e) {
   });
   const self = e.paper.self;
   if (self) c.append(el('p', 'Your student rated their writing: answered every part ' + (self.answer || '—') + '/3 · used evidence ' + (self.evidence || '—') + '/3 · complete sentences ' + (self.writing || '—') + '/3.', 'muted'));
+  const coach = e.paper.coach?.at(-1);
+  if (coach) {
+    const box = el('div', null, 'card');
+    box.append(el('p', 'Writing coach suggestion (from the AI helper, not a grade) · asked ' + e.paper.coach.length + (e.paper.coach.length === 1 ? ' time' : ' times'), 'muted'),
+      el('p', 'What works: ' + coach.strength), el('p', 'Next step: ' + coach.next),
+      el('p', 'Coach estimate: answered every part ' + coach.scores.answer + '/3 · used evidence ' + coach.scores.evidence + '/3 · complete sentences ' + coach.scores.writing + '/3.', 'muted'));
+    c.append(box);
+  }
   const id = 'note-' + e.day + '-' + e.slot;
   const lab = el('label', 'Note to your student'); lab.htmlFor = id;
   const note = el('textarea'); note.id = id; note.rows = 2; note.placeholder = 'One specific thing they did well, or one thing to fix.';
@@ -214,3 +225,65 @@ function reviewCard(e) {
 // Ask for (or set up) the PIN once per browser session.
 if (sessionStorage.getItem('maple-home-open') === '1' && read('home', {}).pin) open();
 else gate();
+
+// ---- AI helper settings and log ----------------------------------------------
+function renderAi() {
+  const host = $('aiBox'); host.replaceChildren();
+  const st = ai.settings();
+  host.append(el('p', 'An optional helper that runs a small open-source language model inside this browser. Nothing your student types leaves this computer. It is off until you turn it on, it can be wrong, and every question and reply is listed below.', 'muted'));
+  const card = el('div', null, 'card');
+  const toggle = (key, label, hint) => {
+    const lab = el('label', null, 'choice'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = st[key];
+    cb.onchange = () => { ai.saveSettings({[key]: cb.checked}); renderAi(); };
+    lab.append(cb, document.createTextNode(' ' + label)); card.append(lab, el('p', hint, 'muted'));
+  };
+  toggle('coach', 'Writing coach for composition', 'Before handing in, your student can ask for one strength and one next step, up to ' + ai.limits.coachPerPage + ' times a page. You see its suggestion beside their self-rating. It never grades or rewrites their work.');
+  toggle('help', 'Help on lesson questions', 'Up to ' + ai.limits.helpPerPage + ' short questions a page about one notebook question. It is told to give hints, never answers, and a reply that names the answer key is replaced with the teacher’s hint.');
+  const sel = el('select'); sel.id = 'aiModel';
+  for (const m of ai.models) sel.add(new Option(m.label + ' · ' + m.size, m.id));
+  sel.value = st.model; sel.onchange = () => { ai.saveSettings({model: sel.value}); renderAi(); };
+  const sl = el('label', 'Model '); sl.htmlFor = 'aiModel';
+  const row = el('div', null, 'row'); row.append(sl, sel); card.append(row);
+  card.append(el('p', ai.models.find(m => m.id === st.model).note + ' ' + ai.credit(st.model), 'muted'));
+  const status = el('p', '', 'feedback'); status.setAttribute('role', 'status');
+  const meter = el('div', null, 'meter'); const bar = el('span'); bar.style.width = '0%'; meter.append(bar); meter.hidden = true;
+  meter.setAttribute('role', 'progressbar'); meter.setAttribute('aria-label', 'Download progress');
+  card.append(status, meter);
+  if (!ai.supported()) {
+    status.textContent = 'This browser cannot run the helper (it needs WebGPU). Use a recent Chrome or Edge on a computer, and prepare the helper on each computer your student uses.';
+  } else {
+    status.textContent = 'Checking this computer…';
+    ai.isReady(st.model).then(ok => {
+      status.textContent = ok ? 'Ready on this computer.' : 'Not downloaded on this computer yet. Your student will be asked to get a grown-up until you prepare it.';
+      const actions = el('div', null, 'row');
+      actions.append(button(ok ? 'Test the helper' : 'Prepare on this computer (' + ai.models.find(m => m.id === st.model).size + ')', async () => {
+        actions.querySelectorAll('button').forEach(b => b.disabled = true); meter.hidden = false;
+        try {
+          const eng = await ai.start(p => { bar.style.width = Math.round((p.progress || 0) * 100) + '%'; meter.setAttribute('aria-valuenow', String(Math.round((p.progress || 0) * 100))); status.textContent = 'Downloading and starting: ' + Math.round((p.progress || 0) * 100) + '%'; });
+          status.textContent = 'Running a short test…';
+          const r = await eng.chat.completions.create({messages: [{role: 'user', content: 'In one short sentence, encourage a fifth grader who is learning fractions.'}], max_tokens: 40});
+          status.textContent = 'Ready on this computer. Test reply: “' + (r.choices?.[0]?.message?.content || '').trim().slice(0, 160) + '”';
+        } catch (e) {
+          const why = String(e?.message || e || '').slice(0, 160) || 'no details';
+          status.textContent = 'Could not start the helper (' + why + '). The first download needs an internet connection. If it still fails, try the Lighter model, close other tabs, or use another computer.';
+        } finally { meter.hidden = true; actions.querySelectorAll('button').forEach(b => b.disabled = false); }
+      }));
+      if (ok) actions.append(button('Remove from this computer', async () => { await ai.remove(st.model); renderAi(); }, 'secondary'));
+      card.append(actions);
+    });
+  }
+  host.append(card);
+  const logs = (read('ai', {}).log || []).slice(-40).reverse();
+  const lc = el('details', null, 'card');
+  lc.append(el('summary', 'What your student asked (' + (read('ai', {}).log || []).length + ')'));
+  if (!logs.length) lc.append(el('p', 'Nothing yet.', 'muted'));
+  for (const x of logs) {
+    const d = el('div', null, 'q');
+    d.append(el('p', x.date + ' · Day ' + x.day + ' ' + (subjectNames[x.subject] || x.subject) + (x.q ? ' · question ' + x.q : '') + ' · ' + (x.kind === 'coach' ? 'Writing coach' : 'Question help'), 'muted'),
+      el('p', (x.kind === 'coach' ? 'Writing sent: ' : 'Student asked: ') + x.ask), el('p', 'Helper replied: ' + x.reply));
+    if (x.note) d.append(el('p', 'Note: ' + x.note, 'pill warn'));
+    lc.append(d);
+  }
+  if (logs.length) lc.append(button('Clear this list', () => { if (confirm('Clear the helper’s question log on this computer?')) { write('ai', {log: []}); renderAi(); } }, 'secondary small'));
+  host.append(lc);
+}
