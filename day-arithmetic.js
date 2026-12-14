@@ -155,8 +155,9 @@ function build(week,day,i){
    const groups=n+2,unit=day===2?3:day===3?16:12,extra=1+n%(unit-1);
    const [big,small]=unit===3?['yards','feet']:unit===16?['pounds','ounces']:['feet','inches'];
    if(day===0){const wholeIn=2+Math.floor(n/4),part=n%4;
-    return whole('The pencil starts at zero. Its tip is '+part+' quarter-inch marks beyond '+wholeIn+' inches. How long is it in inches?',[String(wholeIn+part/4),part?wholeIn+' '+fraction(part,4):String(wholeIn)],'Each small mark is one fourth of an inch. Four small intervals make a whole inch.');}
-   return whole('Convert '+groups+' '+big+' and '+extra+' '+small+' to '+small+'.',groups*unit+extra,'One of the larger units contains '+unit+' of the smaller units.');
+    return whole('The pencil starts at zero. '+(part?'Its tip is '+part+' quarter-inch '+(part===1?'mark':'marks')+' beyond '+wholeIn+' inches.':'Its tip lines up exactly with the '+wholeIn+'-inch mark.')+' How long is it in inches?',[String(wholeIn+part/4),part?wholeIn+' '+fraction(part,4):String(wholeIn)],'Each small mark is one fourth of an inch. Four small intervals make a whole inch.');}
+   const one={feet:'foot',inches:'inch',ounces:'ounce'}[small];
+   return whole('Convert '+groups+' '+big+' and '+extra+' '+(extra===1?one:small)+' to '+small+'.',groups*unit+extra,'One of the larger units contains '+unit+' of the smaller units.');
   }
   if(day===0)return whole('A pencil measures '+(60+4*n)+' millimeters. Give its length in centimeters.',(60+4*n)/10,'Every 10 millimeters is one centimeter.');
   if(day===1)return whole('Convert '+((125+n*13)/100).toFixed(2)+' meters to centimeters.',125+n*13,'One meter contains 100 centimeters.');
@@ -222,7 +223,7 @@ function build(week,day,i){
  }
  if(week===34){
   const total=4+2*n,red=1+n%3,extra=Math.min(b,total-red);
-  if(day===1||day===2)return whole('A fair spinner has '+total+' equal sections and '+red+' are blue. In '+total*b+' spins, about how many blues would you expect?',red*b,'Multiply the number of spins by the fraction of blue sections. It is a prediction.');
+  if(day===1||day===2)return whole('A fair spinner has '+total+' equal sections and '+red+(red===1?' is':' are')+' blue. In '+total*b+' spins, about how many blues would you expect?',red*b,'Multiply the number of spins by the fraction of blue sections. It is a prediction.');
   if(day===4)return whole('In the first '+total+' spins, blue appeared '+red+' times. In the next '+total+' spins it appeared '+(red+extra)+' times. How many more blues in the second set?',extra,'Compare the observed counts by subtraction.');
   return whole('A bag holds '+red+' red and '+(total-red)+' blue counters. What is the chance of red on one random draw? Give a simplified fraction.',fraction(red,total),'Use favorable outcomes over all equally likely outcomes.');
  }

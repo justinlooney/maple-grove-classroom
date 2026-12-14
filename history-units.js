@@ -1706,7 +1706,7 @@ export const historyUnits = [
      "CG.2.6",
      "A.1.1"
     ],
-    "reading": "The Great Seal uses an eagle, olive branch and arrows. The Star-Spangled Banner grew from the 1814 defense of Baltimore. The Emancipation Proclamation was a wartime order addressing slavery. Symbols and legal documents can both carry national meaning. In 1863 President Abraham Lincoln issued the Emancipation Proclamation as a wartime order. It declared enslaved people free in designated areas in rebellion.",
+    "reading": "The Great Seal uses an eagle, olive branch and arrows. The Star-Spangled Banner grew from the 1814 defense of Baltimore. In 1863 President Abraham Lincoln issued the Emancipation Proclamation, a wartime order declaring enslaved people free in designated areas in rebellion. Symbols and legal documents can both carry national meaning.",
     "question": "Which item exercised a president’s wartime authority?",
     "options": [
      "Emancipation Proclamation",

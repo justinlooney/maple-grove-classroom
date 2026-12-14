@@ -207,7 +207,7 @@ export const grammarYear = [
         "q": "Which line groups the three materials clearly?",
         "right": "We sorted paper, foil, and cloth.",
         "other": "We sorted paper foil and cloth.",
-        "why": "Commas separate list items, and and introduces the final item."
+        "why": "Commas separate list items, and the word “and” introduces the final item."
       },
       {
         "title": "Parallel verbs",
@@ -221,7 +221,7 @@ export const grammarYear = [
   },
   {
     "title": "Conjunctions joining phrases",
-    "rule": "Conjunctions can link whole phrases. Keep the joined parts doing the same job. Both…and and either…or mark paired relationships, so place each half beside the matching part.",
+    "rule": "Conjunctions can link whole phrases. Keep the joined parts doing the same job. Paired words such as “both…and” and “either…or” mark paired relationships, so place each half beside the matching part.",
     "example": "The team looked under the desk and behind the cabinet. Both phrases tell where the team looked.",
     "apply": "Join two place phrases in one sentence about a search. Bracket the phrases and state what both tell.",
     "days": [

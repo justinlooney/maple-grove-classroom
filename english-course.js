@@ -2,6 +2,7 @@ import {writingWorkshop,teachWriting} from './writing-workshop.js';
 import {extendLesson} from './workshop-course.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
+const stop=s=>/[.!?…”’"]$/.test(s.trim())?s.trim():s.trim()+'.';
 
 const sourceShelf={
   '@shuttle':['NASA · STS-26 mission record','Discovery launched on September 29, 1988. Its main payload was a tracking and data relay satellite.','https://www.nasa.gov/mission/sts-26/'],
@@ -43,7 +44,7 @@ function grammar(day){
     written(unit.apply,'Show the requested forms in your own language. Name the grammatical choice you made.',unit.applicationModel),
     written('Explain your choice for “'+entry.title+'.” Then write a fresh example for a partner using the same rule.','Give the reason in your own words and demonstrate the rule in a different sentence.',entry.why+' Another illustration from the lesson: '+unit.applicationModel),
     written('Try this in your own draft. '+unit.apply+' Copy the sentence you most want to use.','Make the sentence fit your subject. Identify the part that illustrates today’s rule.',unit.applicationModel),
-    written('Design a two-choice editing challenge about '+unit.title.toLowerCase()+'. Give the intended meaning, two choices and an explanation of your key.','Make one choice fit the stated purpose. Show exactly why the other needs a change.',entry.q+' Choices: '+entry.right+' / '+entry.other+'. Key: '+entry.right+'. '+entry.why),
+    written('Design a two-choice editing challenge about '+unit.title.toLowerCase()+'. Give the intended meaning, two choices and an explanation of your key.','Make one choice fit the stated purpose. Show exactly why the other needs a change.',entry.q+' Choices: '+entry.right+' / '+stop(entry.other)+' Key: '+stop(entry.right)+' '+entry.why),
     written(unit.apply+' Read the result aloud and explain one edit or one choice you kept.','Supply the requested example and explain its effect on the reader.',unit.applicationModel+' Today’s check illustrates the decision: '+entry.why)
   ];
   items.push(tasks[j]);

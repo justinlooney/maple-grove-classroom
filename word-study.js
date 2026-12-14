@@ -37,7 +37,7 @@ export function wordStudy(week, weekday) {
  const [parts, meaning, transfer, definition] = weeks[week];
  const word = parts.replaceAll(' + ', '').replace('reuseable','reusable');
  const stages = [
-  'Point to each part in '+parts+'. Say the parts slowly, then blend them: '+word+'. It means '+meaning+'.',
+  'Point to each part in “'+parts+'.” Say the parts slowly, then blend them: '+word+'. It means '+meaning+'.',
   'Read “'+word+'” aloud. Tap once for each spoken syllable, then blend the syllables back together. For example, predict has two beats (pre / dict); prediction has three (pre / dic / tion). Find the base or root of today’s word. Explain how a prefix or ending changes what it means.',
   'Read the new word “'+transfer+'” aloud. Cover the example and use its parts to predict the meaning. Write a sentence using it.',
   'Use dictation with “'+transfer+'.” Ask a partner to say the word, or read it once and cover it. Spell it from memory, uncover it, then correct one part if needed.',
