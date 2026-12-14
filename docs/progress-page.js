@@ -1,3 +1,4 @@
+import {studentPanel,badge} from './students-ui.js';
 import {reviewStatus} from './notebook-review.js';
 import {makeBackup,checkBackup,restoreBackup,summary} from './progress-files.js';
 const $=id=>document.getElementById(id);
@@ -27,6 +28,8 @@ function refresh(){
  }catch{$('local').textContent='This browser could not access saved work.';$('download').disabled=true}
 }
 refresh();
+badge();
+studentPanel($('studentPanel'),{onChange:refresh});
 $('download').onclick=()=>{
  try{
   const backup=makeBackup(localStorage);
@@ -50,7 +53,7 @@ $('file').onchange=async()=>{
 $('restore').onclick=()=>{
  if(!pending)return;
  try{
-  restoreBackup(localStorage,pending);pending=null;$('restore').hidden=true;$('file').value='';refresh();
+  restoreBackup(localStorage,pending);pending=null;$('restore').hidden=true;$('file').value='';refresh();studentPanel($('studentPanel'),{onChange:refresh});
   $('message').textContent='Work restored. Open the classroom to continue.';
  }catch{$('message').textContent='Restore failed. Check this browser’s available storage and try again.'}
 };

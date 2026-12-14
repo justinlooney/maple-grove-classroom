@@ -6,13 +6,15 @@
 <div class="tabs" role="tablist" aria-label="Practice">
  <button role="tab" id="tab-daily" aria-controls="daily" aria-selected="true">Today’s practice</button>
  <button role="tab" id="tab-placement" aria-controls="placement" aria-selected="false">Placement check</button>
+ <button role="tab" id="tab-review" aria-controls="review" aria-selected="false">Earlier skills</button>
  <button role="tab" id="tab-facts" aria-controls="facts" aria-selected="false">Math facts</button>
  <button role="tab" id="tab-spelling" aria-controls="spelling" aria-selected="false">Spelling</button>
 </div>
 <section id="daily" role="tabpanel" aria-labelledby="tab-daily"></section>
 <section id="placement" role="tabpanel" aria-labelledby="tab-placement" hidden></section>
+<section id="review" role="tabpanel" aria-labelledby="tab-review" hidden></section>
 <section id="facts" role="tabpanel" aria-labelledby="tab-facts" hidden></section>
 <section id="spelling" role="tabpanel" aria-labelledby="tab-spelling" hidden></section>
 <noscript><p>The practice room needs JavaScript.</p></noscript>
 </main>
-<script type="module" src="practice.js"></script></body></html>
+<script type="module" src="practice.js"></script><script type="module">import {badge} from './students-ui.js';badge()</script></body></html>

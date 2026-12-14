@@ -5,12 +5,18 @@ const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v
 // Learning-tool records (practice room, reading corner, benchmark, parent dashboard).
 const tools=new Set(['practice','facts','spelling','reading','benchmark','home','ai'].map(k=>ns+k));
 const toolLimit=400000;
+// Student profiles: one registry, plus the saved work of each student who is not active.
+export const profileRegistry='maple-profiles-v1';
+const stashPattern=/^maple-profile-v1:s[0-9a-z]{1,12}$/;
+export const stashKey=id=>'maple-profile-v1:'+id;
+// Records that belong to one student (the parent PIN and helper settings are shared).
+export function isStudentKey(key){return key!==ns+'home'&&key!==profileRegistry&&!stashPattern.test(key)&&known(key)}
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
 const outcomeKey=/^maple-school-v1:outcome:[A-Za-z0-9 .:~-]{1,120}$/;
 function known(key){
  const p=paperPattern.exec(key);
- return isInkKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
+ return key===profileRegistry||stashPattern.test(key)||isInkKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
 function validConference(record){
  if(!object(record)||!['Submitted','Needs revision','Demonstrated'].includes(record.status))return false;
@@ -21,7 +27,18 @@ function validConference(record){
 function validHome(h){
  return object(h)&&['Approved','Redo'].includes(h.status)&&typeof h.note==='string'&&h.note.length<=4000;
 }
+function validRegistry(r){
+ if(!object(r)||!Array.isArray(r.students)||!r.students.length||r.students.length>12)return false;
+ const ids=new Set();
+ for(const st of r.students){
+  if(!object(st)||!/^s[0-9a-z]{1,12}$/.test(st.id)||ids.has(st.id)||typeof st.name!=='string'||!st.name.trim()||st.name.length>30)return false;
+  ids.add(st.id);
+ }
+ return ids.has(r.active);
+}
 function valid(key,value){
+ if(key===profileRegistry)return validRegistry(value);
+ if(stashPattern.test(key))return object(value)&&object(value.entries)&&Object.entries(value.entries).every(([k,raw])=>isStudentKey(k)&&typeof raw==='string'&&(()=>{try{return valid(k,JSON.parse(raw))}catch{return false}})());
  if(isInkKey(key))return validInk(value);
  if(tools.has(key))return object(value)&&JSON.stringify(value).length<=toolLimit;
  if(outcomeKey.test(key))return object(value)&&typeof value.text==='string'&&value.text.length<=30000;
@@ -68,8 +85,10 @@ export function summary(entries){
  const sheets=new Set(Object.keys(entries).filter(isInkKey).map(key=>key.slice(0,key.lastIndexOf(':')))).size;
  const notes=Object.keys(entries).filter(key=>outcomeKey.test(key)).length;
  const tool=k=>{try{return JSON.parse(entries[ns+k]||'null')}catch{return null}};
+ const reg=(()=>{try{return JSON.parse(entries[profileRegistry]||'null')}catch{return null}})();
+ const who=reg&&reg.students.length>1?reg.students.length+' students (showing '+reg.students.find(x=>x.id===reg.active).name+')':null;
  const practiced=Object.keys(tool('practice')?.skills||{}).length,books=(tool('reading')?.log||[]).length,tests=(tool('benchmark')?.attempts||[]).length;
- return [place?'School day '+place.day:null,sheets?sheets+' handwritten '+(sheets===1?'page':'pages'):null,notes?notes+' outcome '+(notes===1?'note':'notes'):null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null,practiced?practiced+' practiced math '+(practiced===1?'skill':'skills'):null,books?books+' reading log '+(books===1?'entry':'entries'):null,tests?tests+' benchmark '+(tests===1?'attempt':'attempts'):null].filter(Boolean).join(' · ');
+ return [who,place?'School day '+place.day:null,sheets?sheets+' handwritten '+(sheets===1?'page':'pages'):null,notes?notes+' outcome '+(notes===1?'note':'notes'):null,filed+' filed '+(filed===1?'assignment':'assignments'),drafts?drafts+' unfinished '+(drafts===1?'assignment':'assignments'):null,practiced?practiced+' practiced math '+(practiced===1?'skill':'skills'):null,books?books+' reading log '+(books===1?'entry':'entries'):null,tests?tests+' benchmark '+(tests===1?'attempt':'attempts'):null].filter(Boolean).join(' · ');
 }
 export function restoreBackup(storage,payload){
  payload=checkBackup(payload);
