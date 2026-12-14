@@ -105,7 +105,21 @@ function baseLesson(day) {
     example:lesson.example,together:requestedForm(lesson.together),items,reader,steps,activity:reader.activity,skill:lesson.skill};
 }
 
+// Generated problems drop numbers into sentences; read them aloud for a/an
+// ("an 8-part strip", "an 11 by 7 base") and keep a.m./p.m. from doubling a period.
+export function tidyText(s){
+ return s.replace(/\b([Aa]) (?=8|1[18](?!\d))/g,'$1n ').replace(/([ap]\.m\.)\./g,'$1');
+}
+function tidy(v){
+ if(typeof v==='string')return tidyText(v);
+ if(Array.isArray(v))return v.map(tidy);
+ if(v&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k in v)o[k]=k==='answer'?v[k]:tidy(v[k]);return o}
+ return v;
+}
 export function mathCourse(day,earlier=false){
+ return tidy(buildMathCourse(day,earlier));
+}
+function buildMathCourse(day,earlier){
  if(day===2&&!earlier)return placeValueCheck();
  const lesson=extendLesson(baseLesson(day),'math',day);
  const check=learningCheck(day,'math');

@@ -19,7 +19,7 @@ export const workshops = {
   'In 4.06, the 6 stands for six hundredths. In 40.6 it stands for six tenths: ten times its former value. Multiplying the original number by 10² gives 406.',
   'Make a place-value chart through thousandths. Move a digit left twice and then right three places. Label its value at each stop.',
   i=>{const v=2+i%8,k=1+i%3,f=10**k;
-   if(i%2)return q('A digit worth '+v+' tenths moves '+k+' place(s) left. What is its new value?',v*f/10,'Multiply its original value by ten for each place.');
+   if(i%2)return q('A digit worth '+v+' tenths moves '+k+(k===1?' place':' places')+' left. What is its new value?',v*f/10,'Multiply its original value by ten for each place.');
    return q(num(v*(i+2))+' ÷ 10^'+k+' = ?',(v*(i+2)/f).toFixed(k),'The exponent counts factors of ten. Each division moves digit values one place right.');
   },'23'),
  longProduct:workshop(
@@ -287,9 +287,9 @@ export const workshops = {
   'Name the unknown and write an equation before calculating. The unknown can be at the beginning, middle or end. Undo operations and substitute the answer to check both sides.',
   'We start with 85 sheets. After making packs of 6 we have 7 left. Write 85 − 6 × p = 7. Thus 6p = 78 and p = 13. Check: 85 − 78 = 7.',
   'Write an equation for an unknown starting number of cards: after giving four away and receiving seven, you have nineteen. Solve and check.',
-  i=>{const n=3+i%20,b=2+i%9,c=1+i%8,k=i%3;return q([
+  i=>{const n=3+i%20,b=2+i%9,c=1+i%8,k=i%3,loose=1+c%(b-1||1);return q([
    'After '+b+' sheets are removed from an unknown stack, '+n+' remain. Write a letter equation on paper and enter the starting count.',
-   'You pack '+(b*n+c)+' cards into groups of '+b+' and leave '+c+' loose. Write an equation and enter the number of full packs.',
+   'You pack '+(b*n+loose)+' cards into groups of '+b+' and leave '+loose+' loose. Write an equation and enter the number of full packs.',
    'Solve the balance: x + '+b+' = '+n+' × '+c+'. Enter x.'
   ][k],[n+b,n,n*c-b][k],'Use the same value on both sides. Substitute your answer to check.');
   },'124')
