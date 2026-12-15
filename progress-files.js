@@ -1,4 +1,5 @@
-import {isInkKey,validInk} from './ink-records.js';
+import {isInkKey,validInk,isInkPackKey,validInkPack,packedStrokes} from './ink-records.js';
+import {unpackJSON} from './compact.js';
 const ns='maple-school-v1:';
 const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/;
 const special=new Set([ns+'place',ns+'bookmark',ns+'rewards','maple-3d-progress','maple-day-v1']);
@@ -9,6 +10,12 @@ const toolLimit=400000;
 export const profileRegistry='maple-profiles-v1';
 const stashPattern=/^maple-profile-v1:s[0-9a-z]{1,12}$/;
 export const stashKey=id=>'maple-profile-v1:'+id;
+// A stash holds {entries} or, to save space, {packed} with the same entries compressed.
+export function stashEntries(value){
+ if(!object(value))return null;
+ if(typeof value.packed==='string'){const e=unpackJSON(value.packed);return object(e)?e:null}
+ return object(value.entries)?value.entries:null;
+}
 // Records that belong to one student (the parent PIN and helper settings are shared).
 export function isStudentKey(key){return key!==ns+'home'&&key!==profileRegistry&&!stashPattern.test(key)&&known(key)}
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -18,7 +25,7 @@ const offlineKey=/^maple-school-v1:offline:([1-9]\d{0,2}):(?:0|1|2|4|5|6|8|9)$/;
 function known(key){
  const offline=offlineKey.exec(key);if(offline)return Number(offline[1])<=180;
  const p=paperPattern.exec(key);
- return key===profileRegistry||stashPattern.test(key)||isInkKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
+ return key===profileRegistry||stashPattern.test(key)||isInkKey(key)||isInkPackKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
 function validConference(record){
  if(!object(record)||!['Submitted','Needs revision','Demonstrated'].includes(record.status))return false;
@@ -41,9 +48,10 @@ function validRegistry(r){
 function valid(key,value){
  if(offlineKey.test(key))return typeof value==='boolean';
  if(key===profileRegistry)return validRegistry(value);
- if(stashPattern.test(key))return object(value)&&object(value.entries)&&Object.entries(value.entries).every(([k,raw])=>isStudentKey(k)&&typeof raw==='string'&&(()=>{try{return valid(k,JSON.parse(raw))}catch{return false}})());
+ if(stashPattern.test(key))return object(value)&&object(stashEntries(value))&&Object.entries(stashEntries(value)).every(([k,raw])=>isStudentKey(k)&&typeof raw==='string'&&(()=>{try{return valid(k,JSON.parse(raw))}catch{return false}})());
  if(key===ns+'rewards')return object(value)&&[undefined,true].includes(value.flight)&&[undefined,null,'editor','chapter','flight'].includes(value.pin);
  if(isInkKey(key))return validInk(value);
+ if(isInkPackKey(key))return validInkPack(key,value);
  if(tools.has(key))return object(value)&&JSON.stringify(value).length<=toolLimit;
  if(outcomeKey.test(key))return object(value)&&typeof value.text==='string'&&value.text.length<=30000;
  if(key===ns+'place')return daySlot(value)&&Number.isFinite(value.seconds)&&value.seconds>=0&&[1,6].includes(value.pace)&&typeof value.ended==='boolean';
@@ -86,7 +94,8 @@ export function summary(entries){
  const saved=papers.map(k=>JSON.parse(entries[k]));
  const filed=saved.filter(p=>p.done).length;
  const drafts=saved.filter(p=>!p.done&&(p.guided||p.guidedOK||p.boardChoice||p.flightCode||Object.keys(p.answers||{}).length)).length;
- const sheets=new Set(Object.keys(entries).filter(isInkKey).map(key=>key.slice(0,key.lastIndexOf(':')))).size;
+ const inkKeys=Object.keys(entries).flatMap(k=>isInkKey(k)?[k]:isInkPackKey(k)?Object.keys((()=>{try{return packedStrokes(JSON.parse(entries[k]),Number(k.split(':')[2]))||{}}catch{return {}}})()):[]);
+ const sheets=new Set(inkKeys.map(key=>key.slice(0,key.lastIndexOf(':')))).size;
  const notes=Object.keys(entries).filter(key=>outcomeKey.test(key)).length;
  const tool=k=>{try{return JSON.parse(entries[ns+k]||'null')}catch{return null}};
  const reg=(()=>{try{return JSON.parse(entries[profileRegistry]||'null')}catch{return null}})();

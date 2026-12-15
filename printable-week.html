@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Printable weekly checklist · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+body { background: #fff; }
+.controls { margin: 1rem 0; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.controls select, .controls button { padding: 0.4rem 0.8rem; font-size: 1rem; }
+.print-area { max-width: 800px; margin: 0 auto; }
+.week-header { border-bottom: 2px solid #1d302b; padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+.day { margin: 1.5rem 0; page-break-inside: avoid; }
+.day h3 { margin: 0 0 0.5rem; color: #1d302b; border-left: 4px solid #1d302b; padding-left: 0.5rem; }
+.checklist { list-style: none; padding: 0; }
+.checklist li { margin: 0.4rem 0; padding-left: 1.6rem; position: relative; }
+.checklist li::before { content: "\2610"; position: absolute; left: 0; font-size: 1.2rem; }
+.notes { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 1rem; }
+@media print {
+  .controls, header nav, .no-print { display: none !important; }
+  body { background: #fff; }
+  .print-area { max-width: none; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body>
+<header>
+<nav aria-label="School">
+<a href="desk.html">My desk</a>
+<a href="lesson-book.html">Lesson book</a>
+<a href="practice.html">Practice room</a>
+<a href="outcomes.html">Outcomes</a>
+<a href="scope.html">Scope</a>
+<a href="printable-week.html" aria-current="page">Printable week</a>
+<a href="parent.html">For parents</a>
+</nav>
+</header>
+<main class="print-area">
+<div class="controls no-print">
+<label>Week <select id="weekSelect"></select></label>
+<button type="button" onclick="window.print()">Print this week</button>
+</div>
+<div id="output"></div>
+</main>
+<script type="module" src="printable-week.js"></script>
+<script type="module" src="offline.js"></script></body>
+</html>
