@@ -1,5 +1,6 @@
 import {activityRubric} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
+import './student-guard.js';
 const el = (tag, text) => Object.assign(document.createElement(tag), {textContent:text ?? ''});
 const $ = id => document.getElementById(id);
 const url = new URL(location.href);

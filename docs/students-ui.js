@@ -5,9 +5,12 @@ const el = (tag, text, cls) => { const n = document.createElement(tag); if (text
 const btn = (label, fn, cls) => { const b = el('button', label, cls); b.type = 'button'; b.onclick = fn; return b; };
 
 // Shows whose work is open, in the page header.
-export function badge() {
+export function badge(refresh = false) {
   const nav = document.querySelector('header nav');
-  if (!nav || nav.querySelector('.student-badge')) return;
+  if (!nav) return;
+  const old = nav.querySelector('.student-badge');
+  if (old && !refresh) return;
+  old?.remove();
   const a = el('a', 'Student: ' + active().name, 'student-badge');
   a.href = 'progress.html#students';
   a.title = 'Switch or add a student';
@@ -18,7 +21,7 @@ export function badge() {
 export function studentPanel(host, {manage = false, onChange, note = ''} = {}) {
   host.replaceChildren();
   const msg = el('p', note, 'feedback'); msg.setAttribute('role', 'status');
-  const done = text => { onChange?.(); studentPanel(host, {manage, onChange, note: text}); document.querySelector('.student-badge')?.remove(); badge(); };
+  const done = text => { onChange?.(); studentPanel(host, {manage, onChange, note: text}); badge(true); };
   const cur = active();
   const list = el('ul', null, 'student-list');
   for (const s of students()) {

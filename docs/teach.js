@@ -114,10 +114,12 @@ const draw = {
     for (let i = 0; i <= n; i++) {
       g.append(s('line', {x1: x0 + i * sz, y1: y0, x2: x0 + i * sz, y2: y0 - n * sz, stroke: C.grid}));
       g.append(s('line', {x1: x0, y1: y0 - i * sz, x2: x0 + n * sz, y2: y0 - i * sz, stroke: C.grid}));
-      if (i % 2 === 0) { g.append(txt(x0 + i * sz, y0 + 18, String(i), {size: 12, fill: C.soft})); if (i) g.append(txt(x0 - 10, y0 - i * sz + 4, String(i), {size: 12, fill: C.soft, anchor: 'end'})); }
+      if (i % 2 === 0) { g.append(txt(x0 + i * sz, y0 + 18, String(+(i * (v.xUnit || 1)).toFixed(2)), {size: 12, fill: C.soft})); if (i) g.append(txt(x0 - 10, y0 - i * sz + 4, String(+(i * (v.yUnit || 1)).toFixed(2)), {size: 12, fill: C.soft, anchor: 'end'})); }
     }
     g.append(s('line', {x1: x0, y1: y0, x2: x0 + n * sz, y2: y0, stroke: C.ink, 'stroke-width': 2}));
     g.append(s('line', {x1: x0, y1: y0, x2: x0, y2: y0 - n * sz, stroke: C.ink, 'stroke-width': 2}));
+    if (v.xTitle) g.append(txt(x0 + n * sz + 12, y0 + 5, v.xTitle, {size: 14, fill: C.soft, anchor: 'start'}));
+    if (v.yTitle) g.append(txt(x0 - 12, y0 - n * sz - 14, v.yTitle, {size: 14, fill: C.soft, anchor: 'end'}));
     if (v.path) g.append(s('polyline', {points: v.path.map(([x, y]) => (x0 + x * sz) + ',' + (y0 - y * sz)).join(' '), fill: 'none', stroke: C.hi, 'stroke-width': 3, 'stroke-dasharray': '7 5'}));
     for (const [x, y, label, where] of v.points || []) { g.append(s('circle', {cx: x0 + x * sz, cy: y0 - y * sz, r: 6, fill: C.hi})); g.append(txt(x0 + x * sz + 10, y0 - y * sz + (where === 'below' ? 22 : -10), label, {size: 15, anchor: 'start', fill: C.hi, weight: 700})); }
   },

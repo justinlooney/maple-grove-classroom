@@ -1,4 +1,5 @@
 import {inkPrefix, validInk} from './ink-records.js';
+import './student-guard.js';
 
 const stylesheet = document.createElement('link');
 stylesheet.rel = 'stylesheet';

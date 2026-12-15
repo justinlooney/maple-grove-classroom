@@ -6,6 +6,7 @@ import {readerPanels} from './reader-panels.js';
 import {literature} from './literature-course.js';
 import {special} from './workshop-course.js';
 import {mountFlight,spanishAudio} from './flight-lab.js';
+import './student-guard.js';
 const get=id=>document.getElementById(id);
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function link(text,url){const a=el('a',text);a.href=url;return a}

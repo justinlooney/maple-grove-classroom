@@ -13,6 +13,7 @@ import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 import * as ai from './ai-helper.js';
 import {studentName,firstName} from './profiles.js';
 import {teachButton} from './teach.js';
+import './student-guard.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
 const $=id=>document.getElementById(id);
