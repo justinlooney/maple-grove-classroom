@@ -23,6 +23,7 @@ for(const [i,paragraph] of lesson.passage.split('\n\n').entries()){
   if(i===0&&lesson.sourcePhoto)get('evidence').append(sourceFigure(lesson.sourcePhoto));
 }
 get('example').textContent=lesson.example;
+if(lesson.exampleFigure)get('example').after(sourceFigure(lesson.exampleFigure));
 for(const [title,body] of lesson.steps)get('steps').append(node('h3',title),node('p',body));
 const sources=[...lesson.sourceLinks];
 if(lesson.reader.focusUrl)sources.unshift([lesson.reader.focus,lesson.reader.focusUrl]);
