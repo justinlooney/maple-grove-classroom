@@ -3,6 +3,7 @@ import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
 import {linkOutcomes} from './outcome-link.js';
+import {timelineActivity} from './timeline-activity.js';
 import {sourceFigure} from './history-figure.js';
 import {historyDay,historyCourse} from './history-course.js';
 import {historySkills} from './history-skills.js';
@@ -23,7 +24,6 @@ for(const [i,paragraph] of lesson.passage.split('\n\n').entries()){
   if(i===0&&lesson.sourcePhoto)get('evidence').append(sourceFigure(lesson.sourcePhoto));
 }
 get('example').textContent=lesson.example;
-if(lesson.exampleFigure)get('example').after(sourceFigure(lesson.exampleFigure));
 for(const [title,body] of lesson.steps)get('steps').append(node('h3',title),node('p',body));
 const sources=[...lesson.sourceLinks];
 if(lesson.reader.focusUrl)sources.unshift([lesson.reader.focus,lesson.reader.focusUrl]);
@@ -83,6 +83,22 @@ addEventListener('hashchange',showSection);showSection();
 
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'history',day);
 
-document.getElementById('work').before(rubricPanel(dailyRubrics('history',day,lesson),'assignment-rubric'));
+const rubric=rubricPanel(dailyRubrics('history',day,lesson),'assignment-rubric');
+if(day===3)get('problems').after(rubric);
+else get('work').before(rubric);
 
 bookNarrator(lesson, day === 3 ? 'audio/history-day-3.mp3?v=warm-1' : null);
+
+if(day===3){
+  const title=get('title'),notes=get('lesson-notes'),nav=document.querySelector('main nav');
+  const extra=node('details');
+  extra.append(node('summary','Reading and sources'),get('unit'),notes);
+  const browse=node('details');
+  browse.append(node('summary','Browse history lessons'),nav);
+  get('atlas').before(extra,browse);
+  const activity=timelineActivity(),start=get('work'),actions=start.parentElement;
+  start.textContent='Open my notebook';
+  title.after(activity);
+  activity.after(actions);
+  get('week').textContent='History · Day 3';
+}

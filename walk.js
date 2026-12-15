@@ -1,7 +1,7 @@
 import {periods} from './day-schedule.js';
 import * as T from './three.module.js';
 import {classroomTeacher} from './teacher.js';
-import {schoolDay} from './school-day.js?v=school-desk-1';
+import {schoolDay} from './school-day.js?v=timeline-first-2';
 import {addClassmates} from './students.js';
 import {classroomChat} from './class-chat.js';
 
