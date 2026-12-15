@@ -1,3 +1,4 @@
+import {lessonVoice} from './lesson-voice.js';
 import {stickers} from './rewards.js';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
@@ -256,6 +257,9 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(now-lastStore>5000){savePlace();lastStore=now}
  }
  document.addEventListener('visibilitychange',()=>{lastTime=null;if(active)savePlace()});window.addEventListener('pagehide',()=>{if(active)savePlace()});
+ let stopLessonVoice;
+ book.addEventListener('close',()=>{if(!book.open)stopLessonVoice?.()});
+ window.addEventListener('pagehide',()=>stopLessonVoice?.());
  function closeBook(){book.close();shown=null;front();refreshWhenOutside()}
  function openBook(day=state.day,slot=state.slot,archived=false,practice=false,legacy=false){
   register.close();
@@ -279,6 +283,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    saveLabel.textContent=ok?'Saved on this device':'Could not save. Keep this page open and try again.';
    return ok;
   };
+  stopLessonVoice?.();
   book.replaceChildren();dialogTop(book,dayLabel(day)+' · '+l.book+' · Page '+l.page,l.title,closeBook);
   const saveBar=el('div',undefined,'save-bar');saveBar.append(saveLabel);
   if(!locked)saveBar.append(action('Save & close',()=>{
@@ -357,7 +362,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
    source.append(drafts)
   }
-  if(!archived&&window.speechSynthesis)source.append(action('Read lesson aloud',()=>teacher.speak([l.intro,l.comparisonReading?l.passage.replace(/^\d+\. /gm,''):l.passage,l.writingDemo?'Needs work. '+l.writingDemo.weak+' One way to fix it. '+l.example+' '+l.writingDemo.reason:l.example].filter(Boolean).join(' '),true),true),action('Stop voice',()=>teacher.speak('',false),true));
+  const recording = !legacy && periods[slot].key === 'history' && day === 3 ? 'audio/history-day-3.mp3' : null;
+  stopLessonVoice = lessonVoice(source, l, recording);
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);
