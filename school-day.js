@@ -339,6 +339,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   else if(l.example){
    const example=el('p',l.example);example.style.whiteSpace='pre-line';
    source.append(el('h4','Watch this example'),example);
+   if(l.exampleFigure)source.append(sourceFigure(l.exampleFigure));
   }
   if(l.steps){
    source.append(el('h4',l.activity));
