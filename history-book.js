@@ -1,3 +1,4 @@
+import {bookNarrator} from './lesson-voice.js?v=year-1';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
@@ -82,3 +83,5 @@ addEventListener('hashchange',showSection);showSection();
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'history',day);
 
 document.getElementById('work').before(rubricPanel(dailyRubrics('history',day,lesson),'assignment-rubric'));
+
+bookNarrator(lesson, day === 3 ? 'audio/history-day-3.mp3?v=warm-1' : null);

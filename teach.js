@@ -1,3 +1,4 @@
+import {warmSpeech} from './warm-narrator.js';
 // "Teach me": a narrated, step-by-step lesson with a picture that changes at each step.
 // Each step is spoken aloud (when the browser can) and always shown as a caption.
 import {lessons, lessonForDay} from './teach-lessons.js';
@@ -191,7 +192,7 @@ function speakStep(text, rate, onend) {
 export function teach(id) {
   const lesson = lessons[id];
   if (!lesson) return;
-  dialog?.remove();
+  if (dialog?.open) dialog.close();
   dialog = document.createElement('dialog'); dialog.className = 'teach'; dialog.setAttribute('aria-label', 'Teach me: ' + lesson.title);
   const head = document.createElement('div'); head.className = 'teach-head';
   const h = document.createElement('h2'); h.textContent = 'Teach me · ' + lesson.title;
@@ -221,25 +222,46 @@ export function teach(id) {
     dialog.append(v);
   }
   document.body.append(dialog);
-  let i = 0, playing = false, rate = 0.95;
-  const voice = 'speechSynthesis' in window;
+  let i = 0, playing = false, rate = 0.98;
+  let reader;
+  const progress = document.createElement('p');
+  progress.setAttribute('role', 'status');
+  progress.textContent = 'First play downloads the lesson voice (about 92 MB) plus the player.';
+  bar.after(progress);
+  function finished() {
+    if (!playing) return;
+    if (i < lesson.steps.length - 1) { i++; show(); }
+    else { stop(); progress.textContent = 'Finished reading.'; }
+  }
   function show() {
     const st = lesson.steps[i];
     stage.replaceChildren(picture(st.show));
     cap.textContent = st.say;
     count.textContent = 'Step ' + (i + 1) + ' of ' + lesson.steps.length;
     back.disabled = i === 0; next.disabled = i === lesson.steps.length - 1;
-    if (playing) speakStep(st.say, rate, () => { if (playing && i < lesson.steps.length - 1) { i++; show(); } else { playing = false; label(play, 'Play', '▶'); } });
+    if (playing) {
+      reader?.stop();
+      reader = warmSpeech(st.say, {
+        speed: rate, status: msg => { progress.textContent = msg; }, end: finished,
+        interrupted: stop,
+        failed() {
+          progress.textContent = 'Trying your device’s reading voice.';
+          if (!speakStep(st.say, rate, finished)) { stop(); progress.textContent = 'Read the step below the picture, then tap Next.'; }
+        }
+      });
+    }
   }
-  function stop() { playing = false; if (voice) label(play, 'Play', '▶'); else play.textContent = 'Read along'; try { speechSynthesis.cancel(); } catch { /* none */ } }
-  play.onclick = () => { if (!voice) return; if (playing) { stop(); return; } playing = true; label(play, 'Pause', '❚❚'); show(); };
+  function stop() { playing = false; reader?.stop(); reader = null; label(play, 'Play', '▶'); progress.textContent = ''; try { speechSynthesis.cancel(); } catch { /* none */ } }
+  play.onclick = () => { if (playing) { stop(); return; } playing = true; label(play, 'Pause', '❚❚'); show(); };
   back.onclick = () => { if (i > 0) { i--; show(); } };
   next.onclick = () => { if (i < lesson.steps.length - 1) { i++; show(); } };
-  slow.onclick = () => { rate = rate > 0.8 ? 0.75 : 0.95; slow.textContent = rate < 0.8 ? 'Normal speed' : 'Slower'; slow.setAttribute('aria-pressed', String(rate < 0.8)); if (playing) show(); };
+  slow.onclick = () => { rate = rate > 0.8 ? 0.75 : 0.98; slow.textContent = rate < 0.8 ? 'Normal speed' : 'Slower'; slow.setAttribute('aria-pressed', String(rate < 0.8)); if (playing) show(); };
   slow.setAttribute('aria-pressed', 'false');
-  if (!voice) { play.disabled = true; play.textContent = 'Read along'; slow.hidden = true; }
   close.onclick = () => dialog.close();
-  dialog.addEventListener('close', () => { stop(); dialog.remove(); dialog = null; });
+  const current = dialog;
+  current.addEventListener('close', () => { stop(); current.remove(); if (dialog === current) dialog = null; });
+  window.addEventListener('pagehide', stop, {once: true});
+  current.addEventListener('close', () => window.removeEventListener('pagehide', stop), {once: true});
   dialog.onkeydown = e => { if (e.key === 'ArrowRight') next.click(); if (e.key === 'ArrowLeft') back.click(); };
   show();
   dialog.showModal();

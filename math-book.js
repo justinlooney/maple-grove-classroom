@@ -1,3 +1,4 @@
+import {bookNarrator} from './lesson-voice.js?v=year-1';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
@@ -5,7 +6,7 @@ import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {mathPlan} from './math-plan.js';
 import {drawModel} from './math-models.js';
-import {teachButton} from './teach.js';
+import {teachButton} from './teach.js?v=year-1';
 
 const byId=id=>document.getElementById(id);
 const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
@@ -118,3 +119,5 @@ window.addEventListener('hashchange',openIndex);openIndex();
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),'math',day);
 
 document.getElementById('work').before(rubricPanel(dailyRubrics('math',day,lesson),'assignment-rubric'));
+
+bookNarrator(lesson);
