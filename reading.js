@@ -1,3 +1,4 @@
+import {chapterCount} from './rewards.js';
 import quizzes from './books/quizzes.js';
 import {nonfiction} from './nonfiction.js';
 import {read, write, el, button, today, addDays, daysBetween, shuffle, tabs} from './learn-store.js';
@@ -139,9 +140,10 @@ function quizCard(id, chapter, host, words) {
     const first = !rec.chapters[chapter + 1];
     rec.chapters[chapter + 1] = {score: right, total: qs.length, when: today(), think: think.value.trim() || undefined};
     if (first && +mins.value > 0) addLog(R, {title: shelf.find(s => s.id === id).title + ', chapter ' + (chapter + 1), minutes: Math.min(240, +mins.value)});
-    write('reading', R);
+    if (!write('reading', R)) { status.textContent = 'Quiz checked. Your score could not be saved.'; return; }
     status.className = 'feedback ' + (right === qs.length ? 'ok' : '');
     status.textContent = right + ' of ' + qs.length + ' correct.' + (first ? ' Added to your reading log.' : ' Your score is updated.');
+    if (first && chapterCount(R.books) === 3) status.append(' 📚 You earned Chapter Explorer!');
   }));
   const b = cache[id];
   if (b && chapter + 1 < b.chapters.length) card.append(button('Next chapter →', () => openBook(id, chapter + 1), 'secondary'));

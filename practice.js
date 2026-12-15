@@ -1,3 +1,4 @@
+import {starDates} from './rewards.js';
 import {mathPractice, mathSkillTitle} from './math-course.js';
 import {matches} from './day-schedule.js';
 import {spellingLists} from './spelling-lists.js';
@@ -118,7 +119,7 @@ function renderDaily() {
   const c2 = el('div', null, 'card'); c2.append(el('h3', 'Practice streak'), el('span', streak + (streak === 1 ? ' day' : ' days'), 'stat'), el('p', doneToday.length ? 'Done today: ' + doneToday.map(r => r.right + '/' + r.total).join(', ') : 'Not done yet today.', 'muted'));
   const c3 = el('div', null, 'card'); c3.append(el('h3', 'Skills tracked'), el('span', String(Object.keys(P.skills).length), 'stat'), el('p', 'from your notebook, placement check and practice', 'muted'));
   intro.append(c1, c2, c3);
-  const start = button(doneToday.length ? 'Practice another set' : 'Start today’s 10 problems', () => {
+  const start = button(doneToday.length ? 'Practice another set' : 'Start today’s practice', () => {
     const set = buildSet(loadPractice());
     if (!set.length) { host.append(el('p', 'No practice problems are available yet.')); return; }
     let reviewsSaved = true;
@@ -130,8 +131,18 @@ function renderDaily() {
         if (!write('practice', Q)) reviewsSaved = false;
       },
       onDone: (results, right) => {
-        const Q = loadPractice(); Q.log.push({date: today(), right, total: results.length}); Q.log = Q.log.slice(-400); write('practice', Q);
+        const Q = loadPractice(), day = today(), stars = starDates(Q);
+        const newStar = !stars.has(day);
+        stars.add(day);
+        Q.starDays = [...stars];
+        Q.log.push({date: day, right, total: results.length});
+        Q.log = Q.log.slice(-400);
+        const saved = write('practice', Q);
         host.replaceChildren(el('h2', right + ' of ' + results.length + ' correct'));
+        if (saved) {
+          const reward = el('a', newStar ? '⭐ You earned today’s star! Open my achievement book' : '⭐ Today’s star is in my achievement book');
+          reward.href = 'achievements.html'; host.append(reward);
+        }
         if (reviewsSaved) {
           const ul = el('ul');
           for (const r of results) ul.append(el('li', (r.ok ? '✓ ' : '✗ ') + mathSkillTitle(r.day) + (r.ok ? ' · comes back later' : ' · comes back tomorrow')));

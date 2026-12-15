@@ -1,7 +1,7 @@
 import {isInkKey,validInk} from './ink-records.js';
 const ns='maple-school-v1:';
 const paperPattern=/^maple-school-v1:paper:([1-9]\d{0,2}):(10|[0-9])(:reader)?$/;
-const special=new Set([ns+'place',ns+'bookmark','maple-3d-progress','maple-day-v1']);
+const special=new Set([ns+'place',ns+'bookmark',ns+'rewards','maple-3d-progress','maple-day-v1']);
 // Learning-tool records (practice room, reading corner, benchmark, parent dashboard).
 const tools=new Set(['practice','facts','spelling','reading','benchmark','home','ai'].map(k=>ns+k));
 const toolLimit=400000;
@@ -39,6 +39,7 @@ function validRegistry(r){
 function valid(key,value){
  if(key===profileRegistry)return validRegistry(value);
  if(stashPattern.test(key))return object(value)&&object(value.entries)&&Object.entries(value.entries).every(([k,raw])=>isStudentKey(k)&&typeof raw==='string'&&(()=>{try{return valid(k,JSON.parse(raw))}catch{return false}})());
+ if(key===ns+'rewards')return object(value)&&[undefined,true].includes(value.flight)&&[undefined,null,'editor','chapter','flight'].includes(value.pin);
  if(isInkKey(key))return validInk(value);
  if(tools.has(key))return object(value)&&JSON.stringify(value).length<=toolLimit;
  if(outcomeKey.test(key))return object(value)&&typeof value.text==='string'&&value.text.length<=30000;

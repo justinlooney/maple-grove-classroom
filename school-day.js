@@ -1,3 +1,4 @@
+import {stickers} from './rewards.js';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
@@ -183,26 +184,36 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   teacher.setTime(minutes);
   if(label!==lastLabel){clockLabel.textContent=label;lastLabel=label}
  }
+ function deskTools(){
+  const lessons=periods.map((period,slot)=>({period,slot})).filter(({period})=>period.book);
+  const filed=lessons.filter(({slot})=>read(fileKey(state.day,slot),{})?.done||read(fileKey(state.day,slot,true),{})?.done).length;
+  const pin=read('rewards',{}).pin, sticker=Object.hasOwn(stickers,pin)?stickers[pin]:null;
+  const nextPeriod=periods[state.slot+1];
+  $('place').textContent='Today’s mission · Day '+state.day+' · '+filed+' of '+lessons.length+' lessons filed';
+  if(nextPeriod&&!state.ended)$('message').append(' Next up: '+nextPeriod.label+'.');
+  if(sticker)$('place').append(' · '+sticker.icon+' '+sticker.name);
+  button('My achievement book',()=>location.assign('achievements.html'));
+ }
  function front(){
   if(!active)return;
   document.body.classList.add('in-class');
   if(state.ended){
    ui('Maple Grove · '+dayLabel(state.day),state.day===180?'Fifth grade complete':'School’s out',state.day===180?'Your year’s work is in your class folder.':'Your work is filed. Your next school day starts with morning meeting.');
    if(state.day<180)button('Start the next day',()=>{state.day++;state.slot=0;state.seconds=0;state.ended=false;savePlace();enterPeriod()});
-   button('Class folder',schedule);button('Leave your desk',stand);return;
+   button('Class folder',schedule);deskTools();button('Leave your desk',stand);return;
   }
   if(current.key==='opening'&&!paper.present){
    ui('Morning roll · '+dayLabel(state.day),'“'+studentName()+'?”','Mrs. Ellis looks up from her attendance book and waits for your answer.');
    button('Here, Mrs. Ellis',()=>{paper.present=true;savePaper();board();front();announce()});
-   button('Day schedule',schedule);button('Leave your desk',stand);return;
+   button('Day schedule',schedule);deskTools();button('Leave your desk',stand);return;
   }
   const expired=state.seconds>=duration(),note=lesson?(paper.done?'Your work is in your folder. You may review it before the bell.':(expired?'Time to finish up. Your answers are saved. Check your work and hand it in.':directions())):breaks[current.key];
   ui('Mrs. Ellis · '+dayLabel(state.day),current.label,note);
-  if(lesson&&!paper.done)button('Open '+lesson.book+' · p. '+lesson.page,()=>openBook());
+  if(lesson&&!paper.done)button((paper.guidedOK||Object.keys(paper.answers||{}).length?'Continue ':'Start ')+current.label,()=>openBook());
   if(paper.done||!lesson)button(current.key==='closing'?'Dismiss class':lesson?'Move to '+periods[state.slot+1].label:'End break',next);
   if(lesson&&paper.done)button('Read returned work',()=>openBook());
   if(lesson&&!paper.done)button('Watch the board',miniLesson);
-  button('Day schedule',schedule);button('Leave your desk',stand);
+  button('Day schedule',schedule);deskTools();button('Leave your desk',stand);
  }
  function miniLesson(){
   faceFront();teachingUntil=performance.now()+18000;
