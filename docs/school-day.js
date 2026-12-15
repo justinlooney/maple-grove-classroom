@@ -1,4 +1,4 @@
-import {lessonVoice} from './lesson-voice.js';
+import {lessonVoice} from './lesson-voice.js?v=narrator-player-1';
 import {stickers} from './rewards.js';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
