@@ -362,7 +362,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    if(!count)drafts.append(el('p','Your earlier drafts appear here once you write in this week’s composition notebook.'));
    source.append(drafts)
   }
-  const recording = !legacy && periods[slot].key === 'history' && day === 3 ? 'audio/history-day-3.mp3' : null;
+  const recording = !legacy && periods[slot].key === 'history' && day === 3 ? 'audio/history-day-3.mp3?v=warm-1' : null;
   stopLessonVoice = lessonVoice(source, l, recording);
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
