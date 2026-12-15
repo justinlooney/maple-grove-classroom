@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress snapshot · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+.report { max-width: 800px; margin: 1rem auto; }
+.header { border-bottom: 2px solid #1d302b; padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.stat { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background: #fff; text-align: center; }
+.stat strong { display: block; font-size: 1.6rem; color: #1d302b; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #eee; }
+.pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: #e8f5e9; }
+.need { background: #ffebee; }
+.warn { background: #fff8e1; }
+@media print {
+  header, .no-print { display: none !important; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="School">
+<a href="desk.html">My desk</a>
+<a href="lesson-book.html">Lesson book</a>
+<a href="practice.html">Practice room</a>
+<a href="fraction-lab.html">Fraction lab</a>
+<a href="outcomes.html">Outcomes</a>
+<a href="scope.html">Scope</a>
+<a href="printable-week.html">Printable week</a>
+<a href="progress-snapshot.html" aria-current="page">Progress snapshot</a>
+<a href="getting-started.html">Getting started</a>
+<a href="parent.html">For parents</a>
+</nav>
+</header>
+<main class="report">
+<div class="header">
+<h1>Progress snapshot</h1>
+<p>A simple view of work saved on this device. Print or screenshot for records.</p>
+</div>
+<div class="no-print" style="margin-bottom:1rem"><button type="button" onclick="window.print()">Print this snapshot</button> <a href="parent.html">Full parent dashboard</a></div>
+<div id="content">Loading…</div>
+</main>
+<script type="module" src="progress-snapshot.js"></script>
+</body>
+</html>
