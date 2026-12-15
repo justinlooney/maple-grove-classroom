@@ -1,3 +1,4 @@
+import {meter} from './storage-meter.js';
 import {renderPlanner} from './parent-planner.js';
 import {assignment, periods, dayLabel} from './day-schedule.js';
 import {mathPlan} from './math-plan.js';
@@ -167,6 +168,7 @@ function render() {
 
   renderAi();
   studentPanel($('studentsBox'), {manage: true, onChange: () => setTimeout(render)});
+  meter($('storageMeter'));
   $('glance').textContent = students().length > 1 ? 'At a glance: ' + active().name : 'At a glance';
   badge();
 

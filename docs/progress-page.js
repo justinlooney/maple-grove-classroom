@@ -3,9 +3,14 @@ import {asOwner} from './student-guard.js';
 import {reviewStatus} from './notebook-review.js';
 import {makeBackup,checkBackup,restoreBackup,summary} from './progress-files.js';
 import './student-guard.js';
+import {meter,keep} from './storage-meter.js';
+import {packOldInk} from './ink-records.js';
+import {isStale} from './student-guard.js';
 const $=id=>document.getElementById(id);
 let pending=null;
 function refresh(){
+ try{if(!isStale()){const place=JSON.parse(localStorage.getItem('maple-school-v1:place')||'null');if(Number.isInteger(place?.day))packOldInk(localStorage,place.day-2)}}catch{}
+ meter($('storageMeter'));
  try{
   const {entries}=makeBackup(localStorage);
   const hasWork=Object.keys(entries).some(k=>entries[k]!=='null');
@@ -29,6 +34,7 @@ function refresh(){
   $('download').disabled=!hasWork;
  }catch{$('local').textContent='This browser could not access saved work.';$('download').disabled=true}
 }
+keep();
 refresh();
 badge();
 studentPanel($('studentPanel'),{onChange:refresh});
