@@ -53,9 +53,11 @@ export function install() {
 // Switching students and restoring a backup change the active student on purpose.
 // They run inside asOwner, and the page then belongs to the new active student.
 export function asOwner(fn) {
+  // Invalidate existing tabs before changing any records. A failed token write
+  // aborts the operation while the current student's work is still intact.
+  localStorage.setItem(tokenKey, Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
   state.bypass++;
   try { return fn(); } finally {
-    try { localStorage.setItem(tokenKey, Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); } catch { /* storage unavailable */ }
     state.bypass--; state.owner = stamp();
   }
 }

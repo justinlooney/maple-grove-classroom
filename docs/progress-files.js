@@ -94,8 +94,9 @@ export function restoreBackup(storage,payload){
  payload=checkBackup(payload);
  const original=snapshot(storage);
  function replace(oldEntries,newEntries){
-  for(const key of Object.keys(oldEntries))if(!(key in newEntries))storage.removeItem(key);
-  for(const [key,value] of Object.entries(newEntries))storage.setItem(key,value);
+  // Free space for changed records before writing, including during rollback.
+  for(const [key,value] of Object.entries(oldEntries))if(newEntries[key]!==value)storage.removeItem(key);
+  for(const [key,value] of Object.entries(newEntries))if(oldEntries[key]!==value)storage.setItem(key,value);
  }
  try{replace(original,payload.entries)}catch(error){
   replace(snapshot(storage),original);throw error
