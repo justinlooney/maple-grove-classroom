@@ -14,7 +14,16 @@ const sections = [
 const band = pct => pct >= 80 ? 'On grade level' : pct >= 60 ? 'Approaching grade level' : 'Needs support';
 const bandClass = pct => pct >= 80 ? 'pill' : pct >= 60 ? 'pill warn' : 'pill need';
 
-function load() { const B = read('benchmark', {}); B.attempts ||= []; return B; }
+// Keep the current attempt usable in this tab if a storage write fails.
+let unsaved = null;
+function load() {
+  const B = unsaved || read('benchmark', {});
+  B.attempts ||= [];
+  return B;
+}
+function saveBenchmark(B) {
+  unsaved = write('benchmark', B) ? null : B;
+}
 function newForm() {
   const seed = Math.random();
   const math = [];
@@ -40,18 +49,18 @@ function home() {
   if (B.current) {
     const done = sections.filter(s => B.current.done[s.key]).length;
     const c = el('div', null, 'card');
-    c.append(el('h2', 'Benchmark in progress'), el('p', 'Started ' + B.current.started + '. ' + done + ' of 4 sections finished. Your answers are saved as you go.'));
+    c.append(el('h2', 'Benchmark in progress'), el('p', 'Started ' + B.current.started + '. ' + done + ' of 4 sections finished. ' + (unsaved ? 'Keep this tab open to resume.' : 'Your answers are saved as you go.')));
     const next = sections.find(s => !B.current.done[s.key]);
-    c.append(button('Continue with ' + next.title, () => section(next.key)), document.createTextNode(' '), button('Start over', () => { const B2 = load(); delete B2.current; write('benchmark', B2); home(); }, 'secondary'));
+    c.append(button('Continue with ' + next.title, () => section(next.key)), document.createTextNode(' '), button('Start over', () => { const B2 = load(); delete B2.current; saveBenchmark(B2); home(); }, 'secondary'));
     app.append(c);
   } else {
     const c = el('div', null, 'card');
     c.append(el('h2', 'Before you begin'));
     const ul = el('ul');
     for (const s of sections) ul.append(el('li', s.title + ' · about ' + s.minutes + ' minutes. ' + s.note));
-    c.append(ul, el('p', 'You can stop after any section and come back later. There is no timer. Work on your own, without help, so the results show what you can do.'),
+    c.append(ul, el('p', 'You can pause after any section. To resume after closing this tab, allow this browser to save your work. There is no timer. Work on your own, without help, so the results show what you can do.'),
       el('p', 'Math uses new numbers each time you take the benchmark. The reading, language and science questions stay the same, so a retake will show some familiar questions.', 'muted'),
-      button('Start the benchmark', () => { const B2 = load(); B2.current = newForm(); write('benchmark', B2); section('math'); }));
+      button('Start the benchmark', () => { const B2 = load(); B2.current = newForm(); saveBenchmark(B2); section('math'); }));
     app.append(c);
   }
   if (B.attempts.length) app.append(report(B.attempts.at(-1), B));
@@ -62,7 +71,7 @@ function section(key) {
   const meta = sections.find(s => s.key === key);
   const h = el('h2', meta.title + ' · section ' + (sections.indexOf(meta) + 1) + ' of 4'); h.tabIndex = -1;
   app.append(h, el('p', meta.note));
-  const save = (k, v) => { const B2 = load(); B2.current.answers[key][k] = v; write('benchmark', B2); };
+  const save = (k, v) => { const B2 = load(); B2.current.answers[key][k] = v; saveBenchmark(B2); };
   const A = F.answers[key];
   let count = 0;
   if (key === 'math') {
@@ -93,11 +102,11 @@ function section(key) {
   const finish = button('Finish this section', () => {
     const B2 = load(); const answered = Object.values(B2.current.answers[key]).filter(v => String(v).trim()).length;
     if (answered < count && !warned) { warned = true; msg.textContent = (count - answered) + ' questions are blank. Blank answers count as wrong. Press Finish again to continue anyway.'; return; }
-    B2.current.done[key] = true; write('benchmark', B2);
+    B2.current.done[key] = true; saveBenchmark(B2);
     const next = sections.find(s => !B2.current.done[s.key]);
     if (next) section(next.key); else score();
   });
-  app.append(msg, finish, document.createTextNode(' '), button('Save and stop for now', home, 'secondary'));
+  app.append(msg, finish, document.createTextNode(' '), button('Pause this benchmark', home, 'secondary'));
   h.focus(); window.scrollTo(0, 0);
 }
 
@@ -118,7 +127,7 @@ function score() {
   const pct = Math.round(100 * total.right / total.total);
   B.attempts.push({when: today(), started: F.started, total, pct, band: band(pct), parts, missed});
   delete B.current;
-  write('benchmark', B);
+  saveBenchmark(B);
   location.hash = 'report';
   home();
   $('report')?.scrollIntoView();
@@ -130,7 +139,7 @@ function report(at, B) {
   const nameId = 'studentName';
   const nl = el('label', 'Student '); nl.htmlFor = nameId;
   const name = el('input'); name.id = nameId; name.value = B.name || ''; name.placeholder = 'Name for the printed report';
-  name.oninput = () => { const B2 = load(); B2.name = name.value; write('benchmark', B2); };
+  name.oninput = () => { const B2 = load(); B2.name = name.value; saveBenchmark(B2); };
   const row = el('div', null, 'row'); row.append(nl, name); r.append(row);
   r.append(el('p', 'Taken ' + at.when + '. Overall: ' + at.total.right + ' of ' + at.total.total + ' (' + at.pct + '%).'));
   const overall = el('p'); overall.append(el('span', at.band, bandClass(at.pct))); r.append(overall);
@@ -153,7 +162,7 @@ function report(at, B) {
   r.append(el('p', 'Bands: 80% or more, on grade level; 60–79%, approaching; below 60%, needs support. This is a practice benchmark modeled on end-of-year state tests. It is not an official or normed assessment, but it can show families and portfolio reviewers what a student can do.', 'muted'));
   const actions = el('div', null, 'row no-print');
   actions.append(button('Print or save as PDF', () => print()));
-  if (at.missed.length) { const a = el('a', 'Practice the missed skills', 'btn secondary'); a.href = 'practice.html'; actions.append(a); }
+  if (!unsaved && at.missed.length) { const a = el('a', 'Practice the missed skills', 'btn secondary'); a.href = 'practice.html'; actions.append(a); }
   r.append(actions);
   // The practice room picks up missed benchmark skills as due reviews.
   if (B.attempts.length > 1) {

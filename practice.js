@@ -121,15 +121,23 @@ function renderDaily() {
   const start = button(doneToday.length ? 'Practice another set' : 'Start today’s 10 problems', () => {
     const set = buildSet(loadPractice());
     if (!set.length) { host.append(el('p', 'No practice problems are available yet.')); return; }
+    let reviewsSaved = true;
     runner(host, set, {
       title: 'Today’s practice', feedback: true,
-      onAnswer: (p, ok) => { const Q = loadPractice(); grade(Q, p.day, ok); write('practice', Q); },
+      onAnswer: (p, ok) => {
+        const Q = loadPractice();
+        grade(Q, p.day, ok);
+        if (!write('practice', Q)) reviewsSaved = false;
+      },
       onDone: (results, right) => {
         const Q = loadPractice(); Q.log.push({date: today(), right, total: results.length}); Q.log = Q.log.slice(-400); write('practice', Q);
         host.replaceChildren(el('h2', right + ' of ' + results.length + ' correct'));
-        const ul = el('ul');
-        for (const r of results) ul.append(el('li', (r.ok ? '✓ ' : '✗ ') + mathSkillTitle(r.day) + (r.ok ? ' · comes back later' : ' · comes back tomorrow')));
-        host.append(ul, button('Back to practice', renderDaily));
+        if (reviewsSaved) {
+          const ul = el('ul');
+          for (const r of results) ul.append(el('li', (r.ok ? '✓ ' : '✗ ') + mathSkillTitle(r.day) + (r.ok ? ' · comes back later' : ' · comes back tomorrow')));
+          host.append(ul);
+        }
+        host.append(button('Back to practice', renderDaily));
         host.querySelector('h2').tabIndex = -1; host.querySelector('h2').focus();
       }
     });

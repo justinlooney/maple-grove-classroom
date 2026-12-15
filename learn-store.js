@@ -15,15 +15,16 @@ export function write(key, value) {
 }
 // Shown once when the browser refuses to save (storage blocked, private mode limits or a full disk).
 // A page whose student changed in another tab shows its own banner instead.
+let noticeDismissed = false;
 function notSaving() {
-  if (isStale() || typeof document === 'undefined' || document.getElementById('notSaving')) return;
+  if (noticeDismissed || isStale() || typeof document === 'undefined' || document.getElementById('notSaving')) return;
   const box = document.createElement('p');
   box.id = 'notSaving'; box.setAttribute('role', 'status');
   box.style.cssText = 'margin:0 0 16px;background:#fff4d6;color:#3d2c00;border:2px solid #b8860b;padding:12px 16px;border-radius:10px;font:16px/1.45 system-ui,sans-serif';
   box.textContent = 'This browser is not saving work right now, so answers will be lost when the page closes. Check that site storage (cookies and site data) is allowed, or ask a grown-up.';
   const close = document.createElement('button'); close.type = 'button'; close.textContent = 'OK';
   close.style.cssText = 'margin-left:12px;min-height:44px;min-width:44px;padding:6px 14px;border-radius:6px;border:1px solid #b8860b;background:#fff;color:#3d2c00;font:600 16px system-ui;cursor:pointer';
-  close.onclick = () => box.remove();
+  close.onclick = () => { noticeDismissed = true; box.remove(); };
   box.append(close);
   const main = document.querySelector('main');
   if (main) main.prepend(box); else (document.body || document.documentElement).prepend(box);
