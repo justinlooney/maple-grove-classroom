@@ -1,10 +1,11 @@
+import {lessonVoice} from './lesson-voice.js?v=year-1';
 import {starDates} from './rewards.js';
 import {mathPractice, mathSkillTitle} from './math-course.js';
 import {matches} from './day-schedule.js';
 import {spellingLists} from './spelling-lists.js';
 import {read, write, readPaper, el, button, today, addDays, shuffle, speak, tabs} from './learn-store.js';
 import {units, unitsFor} from './review4.js';
-import {teach, lessonForDay, lessons} from './teach.js';
+import {teach, lessonForDay, lessons} from './teach.js?v=year-1';
 
 const $ = id => document.getElementById(id);
 const place = read('place', null);
@@ -373,7 +374,10 @@ function recommended(P) {
   ]);
   return new Set(units.filter(u => u.before.some(d => missed.has(d))).map(u => u.id));
 }
+let stopReview;
+window.addEventListener('pagehide', () => stopReview?.());
 function renderReview() {
+  stopReview?.();
   const host = $('review'); host.replaceChildren();
   const P = loadPractice(), R = P.review4 || {}, rec = recommended(P);
   host.append(el('h2', 'Earlier skills'), el('p', 'Fifth grade builds on these fourth-grade skills. If a fifth-grade lesson feels hard, review the skill underneath it first. A unit is mastered at 7 of 8 correct.'));
@@ -393,6 +397,7 @@ function renderReview() {
   host.append(grid);
 }
 function openUnit(id) {
+  stopReview?.();
   const host = $('review'), u = units.find(x => x.id === id);
   host.replaceChildren(button('← All earlier skills', renderReview, 'secondary small'));
   const h = el('h2', u.title); h.tabIndex = -1;
@@ -400,9 +405,11 @@ function openUnit(id) {
   const ex = el('div', null, 'card'); ex.append(el('h3', 'Worked example'));
   const ol = el('ol'); u.example.forEach(t => ol.append(el('li', t))); ex.append(ol);
   host.append(ex);
+  stopReview = lessonVoice(host, {title: u.title, intro: u.explain, example: u.example.join(' ')});
   const row = el('div', null, 'row');
   row.append(button('Teach me: ' + lessons[u.lesson].title, () => teach(u.lesson), 'secondary'),
     button('Practice 8 problems', () => {
+      stopReview?.();
       const seed = Math.floor(Math.random() * 100000);
       const set = Array.from({length: 8}, (_, k) => ({...u.gen(seed + k * 7), label: u.title, lesson: u.lesson}));
       runner(host, set, {title: u.title, feedback: true, onDone: (results, right) => {
@@ -423,4 +430,4 @@ function openUnit(id) {
 }
 
 const renderers = {daily: renderDaily, placement: renderPlacement, review: renderReview, facts: renderFacts, spelling: () => renderSpelling()};
-const showTab = tabs(id => renderers[id]());
+const showTab = tabs(id => { stopReview?.(); renderers[id](); });

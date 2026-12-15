@@ -1,3 +1,4 @@
+import {bookNarrator} from './lesson-voice.js?v=year-1';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
@@ -116,3 +117,5 @@ addEventListener('hashchange',openIndex);openIndex();
 linkOutcomes(document.querySelector('main nav') || document.querySelector('nav'),subject,day);
 
 document.getElementById('work').before(rubricPanel(dailyRubrics(subject,day,l),'assignment-rubric'));
+
+bookNarrator(l);

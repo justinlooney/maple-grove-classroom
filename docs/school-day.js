@@ -1,4 +1,4 @@
-import {lessonVoice} from './lesson-voice.js?v=narrator-player-1';
+import {lessonVoice} from './lesson-voice.js?v=year-1';
 import {stickers} from './rewards.js';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
@@ -14,7 +14,7 @@ import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 import * as ai from './ai-helper.js';
 import {studentName,firstName} from './profiles.js';
-import {teachButton} from './teach.js';
+import {teachButton} from './teach.js?v=year-1';
 import './student-guard.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
