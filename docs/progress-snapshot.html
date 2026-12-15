@@ -9,6 +9,9 @@
 .snap { max-width: 640px; margin: 1.5rem auto; }
 .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
 .big { font-size: 1.4em; font-weight: 700; color: #1a4d38; }
+.subj { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #eee; }
+.done { color: #1d6b3a; }
+.open { color: #a33; }
 </style>
 </head>
 <body>
@@ -21,51 +24,54 @@
 </header>
 <main class="snap">
 <h1>Progress snapshot</h1>
-<p class="lede">A simple look at today and this week. Everything stays in this browser.</p>
+<p class="lede">Quick look at today. Everything stays in this browser.</p>
 
 <div class="card">
 <h2>Today</h2>
 <p id="todayStatus" class="big">Loading…</p>
-<p id="todayDetail"></p>
+<div id="subjectList"></div>
 </div>
 
 <div class="card">
-<h2>This week</h2>
-<p id="weekStatus" class="big"></p>
-<ul id="weekList"></ul>
-</div>
-
-<div class="card">
-<h2>Needs a look</h2>
+<h2>Overall</h2>
+<p id="overall" class="big"></p>
 <p id="needs"></p>
 </div>
 
 <p><a href="parent.html">Full parent dashboard</a> · <a href="desk.html">Back to Today</a></p>
 </main>
 <script>
-// Simple local snapshot using localStorage keys the site already uses
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
 }
 const day = read('maple-day') || 1;
 const progress = read('maple-progress') || {};
-const todayEl = document.getElementById('todayStatus');
-const detail = document.getElementById('todayDetail');
-const weekEl = document.getElementById('weekStatus');
-const list = document.getElementById('weekList');
-const needs = document.getElementById('needs');
-
-const subjects = ['opening','math','reading','grammar','composition','history','science','special'];
+const labels = {
+  opening: 'Morning meeting',
+  math: 'Math',
+  reading: 'Reading',
+  grammar: 'Grammar',
+  composition: 'Writing',
+  history: 'History',
+  science: 'Science',
+  special: 'Specials'
+};
+const subjects = Object.keys(labels);
 const doneToday = subjects.filter(s => progress[`${s}-${day}`] === 'done').length;
-todayEl.textContent = doneToday + ' of ' + subjects.length + ' subjects finished today';
-detail.textContent = 'Day ' + day + '. Open Today to continue.';
+document.getElementById('todayStatus').textContent = doneToday + ' of ' + subjects.length + ' finished · Day ' + day;
 
-// Rough week estimate
-const weekDone = Object.keys(progress).filter(k => progress[k] === 'done').length;
-weekEl.textContent = weekDone + ' lessons marked done';
-list.innerHTML = '<li>Open the full dashboard for subject-by-subject detail.</li>';
+const list = document.getElementById('subjectList');
+subjects.forEach(s => {
+  const done = progress[`${s}-${day}`] === 'done';
+  const div = document.createElement('div');
+  div.className = 'subj';
+  div.innerHTML = `<span>${labels[s]}</span><span class="${done ? 'done' : 'open'}">${done ? 'Done' : 'Open'}</span>`;
+  list.append(div);
+});
 
-needs.textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
+const totalDone = Object.keys(progress).filter(k => progress[k] === 'done').length;
+document.getElementById('overall').textContent = totalDone + ' lessons marked done';
+document.getElementById('needs').textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
 </script>
 </body>
 </html>
