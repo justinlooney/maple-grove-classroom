@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly summary · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+pre { background: #f4f7f6; padding: 1rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.95rem; }
+button { margin-top: 0.8rem; padding: 0.6rem 1.2rem; }
+@media print { nav, button, .no-print { display: none; } body { background: white; } }
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="School">
+<a href="desk.html">My desk</a>
+<a href="parent.html">Parents</a>
+<a href="progress-snapshot.html">Progress snapshot</a>
+<a href="weekly-summary.html" aria-current="page">Weekly summary</a>
+<a href="printable-week.html">Printable week</a>
+<a href="getting-started.html">Getting started</a>
+</nav>
+</header>
+<main>
+<h1>Weekly summary</h1>
+<p class="lede">A short report you can copy, paste into an email, or print. Data stays on this device.</p>
+<div class="card">
+<h2>This week</h2>
+<pre id="report">Loading…</pre>
+<button type="button" id="copy">Copy summary</button>
+<button type="button" onclick="window.print()">Print</button>
+</div>
+<p class="no-print"><a href="progress-snapshot.html">Full progress snapshot</a> · <a href="parent.html">Parent dashboard</a></p>
+</main>
+<script type="module" src="weekly-summary.js"></script>
+</body>
+</html>
