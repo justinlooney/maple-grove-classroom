@@ -53,7 +53,7 @@ th{font-weight:700;color:#245c42}
 .passage{overflow-wrap:anywhere;background:#fffef9;border:2px solid #d8e4dc;border-radius:12px;padding:1.2em 1.4em;font:1.1em/1.75 Georgia,serif;max-width:68ch}
 .passage p{margin:0 0 1em}
 .pill{display:inline-block;padding:.2em .7em;border-radius:1em;font-size:.9em;font-weight:700;background:#e4f3ea;color:#1f6b4a}
-.pill.warn{background:#fff0d8;color:#b06a1a}
+.pill.warn{background:#fff0d8;color:#8a4f0e}
 .pill.need{background:#ffe8e4;color:#b03a2a}
 [hidden]{display:none!important}
 @media (pointer:coarse){li>a,p>a:only-child,header nav a{display:inline-block;padding-block:.4em}}
@@ -63,6 +63,21 @@ td .meter{min-width:100px}
 @media (max-width:480px){th,td{padding:.5em .4em}.pill{font-size:.85em}body{font-size:17px}}
 header .student-badge{margin-left:auto;font-weight:700;text-decoration:none;border:2px solid rgba(255,255,255,.5);border-radius:1em;padding:.2em .8em}
 .student-list{list-style:none;padding:0}.student-list li{display:flex;flex-wrap:wrap;gap:.5em .8em;align-items:center;padding:.6em 0;border-bottom:1px solid #e0e8e2}.student-actions{display:flex;gap:.5em;flex-wrap:wrap}
+
+/* Growth report */
+.growth-figure{margin:.5rem 0 1rem}
+.growth-chart{width:100%;height:auto;max-width:640px;display:block}
+.chart-key{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:.2rem 0 0;font-size:.92em}
+.chart-key span::before{content:"";display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--c);margin-right:.35em;vertical-align:-.1em}
+td.up{color:#1f6b4a;font-weight:700}
+td.down{color:#a2372a;font-weight:700}
+@media print{.growth-chart{max-width:100%}}
+.growth-table th small{display:block;font-weight:400;font-size:.78em;color:#5b6b62}
+.growth-table td .pill{white-space:nowrap}
+@media (max-width:520px){.growth-table th,.growth-table td{padding:.45em .3em}.growth-table .pill{padding:.15em .45em}}
+@media (max-width:520px){.growth-card{padding:1em .75em;border-left-width:4px}.growth-table{font-size:.9em}.growth-table th[scope=row]{padding-left:.3em!important}.growth-table th[scope=row][style*="1.6em"]{padding-left:.9em!important}}
+@media (max-width:520px){.growth-table .pill{padding:.1em .3em;font-size:.82em}.growth-table th small{font-size:.7em}}
+@media (max-width:520px){.growth-table th[scope=row]{font-size:.86em;hyphens:auto}}
 
 /* Reading corner word helper */
 .words-to-know{margin:0 0 1rem;padding:.6rem .9rem;border:1px solid #d8cfb8;border-radius:10px;background:#fffaf0}

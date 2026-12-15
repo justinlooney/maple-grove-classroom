@@ -164,7 +164,7 @@ function render() {
   const bench = read('benchmark', {}).attempts || [];
   const last = bench.at(-1);
   const bcard = card('Benchmark', last ? Math.round(100 * last.total.right / last.total.total) + '%' : '—', last ? 'Taken ' + last.when + '. ' + last.band + '.' : 'Not taken yet.');
-  if (last) { const a = el('a', 'See the report'); a.href = 'benchmark.html#report'; bcard.append(a); }
+  if (last) { const a = el('a', 'See the report'); a.href = 'benchmark.html#report'; const g = el('a', 'Growth across the year'); g.href = 'growth.html'; bcard.append(a, document.createTextNode(' · '), g); }
   tools.append(bcard);
 
   renderAi();
