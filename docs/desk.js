@@ -1,7 +1,7 @@
 import {firstName, studentName} from './profiles.js';
 import {lessonSlots, el, read} from './learn-store.js';
-import {dayLabel} from './day-schedule.js';
-import {activity,currentDay,subjects} from './plan-data.js';
+import {dayLabel} from './day-basics.js';
+import {activity,currentDay,subjects,loadLessons} from './plan-data.js';
 const $ = id => document.getElementById(id);
 
 function streak() {
@@ -45,3 +45,5 @@ function render() {
   $('courses').replaceChildren(...cards);
 }
 window.addEventListener('pageshow',render);
+render();
+loadLessons().then(render);

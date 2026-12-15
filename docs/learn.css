@@ -78,3 +78,15 @@ td.down{color:#a2372a;font-weight:700}
 @media (max-width:520px){.growth-card{padding:1em .75em;border-left-width:4px}.growth-table{font-size:.9em}.growth-table th[scope=row]{padding-left:.3em!important}.growth-table th[scope=row][style*="1.6em"]{padding-left:.9em!important}}
 @media (max-width:520px){.growth-table .pill{padding:.1em .3em;font-size:.82em}.growth-table th small{font-size:.7em}}
 @media (max-width:520px){.growth-table th[scope=row]{font-size:.86em;hyphens:auto}}
+
+/* Reading corner word helper */
+.words-to-know{margin:0 0 1rem;padding:.6rem .9rem;border:1px solid #d8cfb8;border-radius:10px;background:#fffaf0}
+.words-to-know summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.words-to-know dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .9rem;margin:.5rem 0}
+.words-to-know dt{font-weight:700}
+.words-to-know dd{margin:0}
+@media (max-width:520px){.words-to-know dl{grid-template-columns:1fr}.words-to-know dd{margin:0 0 .4rem}}
+button.gloss{background:none;border:0;border-bottom:2px dotted #8a5a2b;border-radius:0;padding:0;margin:0;font:inherit;color:inherit;cursor:help;min-height:0;min-width:0}
+button.gloss:focus-visible{outline:3px solid #1d6fb8;outline-offset:2px}
+.gloss-def{display:inline;background:#fff4d6;color:#3d2c00;border:1px solid #d9b45b;border-radius:6px;padding:1px 6px;margin:0 4px;font-size:.92em}
+.gloss-def::before{content:"= "}

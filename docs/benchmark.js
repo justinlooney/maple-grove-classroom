@@ -1,6 +1,6 @@
 import {mathPractice, mathSkillTitle} from './math-course.js';
 import {englishLesson} from './english-course.js';
-import {matches} from './day-schedule.js';
+import {matches} from './day-basics.js';
 import {mathStrands, grammarDays, passages, science} from './benchmark-items.js';
 import {read, write, el, button, today, shuffle} from './learn-store.js';
 

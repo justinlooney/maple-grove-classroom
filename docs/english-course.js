@@ -2,6 +2,16 @@ import {writingWorkshop,teachWriting} from './writing-workshop.js';
 import {extendLesson} from './workshop-course.js';
 import {grammarYear} from './grammar-year.js';
 import {compositionYear} from './composition-year.js';
+// Wednesday reflection on a sentence the writer added. Every version asks for the same evidence
+// (a quoted sentence and its job), so the week's model answer fits each one.
+const addedPrompts=[
+ 'Quote one sentence you added today. What does it help your reader understand?',
+ 'Quote a sentence you added that a reader would miss if it were gone. What would be unclear without it?',
+ 'Quote one new sentence and name its job: explain, show, connect or conclude. How does it do that job?',
+ 'Which sentence from today’s writing would you read aloud to a classmate? Quote it and explain what it adds to the piece.',
+ 'Quote a sentence you added with a specific detail: a name, number, sound or action. How does that detail help your reader?',
+ 'Quote a sentence you added that links two ideas or events. How does it help your reader follow along?'
+];
 const stop=s=>/[.!?…”’"]$/.test(s.trim())?s.trim():s.trim()+'.';
 
 const sourceShelf={
@@ -79,7 +89,7 @@ function composition(day){
   if(j===0&&!narrative)tasks.push(teachWriting(written('Record your sources. Who made each card or reference? Which question can each answer, and what is one limit?', 'Name both sources, describe their usefulness and identify a specific limit.',demo.notes),'Writing a source note','I used two sources. They prove everything.',demo.notes,'Keep the source name next to its information. State one question it cannot answer.'));
   if(j===2){
     const model='A sentence I added: '+demo.added+'\nIts job in the paragraph: '+demo.addedJob;
-    tasks.push(teachWriting(written('Quote one sentence you added today. What does it help your reader understand?', 'Quote the sentence and explain its job in this particular piece.',model),'Explaining your addition','I added a sentence because my paper was short.',model,'Point to the words and explain what the reader now sees, learns or understands.'));
+    tasks.push(teachWriting(written(addedPrompts[week%addedPrompts.length], 'Quote the sentence and explain its job in this particular piece.',model),'Explaining your addition','I added a sentence because my paper was short.',model,'Point to the words and explain what the reader now sees, learns or understands.'));
   }
   if(j===3)tasks.push(teachWriting(written('Leave an editor’s note. Name the feedback, quote a before-and-after change for meaning, and identify one punctuation, spelling or grammar check.','Show one change that helped your reader and one check for conventions.',demo.editor),'Writing an editor’s note','I fixed stuff and checked everything.',demo.editor,'A partner can find the changed passage and repeat the proofreading check.'));
   if(j===4){

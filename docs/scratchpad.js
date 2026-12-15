@@ -1,5 +1,18 @@
-import {inkPrefix, validInk} from './ink-records.js';
-import './student-guard.js';
+import {inkPrefix, validInk, unpackDay, packOldInk} from './ink-records.js';
+import {isStale} from './student-guard.js';
+
+// Pack handwriting from school days that are more than two days behind, when the page is idle.
+function packLater() {
+  const run = () => {
+    if (isStale()) return;
+    try {
+      const place = JSON.parse(localStorage.getItem('maple-school-v1:place') || 'null');
+      if (Number.isInteger(place?.day)) packOldInk(localStorage, place.day - 2);
+    } catch { /* storage unavailable */ }
+  };
+  (globalThis.requestIdleCallback || (f => setTimeout(f, 1500)))(run);
+}
+packLater();
 
 const stylesheet = document.createElement('link');
 stylesheet.rel = 'stylesheet';
@@ -98,11 +111,12 @@ function mount(body, day, subject, items, guided) {
     lines.set(key, line);
     paper.append(line);
   }
-  let readError = false;
+  let readError = false, locked = false;
   function refreshStatus() {
     const waiting = [...pending.keys()].some(key => key.startsWith(prefix));
     retry.hidden = !waiting;
-    notice.textContent = waiting ? 'Unsaved handwriting. Keep this tab open and retry.' :
+    notice.textContent = locked ? 'This browser is almost full, so this older page is read-only. Download a backup on the Saved work page.' :
+      waiting ? 'Unsaved handwriting. Keep this tab open and retry.' :
       readError ? 'Saved handwriting could not be opened.' : 'Handwriting saves on this device.';
     undoButton.disabled = !undo.length;
     redoButton.disabled = !redo.length;
@@ -112,6 +126,12 @@ function mount(body, day, subject, items, guided) {
     paper.replaceChildren(); lines.clear();
     const strokes = new Map();
     readError = false;
+    // A packed day opens as single strokes so it can be edited. If storage is too full to
+    // unpack it, show it read-only.
+    let stillPacked = {};
+    try { if (!isStale()) stillPacked = unpackDay(localStorage, day); } catch { stillPacked = {}; }
+    locked = Object.keys(stillPacked).length > 0;
+    for (const [key, points] of Object.entries(stillPacked)) if (key.startsWith(pageKey())) strokes.set(key, points);
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -176,7 +196,7 @@ function mount(body, day, subject, items, guided) {
       finger.checked = false;
       if (active?.type === 'touch') { active.line.remove(); active = null; }
     }
-    if (active || (event.pointerType === 'touch' && !finger.checked)) return;
+    if (locked || active || (event.pointerType === 'touch' && !finger.checked)) return;
     event.preventDefault();
     if (erase || event.button === 5) {
       const hit = findStroke(event);

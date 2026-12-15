@@ -13,7 +13,7 @@
 .done { color: #1d6b3a; }
 .open { color: #a33; }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <header>
 <nav>
@@ -73,5 +73,5 @@ const totalDone = Object.keys(progress).filter(k => progress[k] === 'done').leng
 document.getElementById('overall').textContent = totalDone + ' lessons marked done';
 document.getElementById('needs').textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
 </script>
-</body>
+<script type="module" src="offline.js"></script></body>
 </html>

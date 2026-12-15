@@ -1,4 +1,5 @@
-import {warmSpeech} from './warm-narrator.js';
+import {warmSpeech, narratorUnavailable, retryNarrator} from './warm-narrator.js';
+import {blockedHosts, explain, hosts} from './network-check.js';
 // Manual notebook narration is independent of the classroom bell and teacher announcements.
 export function lessonText(lesson) {
   const passage = lesson.comparisonReading ? lesson.passage?.replace(/^\d+\. /gm, '') : lesson.passage;
@@ -45,7 +46,9 @@ export function lessonVoice(source, lesson, recording) {
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const note = document.createElement('small');
-  note.textContent = 'First play downloads the voice model (about 92 MB) plus the player. Your browser can reuse them for other lessons.';
+  note.textContent = narratorUnavailable()
+    ? 'The warm narrator could not load earlier, so your device’s reading voice will read instead.'
+    : 'First play downloads the voice model (about 92 MB) plus the player. Your browser can reuse them for other lessons.';
   const alternate = document.createElement('details'), summary = document.createElement('summary');
   summary.textContent = 'Use my device’s reading voice';
   alternate.append(summary);
@@ -74,7 +77,24 @@ export function lessonVoice(source, lesson, recording) {
       status(message) { if (!paused) status.textContent = message; },
       end() { reset('Finished reading.'); },
       interrupted() { reset(); },
-      failed() { reset('The narrator could not load. Try again or use your device’s reading voice.'); alternate.open = true; }
+      failed() {
+        // Switch to the device's own voice right away, then explain why if we can tell.
+        reset('Reading with your device’s voice instead.');
+        alternate.open = true; stopDevice.read();
+        note.textContent = 'The warm narrator could not load, so your device’s reading voice is reading instead.';
+        let known = null;
+        try { known = sessionStorage.getItem('maple-narrator-why'); } catch { /* ignore */ }
+        (known !== null ? Promise.resolve(known) : blockedHosts(hosts.narrator).then(blocked => explain(blocked, 'warm narrator'))).then(why => {
+          try { sessionStorage.setItem('maple-narrator-why', why); } catch { /* ignore */ }
+          if (why) note.textContent = why + ' Your device’s reading voice works now.';
+        });
+        if (!note.nextSibling?.classList?.contains('retry')) {
+          const again = document.createElement('button');
+          again.type = 'button'; again.className = 'plain retry'; again.textContent = 'Try the warm narrator again';
+          again.onclick = () => { retryNarrator(); try { sessionStorage.removeItem('maple-narrator-why'); } catch { /* ignore */ } again.remove(); note.textContent = 'The warm narrator will try to load next time you press Play.'; };
+          note.after(again);
+        }
+      }
     });
   };
   stop.onclick = () => reset('Reading stopped.');
@@ -146,7 +166,9 @@ function deviceVoice(source, lesson, beforeRead) {
     speak();
   };
   stop.onclick = () => reset('Reading stopped.');
-  return () => reset();
+  const stopper = () => reset();
+  stopper.read = () => read.onclick();
+  return stopper;
 }
 
 export function bookNarrator(lesson, recording = null) {

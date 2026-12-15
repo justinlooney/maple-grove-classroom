@@ -1,7 +1,7 @@
 import {lessonVoice} from './lesson-voice.js?v=year-1';
 import {starDates} from './rewards.js';
 import {mathPractice, mathSkillTitle} from './math-course.js';
-import {matches} from './day-schedule.js';
+import {matches} from './day-basics.js';
 import {spellingLists} from './spelling-lists.js';
 import {read, write, readPaper, el, button, today, addDays, shuffle, speak, tabs} from './learn-store.js';
 import {units, unitsFor} from './review4.js';
