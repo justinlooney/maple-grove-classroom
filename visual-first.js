@@ -1,59 +1,46 @@
 // Makes classroom lessons shorter and more visual for 5th graders.
-// Collapses long reading and puts a clear visual path first.
+// Puts a clear visual path first and hides long reading by default.
 
 function enhanceLesson() {
   const dialog = document.getElementById('classBook');
   if (!dialog || !dialog.open) return;
-
-  // Already enhanced?
   if (dialog.querySelector('.see-it-first')) return;
 
   const source = dialog.querySelector('.book-source');
   if (!source) return;
 
-  // Add a visual-first banner at the top of the source
+  // Visual-first banner
   const banner = document.createElement('div');
   banner.className = 'see-it-first';
-  banner.style.cssText = 'background:#e8f5ee;border:2px solid #1f6b4a;border-radius:12px;padding:12px 14px;margin:0 0 14px;text-align:center';
-  const title = document.createElement('strong');
-  title.textContent = 'See it first';
-  title.style.display = 'block';
-  title.style.fontSize = '1.15em';
-  title.style.marginBottom = '6px';
-  title.style.color = '#1a4d38';
-  const note = document.createElement('p');
-  note.textContent = 'Watch a short visual explanation, then try the work.';
-  note.style.margin = '0 0 8px';
-  note.style.fontSize = '0.95em';
-  const link = document.createElement('a');
-  link.href = 'teach-me.html';
-  link.textContent = 'Open visual lessons';
-  link.style.cssText = 'display:inline-block;background:#1f6b4a;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;min-height:44px';
-  banner.append(title, note, link);
+  banner.style.cssText = 'background:#e8f5ee;border:2px solid #1f6b4a;border-radius:14px;padding:16px;margin:0 0 16px;text-align:center';
+  banner.innerHTML = `
+    <strong style="display:block;font-size:1.25em;margin-bottom:6px;color:#1a4d38">See it first</strong>
+    <p style="margin:0 0 12px;font-size:1em">Watch a short picture lesson, then try the work.</p>
+    <a href="teach-me.html" style="display:inline-block;background:#1f6b4a;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:1.05em;min-height:48px">Open visual lessons</a>
+  `;
   source.prepend(banner);
 
-  // Collapse long paragraphs into a details element
-  const longBits = [...source.querySelectorAll('p, .example, details')].filter(el => el.textContent.length > 180);
-  if (longBits.length > 1) {
+  // Hide long text behind a details toggle
+  const longBits = [...source.querySelectorAll('p, .example, details, ul, ol')].filter(el => {
+    if (el.closest('.see-it-first')) return false;
+    return el.textContent.trim().length > 120;
+  });
+  if (longBits.length) {
     const details = document.createElement('details');
-    details.style.marginTop = '10px';
+    details.style.marginTop = '8px';
     const sum = document.createElement('summary');
-    sum.textContent = 'Show the full reading';
-    sum.style.cursor = 'pointer';
-    sum.style.fontWeight = '700';
-    sum.style.color = '#1f6b4a';
+    sum.textContent = 'Show the full reading (optional)';
+    sum.style.cssText = 'cursor:pointer;font-weight:700;color:#1f6b4a;padding:8px 0';
     details.append(sum);
     longBits.forEach(el => details.append(el));
     source.append(details);
   }
 }
 
-// Watch for the dialog opening
 const observer = new MutationObserver(() => enhanceLesson());
 const dialog = document.getElementById('classBook');
 if (dialog) {
   observer.observe(dialog, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
-  setTimeout(enhanceLesson, 500);
+  setTimeout(enhanceLesson, 400);
 }
-
-setInterval(enhanceLesson, 800);
+setInterval(enhanceLesson, 600);
