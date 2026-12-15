@@ -8,6 +8,37 @@ export function lessonText(lesson) {
 }
 
 export function lessonVoice(source, lesson, recording) {
+  if (recording) {
+    const heading = document.createElement('h4');
+    heading.textContent = 'Lesson narrator';
+    const player = document.createElement('audio');
+    player.controls = true;
+    player.preload = 'metadata';
+    player.src = recording;
+    player.setAttribute('aria-label', 'Play the lesson narration');
+    player.style.width = '100%';
+    const link = document.createElement('a');
+    link.href = recording;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open the recording directly';
+    const alternate = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Use my device’s reading voice';
+    alternate.append(summary);
+    source.append(heading, player, link, alternate);
+    const stopSpeech = deviceVoice(alternate, lesson, () => player.pause());
+    player.addEventListener('play', () => {
+      stopSpeech();
+      if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+    });
+    player.addEventListener('error', () => { alternate.open = true; });
+    return () => { player.pause(); stopSpeech(); };
+  }
+  return deviceVoice(source, lesson);
+}
+
+function deviceVoice(source, lesson, beforeRead) {
   const text = lessonText(lesson);
   const read = document.createElement('button'), stop = document.createElement('button');
   const status = document.createElement('p');
@@ -21,11 +52,10 @@ export function lessonVoice(source, lesson, recording) {
   const synth = window.speechSynthesis;
   // Ask the browser for voices while the student reads. Some devices populate them later.
   synth?.getVoices();
-  let run = 0, audio, utterance, timer, usingSpeech = false;
+  let run = 0, utterance, timer, usingSpeech = false;
   function reset(message = '') {
     run++;
     clearTimeout(timer);
-    if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; }
     if (usingSpeech) { usingSpeech = false; synth.cancel(); }
     utterance = null;
     read.disabled = false;
@@ -34,6 +64,7 @@ export function lessonVoice(source, lesson, recording) {
   }
   read.onclick = () => {
     reset();
+    beforeRead?.();
     const id = run;
     read.disabled = true;
     stop.disabled = false;
@@ -69,22 +100,7 @@ export function lessonVoice(source, lesson, recording) {
       next();
     }
     if (synth?.speaking || synth?.pending) synth.cancel();
-    if (!recording) { speak(); return; }
-    audio = new Audio(recording);
-    function fallback() {
-      if (id !== run || !audio) return;
-      clearTimeout(timer);
-      audio.onerror = audio.onended = null;
-      audio.pause();
-      audio = null;
-      speak();
-    }
-    audio.onerror = fallback;
-    audio.onended = () => { if (id === run) reset('Finished reading.'); };
-    timer = setTimeout(fallback, 10000);
-    audio.play().then(() => {
-      if (id === run && audio) { clearTimeout(timer); status.textContent = 'Reading aloud…'; }
-    }, fallback);
+    speak();
   };
   stop.onclick = () => reset('Reading stopped.');
   return () => reset();
