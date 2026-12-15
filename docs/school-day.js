@@ -7,6 +7,7 @@ import {linkOutcomes} from './outcome-link.js';
 import {mathCourse} from './math-course.js';
 import {reviewPanel,reviewStatus} from './notebook-review.js';
 import {writingDemonstration,writingHelp} from './writing-demo.js';
+import {timelineActivity} from './timeline-activity.js';
 import {sourceFigure} from './history-figure.js';
 import {evidenceLab} from './evidence-lab.js';
 import {readerPanels} from './reader-panels.js';
@@ -299,18 +300,24 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   function jumpTo(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:'start'})}
   const narrator=el('section');narrator.setAttribute('aria-label','Lesson narrator');
   shortcuts.append(action('Listen',()=>jumpTo(narrator),true));
-  const exampleSpot=el('div');
+  const timeline=day===3 && periods[slot].key==='history';
+  const exampleSpot=timeline?timelineActivity():el('div');
   if(l.example||l.writingDemo)shortcuts.append(action('See example',()=>jumpTo(exampleSpot),true));
   shortcuts.append(jump);book.append(shortcuts);
-  source.append(el('small','At the chalkboard'),el('h3','Mrs. Ellis'),el('p',l.intro));
+  const reading=timeline?el('details'):source;
+  if(timeline){
+   reading.append(el('summary','Reading and sources'));
+   source.append(exampleSpot,reading);
+  }
+  reading.append(el('small','At the chalkboard'),el('h3','Mrs. Ellis'),el('p',l.intro));
   if(l.reader){
    const r=l.reader, pageLabel=(String(r.pages).includes('–')?'pp. ':'p. ')+r.pages;
-   source.append(el('h4',r.book),el('p',(revisedDayOne(day,slot)&&periods[slot].key==='history'?'Chapter 1 · ':'')+r.chapter+' · '+pageLabel));
+   reading.append(el('h4',r.book),el('p',(revisedDayOne(day,slot)&&periods[slot].key==='history'?'Chapter 1 · ':'')+r.chapter+' · '+pageLabel));
    for(const [label,url] of [['Open student book · '+pageLabel,r.pdf],[r.focus,r.focusUrl]]){
     if(!url||!label)continue;
-    const link=el('a',label);link.href=url;link.target='_blank';link.rel='noopener';source.append(link)
+    const link=el('a',label);link.href=url;link.target='_blank';link.rel='noopener';reading.append(link)
    }
-   source.append(el('p',r.plan,'reader-plan'));
+   reading.append(el('p',r.plan,'reader-plan'));
   }
   if(l.passage){
    for(const [i,paragraph] of l.passage.split('\n\n').entries()){
@@ -319,7 +326,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     }else{
      const block=el('p',paragraph,'example');
      if(periods[slot].key==='reading')block.style.whiteSpace='pre-wrap';
-     source.append(block);
+     reading.append(block);
     }
     if(i===0&&l.sourcePhoto)source.append(sourceFigure(l.sourcePhoto));
    }
@@ -329,19 +336,19 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    comparison.append(el('summary','Compare with the King James Version'),el('p',l.comparisonReading));
    source.append(comparison);
   }
-  for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';source.append(a)}
+  for(const [label,url] of l.sourceLinks||[]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';reading.append(a)}
   if(!legacy&&periods[slot].key==='science')evidenceLab(source,day);
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
   if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
   if(l.dialog)spanishAudio(source,l.dialog);
-  if(l.example||l.writingDemo)source.append(exampleSpot);
+  if(!timeline&&(l.example||l.writingDemo))source.append(exampleSpot);
   if(l.writingDemo)source.append(el('h4','At the writing board'),writingDemonstration(l.writingDemo));
-  else if(l.example){
+  else if(l.example&&!timeline){
    const example=el('p',l.example);example.style.whiteSpace='pre-line';
    source.append(el('h4','Watch this example'),example);
    if(l.exampleFigure)source.append(sourceFigure(l.exampleFigure));
   }
-  if(l.steps){
+  if(l.steps&&!timeline){
    source.append(el('h4',l.activity));
    for(const [title,record] of l.steps){
     const step=el('details'),summary=el('summary',title);
