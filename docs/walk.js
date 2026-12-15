@@ -58,7 +58,7 @@ function start(){
  const input=document.createElement('input');input.type='number';input.inputMode='numeric';input.setAttribute('aria-label','Number of paper clips');$('actions').append(input);
  const check=()=>{if(input.value.trim()&&Number(input.value)===24){save(1);seatedUI()}else{$('message').textContent='Count six clips four times. What total do you get?';input.focus()}};button('Check',check);input.onkeydown=e=>{if(e.key==='Enter')check()}}
  else if(stage===1){ui('Science · First flight','Try your glider','With a clip at the tail, how far will your glider go?');button('Launch glider',()=>launch('tail'))}
- else if(stage===2){ui('Science · Second flight','Move the clip','The tail dropped and the nose tipped up. Move the clip forward and try again.');button('Clip the nose & launch',()=>launch('nose'))}
+ else if(stage===2){ui('Science · Second flight','Move the clip','Flight Crew sticker earned! The tail dropped and the nose tipped up. Move the clip forward and try again.');button('Clip the nose & launch',()=>launch('nose'))}
  else{ui('Science · Morning complete','Two flights, one change','The nose-weighted glider stayed level longer in this experiment.');button('Fly again',()=>launch('nose'));button('Lesson book',()=>location.href='lesson-book.html')}
  button('Stand up',stand)}
  function launch(where){clip=where;flight=performance.now();cam.rotation.x=-.09;cam.rotation.y=.1;ui('Science · In flight',where==='tail'?'First throw':'Second throw','Follow the glider down the aisle.');if(sound)tone(420,audio.currentTime,.19,.014,'sine',180)}

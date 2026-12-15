@@ -1,3 +1,4 @@
+import {awardFlight} from './rewards.js';
 const shifts={N:[0,1],S:[0,-1],E:[1,0],W:[-1,0]};
 export function fly(program,mission){
  const trace=[[0,0]],lines=program.trim().toUpperCase().split(/\n/);
@@ -16,7 +17,7 @@ export function fly(program,mission){
   }
  }
  const hit=last().every((v,i)=>v===mission.target[i]);
- return {trace,message:(hit?'At the destination.':'Try another route.')+' Ended at ('+last().join(',')+') in '+(trace.length-1)+' steps.'};
+ return {trace,hit,message:(hit?'At the destination.':'Try another route.')+' Ended at ('+last().join(',')+') in '+(trace.length-1)+' steps.'};
 }
 function make(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
 export function mountFlight(root,mission,initial='',changed=()=>{},locked=false){
@@ -30,7 +31,7 @@ export function mountFlight(root,mission,initial='',changed=()=>{},locked=false)
    cell.style.cssText='border:1px solid #829889;padding:2px;color:#183a2d;background:#faf8ed;text-align:center';
   }}
  }
- btn.onclick=()=>{const r=fly(input.value,mission);draw(r.trace);status.textContent=r.message+' Trace: '+r.trace.map(p=>'('+p.join(',')+')').join(' → ')};
+ btn.onclick=()=>{const r=fly(input.value,mission);draw(r.trace);status.textContent=r.message+' Trace: '+r.trace.map(p=>'('+p.join(',')+')').join(' → ');if(r.hit && awardFlight())status.append(' 🛩️ You earned Flight Crew!')};
  input.oninput=()=>changed(input.value);draw([[0,0]]);root.append(make('p','Start (0,0) at lower left. Destination ('+mission.target.join(',')+'). Closed squares: '+(mission.walls.map(p=>'('+p.join(',')+')').join(', ')||'none')+'.'),grid,label,btn,status);
 }
 export function spanishAudio(root,dialog){
