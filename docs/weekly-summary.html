@@ -11,7 +11,7 @@ pre { background: #f4f7f6; padding: 1rem; border-radius: 4px; white-space: pre-w
 button { margin-top: 0.8rem; padding: 0.6rem 1.2rem; }
 @media print { nav, button, .no-print { display: none; } body { background: white; } }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <header>
 <nav aria-label="School">
@@ -35,5 +35,5 @@ button { margin-top: 0.8rem; padding: 0.6rem 1.2rem; }
 <p class="no-print"><a href="progress-snapshot.html">Full progress snapshot</a> · <a href="parent.html">Parent dashboard</a></p>
 </main>
 <script type="module" src="weekly-summary.js"></script>
-</body>
+<script type="module" src="offline.js"></script></body>
 </html>

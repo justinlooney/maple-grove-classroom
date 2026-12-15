@@ -1,6 +1,6 @@
-import {activity,currentDay,subjects} from './plan-data.js';
+import {activity,currentDay,subjects,loadLessons} from './plan-data.js';
 import {el,lessonSlots} from './learn-store.js';
-import {dayLabel} from './day-schedule.js';
+import {dayLabel} from './day-basics.js';
 import {studentName} from './profiles.js';
 const week=document.querySelector('#week'),filter=document.querySelector('#filter');
 for(let w=1;w<=36;w++)week.add(new Option('Week '+w,String(w)));
@@ -32,3 +32,4 @@ document.querySelector('#today').onclick=showCurrent;
 document.querySelector('#name').textContent=studentName()+' · Grade five';
 showCurrent();
 window.addEventListener('pageshow',refresh);
+loadLessons().then(refresh);

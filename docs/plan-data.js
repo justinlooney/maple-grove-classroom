@@ -1,4 +1,12 @@
-import {assignment} from './day-schedule.js';
+// Lesson content for the whole year is large, so it loads after the page first draws.
+// Until then activity() reports each lesson by its period name.
+let assignment = null;
+let loading = null;
+export function lessonsReady() { return !!assignment; }
+export function loadLessons() {
+  loading ||= import('./day-schedule.js').then(m => { assignment = m.assignment; });
+  return loading;
+}
 import {lessonSlots, read, readPaper, paperKey} from './learn-store.js';
 
 export const subjects = {
@@ -16,7 +24,7 @@ export function planComplete(paper,offline) {
 export function activity(day, period) {
   const {paper,key} = readPaper(day,period.slot);
   const legacy = !!paper && key!==paperKey(day,period.slot);
-  const lesson = assignment(day,period.slot,legacy);
+  const lesson = assignment ? assignment(day,period.slot,legacy) : {title: period.label, loading: true};
   const offline = read(markedKey(day,period.slot),false) === true;
   const done = planComplete(paper,offline);
   const status = needsRevision(paper) ? 'Revise my work'

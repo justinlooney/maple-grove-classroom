@@ -1,5 +1,6 @@
 import {chapterCount} from './rewards.js';
 import quizzes from './books/quizzes.js';
+import glossary from './books/glossary.js';
 import {nonfiction} from './nonfiction.js';
 import {read, write, el, button, today, addDays, daysBetween, shuffle, tabs} from './learn-store.js';
 
@@ -8,18 +9,21 @@ const schoolDay = read('place', null)?.day || 1;
 const week = Math.min(36, Math.ceil(schoolDay / 5));
 
 const shelf = [
+  {id: 'pollyanna', title: 'Pollyanna', author: 'Eleanor H. Porter', year: 1913, level: 'On grade level · a good first book',
+   blurb: 'An orphaned girl comes to live with her stern aunt in a Vermont town and teaches everyone she meets her “glad game.”',
+   note: 'Written in 1913. Pollyanna’s father was a minister, and church life is part of the story. Late in the book Pollyanna is hurt by a car and cannot walk for a while; the ending is hopeful.'},
   {id: 'secret-garden', title: 'The Secret Garden', author: 'Frances Hodgson Burnett', year: 1911, level: 'Fifth grade and up',
    blurb: 'A lonely, spoiled girl finds a locked garden on a Yorkshire estate, and with two new friends brings it back to life.',
    note: 'Written in 1911. Characters speak about people in India with words and attitudes that are hurtful. It is worth talking about how ideas have changed. Characters also use a strong Yorkshire dialect; reading those lines aloud helps.'},
-  {id: 'wind-in-the-willows', title: 'The Wind in the Willows', author: 'Kenneth Grahame', year: 1908, level: 'Fifth grade and up',
+  {id: 'wind-in-the-willows', title: 'The Wind in the Willows', author: 'Kenneth Grahame', year: 1908, level: 'Stretch book · use the word helper or read with a grown-up',
    blurb: 'Mole, Rat, Badger and the boastful Toad share adventures on the river bank, in the Wild Wood and at Toad Hall.',
-   note: 'Written in 1908 with rich, old-fashioned vocabulary. Chapters are long; read them in two sittings.'},
+   note: 'Written in 1908 with rich, old-fashioned vocabulary. Chapters are long; read them in two sittings. Tap an underlined word to see what it means.'},
   {id: 'black-beauty', title: 'Black Beauty', author: 'Anna Sewell', year: 1877, level: 'Fifth grade and up',
    blurb: 'A horse tells the story of his life, from a happy meadow to a London cab stand, and of the people who treat him well or badly.',
    note: 'Written in 1877 to argue for kinder treatment of animals. It includes scenes of cruelty to horses and the deaths of a horse and a cab driver.'},
-  {id: 'treasure-island', title: 'Treasure Island', author: 'Robert Louis Stevenson', year: 1883, level: 'Strong fifth-grade readers',
+  {id: 'treasure-island', title: 'Treasure Island', author: 'Robert Louis Stevenson', year: 1883, level: 'Stretch book · use the word helper or read with a grown-up',
    blurb: 'Young Jim Hawkins finds a pirate’s map and sails for buried treasure, with the charming and dangerous Long John Silver aboard.',
-   note: 'Written in 1883. Pirates fight, drink rum and die in battle; there are a few dated descriptions of people. Sea words are explained by context.'}
+   note: 'Written in 1883. Pirates fight, drink rum and die in battle; there are a few dated descriptions of people. Tap an underlined sea word or old word to see what it means.'}
 ];
 const classBooks = [
   {title: 'Alice’s Adventures in Wonderland', author: 'Lewis Carroll', href: 'workshop-book.html?subject=reading#index'},
@@ -92,11 +96,41 @@ async function openBook(id, chapter) {
   const h = el('h2', 'Chapter ' + (chapter + 1) + ' · ' + c.title); h.tabIndex = -1;
   host.append(h, el('p', meta.title + ' · about ' + Math.max(5, Math.round(words / 150 / 5) * 5) + ' minutes of reading', 'muted'));
   const text = el('div', null, 'passage');
-  for (const p of c.paragraphs) text.append(el('p', p));
+  const gloss = glossary[id]?.[chapter] || [];
+  if (gloss.length) {
+    const box = el('details', null, 'words-to-know'), dl = el('dl');
+    box.append(el('summary', 'Words to know in this chapter (' + gloss.length + ')'));
+    for (const [w, d] of gloss) dl.append(el('dt', w), el('dd', d));
+    box.append(dl, el('p', 'Underlined words in the chapter show their meaning when you tap them.', 'muted'));
+    host.append(box);
+  }
+  const used = new Set();
+  for (const p of c.paragraphs) text.append(glossed(p, gloss, used));
   host.append(text);
   const quizHost = el('div');
   host.append(quizHost, quizCard(id, chapter, quizHost, words));
   h.focus(); window.scrollTo(0, 0);
+}
+// Underline the first appearance of each word-helper word; tapping shows its meaning in place.
+function glossed(paragraph, gloss, used) {
+  const node = el('p');
+  const waiting = gloss.filter(([w]) => !used.has(w));
+  if (!waiting.length) { node.textContent = paragraph; return node; }
+  const pattern = new RegExp('(?<![A-Za-z])(' + waiting.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'i');
+  let rest = paragraph;
+  for (let m = pattern.exec(rest); m; m = pattern.exec(rest)) {
+    const entry = gloss.find(([w]) => w.toLowerCase() === m[1].toLowerCase());
+    if (!entry || used.has(entry[0])) { node.append(rest.slice(0, m.index + m[1].length)); rest = rest.slice(m.index + m[1].length); continue; }
+    used.add(entry[0]);
+    node.append(rest.slice(0, m.index));
+    const b = el('button', m[1], 'gloss'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    const def = el('span', entry[1], 'gloss-def'); def.hidden = true;
+    b.onclick = () => { def.hidden = !def.hidden; b.setAttribute('aria-expanded', String(!def.hidden)); };
+    node.append(b, def);
+    rest = rest.slice(m.index + m[1].length);
+  }
+  node.append(rest);
+  return node;
 }
 function choiceGroup(name, question, choices) {
   const fs = el('fieldset', null, 'q');

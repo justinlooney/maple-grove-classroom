@@ -42,3 +42,9 @@ Answers are stored in the current browser. To move to a new address or another d
 ## Run locally
 
 From the repository root run `python -m http.server 8000 --directory docs` and visit `http://localhost:8000`. The optional curriculum builder uses Python and ReportLab.
+
+## Offline use
+
+`docs/sw.js` makes Maple Grove work without internet. Online, it always fetches the newest files first. If the connection is missing or takes longer than 4 seconds, it uses the saved copy.
+
+On Saved work, "Save the whole school on this device" downloads every file listed in `docs/offline-files.json`. After adding or removing files, run `node scripts/build-offline-list.mjs` to refresh that list. A file missing from the list still works offline once it has been opened.
