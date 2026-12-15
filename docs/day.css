@@ -53,3 +53,5 @@ body.in-class #tray{width:min(465px,calc(100vw - 24px))}
 
 .in-class #actions button:first-child{min-height:44px;font-size:16px;border:2px solid #f1ce77}
 .in-class #tray{max-height:70dvh;overflow:auto}
+
+.lesson-shortcuts{display:flex;flex-wrap:wrap;gap:8px;padding:10px clamp(12px,3vw,24px);background:#e9ecdd;border-bottom:1px solid #b9c3ae}.lesson-shortcuts button{min-height:44px}.book-top{flex-wrap:wrap}.book-top>div{flex:1;min-width:min(190px,100%)}

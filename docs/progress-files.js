@@ -14,7 +14,9 @@ export function isStudentKey(key){return key!==ns+'home'&&key!==profileRegistry&
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const daySlot=v=>object(v)&&Number.isInteger(v.day)&&v.day>=1&&v.day<=180&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<=10;
 const outcomeKey=/^maple-school-v1:outcome:[A-Za-z0-9 .:~-]{1,120}$/;
+const offlineKey=/^maple-school-v1:offline:([1-9]\d{0,2}):(?:0|1|2|4|5|6|8|9)$/;
 function known(key){
+ const offline=offlineKey.exec(key);if(offline)return Number(offline[1])<=180;
  const p=paperPattern.exec(key);
  return key===profileRegistry||stashPattern.test(key)||isInkKey(key)||outcomeKey.test(key)||special.has(key)||tools.has(key)||!!(p&&Number(p[1])<=180&&(!p[3]||['1','2','4','5','6','8','9'].includes(p[2])||(Number(p[1])>2&&p[2]==='0')));
 }
@@ -37,6 +39,7 @@ function validRegistry(r){
  return ids.has(r.active);
 }
 function valid(key,value){
+ if(offlineKey.test(key))return typeof value==='boolean';
  if(key===profileRegistry)return validRegistry(value);
  if(stashPattern.test(key))return object(value)&&object(value.entries)&&Object.entries(value.entries).every(([k,raw])=>isStudentKey(k)&&typeof raw==='string'&&(()=>{try{return valid(k,JSON.parse(raw))}catch{return false}})());
  if(key===ns+'rewards')return object(value)&&[undefined,true].includes(value.flight)&&[undefined,null,'editor','chapter','flight'].includes(value.pin);

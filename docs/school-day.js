@@ -88,7 +88,8 @@ function coachView(c){
 }
 function dialogTop(dialog,kicker,title,close){
  const top=el('div',undefined,'book-top'),titles=el('div');titles.append(el('small',kicker),el('h2',title));
- top.append(titles,action('Close',close));dialog.append(top);
+ const deskLink=el('a','My desk');deskLink.href='desk.html';
+ top.append(titles,deskLink,action('Close',close));dialog.append(top);
 }
 const breaks={
  recess:'Put your pencil in the groove and close your book. Stretch your legs. When the bell rings, come back ready for grammar.',
@@ -293,7 +294,14 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   },true));
   book.append(saveBar);
   const wrap=el('div',undefined,'book-spread'),source=el('section',undefined,'book-source'),work=el('section',undefined,'book-work');
-  const jump=action('Go to my notebook',()=>{work.tabIndex=-1;work.focus();work.scrollIntoView({block:'start'})},true);jump.classList.add('jump-work');source.append(jump);
+  const jump=action('My notebook',()=>{work.tabIndex=-1;work.focus();work.scrollIntoView({block:'start'})},true);const shortcuts=el('nav',undefined,'lesson-shortcuts');
+  shortcuts.setAttribute('aria-label','Lesson sections');
+  function jumpTo(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:'start'})}
+  const narrator=el('section');narrator.setAttribute('aria-label','Lesson narrator');
+  shortcuts.append(action('Listen',()=>jumpTo(narrator),true));
+  const exampleSpot=el('div');
+  if(l.example||l.writingDemo)shortcuts.append(action('See example',()=>jumpTo(exampleSpot),true));
+  shortcuts.append(jump);book.append(shortcuts);
   source.append(el('small','At the chalkboard'),el('h3','Mrs. Ellis'),el('p',l.intro));
   if(l.reader){
    const r=l.reader, pageLabel=(String(r.pages).includes('–')?'pp. ':'p. ')+r.pages;
@@ -326,6 +334,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(!legacy&&periods[slot].key==='reading')readerPanels(source,day);
   if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
   if(l.dialog)spanishAudio(source,l.dialog);
+  if(l.example||l.writingDemo)source.append(exampleSpot);
   if(l.writingDemo)source.append(el('h4','At the writing board'),writingDemonstration(l.writingDemo));
   else if(l.example){
    const example=el('p',l.example);example.style.whiteSpace='pre-line';
@@ -363,7 +372,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    source.append(drafts)
   }
   const recording = !legacy && periods[slot].key === 'history' && day === 3 ? 'audio/history-day-3.mp3?v=warm-1' : null;
-  stopLessonVoice = lessonVoice(source, l, recording);
+  source.append(narrator);
+  stopLessonVoice = lessonVoice(narrator, l, recording);
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);
@@ -533,7 +543,11 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
  function openReader(key,day=1){
   if(!Number.isInteger(day)||day<1||day>180)return;
   const slot=periods.findIndex(p=>p.key===key);
-  if(slot>=0&&readerSlot(day,slot))openBook(day,slot,false,true)
+  if(slot>=0&&readerSlot(day,slot)){
+   const old=fileKey(day,slot,true),current=fileKey(day,slot);
+   const legacy=current!==old && !read(current,null) && !!read(old,null);
+   openBook(day,slot,false,true,legacy)
+  }
  }
  return {start,leave,tick,schedule,front,openReader,resumeBook,
   get resumeTarget(){return pendingBook()},
