@@ -1,7 +1,7 @@
 import {dayLabel} from './day-schedule.js';
 import {lessonSlots, el, button, write, readPaper, read} from './learn-store.js';
 import {studentName, active} from './profiles.js';
-import {activity, subjects, markedKey, currentDay} from './plan-data.js';
+import {activity, subjects, markedKey, currentDay, planComplete, needsRevision} from './plan-data.js';
 
 let selected, owner, mode='day', filter='';
 const $=id=>document.getElementById(id);
@@ -31,7 +31,7 @@ function openActivity(entry, refresh){
   const actions=el('div',null,'plan-actions');
   actions.append(link('Open lesson',entry.url),button('Print worksheet',()=>window.print(),'secondary'));
   const msg=el('p');msg.setAttribute('role','status');
-  if(!paper?.done)actions.append(button(entry.offline?'Undo offline completion':'Mark completed offline',()=>{
+  if(!paper?.done && (!needsRevision(paper)||entry.offline))actions.append(button(entry.offline?'Undo offline completion':'Mark completed offline',()=>{
     if(!write(markedKey(day,period.slot),!entry.offline)){msg.textContent='Could not save this change.';return}
     dialog.close();refresh();
     document.getElementById('plan-'+day+'-'+period.key)?.focus();
@@ -47,7 +47,7 @@ export function renderPlanner(){
   root.replaceChildren();
   let completed=0;
   for(let d=1;d<=180;d++)for(const p of lessonSlots){
-    if(readPaper(d,p.slot).paper?.done || read(markedKey(d,p.slot),false)) completed++;
+    if(planComplete(readPaper(d,p.slot).paper,read(markedKey(d,p.slot),false))) completed++;
   }
   const total=180*lessonSlots.length;
   const year=el('label',studentName()+' · '+completed+' of '+total+' lessons complete','year-total');
