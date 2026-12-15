@@ -1,3 +1,5 @@
+import {blockedHosts, explain, hosts} from './network-check.js';
+import {meter} from './storage-meter.js';
 import {renderPlanner} from './parent-planner.js';
 import {assignment, periods, dayLabel} from './day-schedule.js';
 import {mathPlan} from './math-plan.js';
@@ -162,11 +164,12 @@ function render() {
   const bench = read('benchmark', {}).attempts || [];
   const last = bench.at(-1);
   const bcard = card('Benchmark', last ? Math.round(100 * last.total.right / last.total.total) + '%' : '—', last ? 'Taken ' + last.when + '. ' + last.band + '.' : 'Not taken yet.');
-  if (last) { const a = el('a', 'See the report'); a.href = 'benchmark.html#report'; bcard.append(a); }
+  if (last) { const a = el('a', 'See the report'); a.href = 'benchmark.html#report'; const g = el('a', 'Growth across the year'); g.href = 'growth.html'; bcard.append(a, document.createTextNode(' · '), g); }
   tools.append(bcard);
 
   renderAi();
   studentPanel($('studentsBox'), {manage: true, onChange: () => setTimeout(render)});
+  meter($('storageMeter'));
   $('glance').textContent = students().length > 1 ? 'At a glance: ' + active().name : 'At a glance';
   badge();
 
@@ -273,6 +276,10 @@ function renderAi() {
         } catch (e) {
           const why = String(e?.message || e || '').slice(0, 160) || 'no details';
           status.textContent = 'Could not start the helper (' + why + '). The first download needs an internet connection. If it still fails, try the Lighter model, close other tabs, or use another computer.';
+          // If the download sites are blocked on this network, say so plainly.
+          const blocked = ai.supported() ? await blockedHosts(hosts.ai) : [];
+          const reason = explain(blocked, 'AI helper');
+          if (reason) status.textContent = 'Could not download the helper. ' + reason;
         } finally { meter.hidden = true; actions.querySelectorAll('button').forEach(b => b.disabled = false); }
       }));
       if (ok) actions.append(button('Remove from this computer', async () => { await ai.remove(st.model); renderAi(); }, 'secondary'));

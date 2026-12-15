@@ -3,7 +3,8 @@
 Usage: python scripts/books/build_books.py RAW_DIR docs/books
 RAW_DIR must hold the plain-text Project Gutenberg editions saved as
 113.txt (The Secret Garden), 120.txt (Treasure Island),
-289.txt (The Wind in the Willows) and 271.txt (Black Beauty).
+289.txt (The Wind in the Willows), 271.txt (Black Beauty) and 1450.txt (Pollyanna).
+Books whose text file is missing are skipped, so one book can be rebuilt on its own.
 The license header and footer are removed; the novels themselves are in the public domain.
 """
 import re, json, sys, os
@@ -40,27 +41,34 @@ def split(t, pat, getTitle):
         ch.append({'title': tt, 'paragraphs': paras(rest)})
     return ch
 books = {}
-t = body(open(f'{src}/113.txt', encoding='utf-8').read())
+have = lambda n: os.path.exists(f'{src}/{n}.txt')
+if have(113): t = body(open(f'{src}/113.txt', encoding='utf-8').read())
 def sg(m, seg):
     seg = seg.lstrip('\n'); line, rest = seg.split('\n', 1)
     tt=title(line.strip().replace('--','—'))
     if tt.startswith('"'): tt='“'+tt.strip('"')+'”'
     return tt.replace('Some One','Someone').replace('—there','—There'), rest
-books['secret-garden'] = dict(title='The Secret Garden', author='Frances Hodgson Burnett', year=1911, chapters=split(t, r'^CHAPTER [IVXL]+\s*$', sg))
-t = body(open(f'{src}/120.txt', encoding='utf-8').read())
-t = re.sub(r'^PART [A-Z]+--.*$', '', t, flags=re.M)
+if have(113): books['secret-garden'] = dict(title='The Secret Garden', author='Frances Hodgson Burnett', year=1911, chapters=split(t, r'^CHAPTER [IVXL]+\s*$', sg))
+if have(120):
+    t = body(open(f'{src}/120.txt', encoding='utf-8').read())
+    t = re.sub(r'^PART [A-Z]+--.*$', '', t, flags=re.M)
 def ti(m, seg):
     seg = seg.lstrip('\n'); line, rest = seg.split('\n', 1)
     return line.strip(), rest
-books['treasure-island'] = dict(title='Treasure Island', author='Robert Louis Stevenson', year=1883, chapters=split(t, r'^\d{1,2}\s*$', ti))
-t = body(open(f'{src}/289.txt', encoding='utf-8').read())
+if have(120): books['treasure-island'] = dict(title='Treasure Island', author='Robert Louis Stevenson', year=1883, chapters=split(t, r'^\d{1,2}\s*$', ti))
+if have(289): t = body(open(f'{src}/289.txt', encoding='utf-8').read())
 def wi(m, seg): return title(m.group(1).strip().strip("'\"")).replace("Like Summer Tempests Came His Tears","“Like Summer Tempests Came His Tears”"), seg
-books['wind-in-the-willows'] = dict(title='The Wind in the Willows', author='Kenneth Grahame', year=1908, chapters=split(t, r'^[IVX]+\. ([\'"A-Z][A-Z \'".,]+)\s*$', wi))
-t = body(open(f'{src}/271.txt', encoding='utf-8').read())
-t = t[t.index('\nPart I\n', t.index('Black Beauty\nPart I') if 'Black Beauty\nPart I' in t else 0):]
-t = re.sub(r'^Part I{1,3}V?\s*$', '', t, flags=re.M)
+if have(289): books['wind-in-the-willows'] = dict(title='The Wind in the Willows', author='Kenneth Grahame', year=1908, chapters=split(t, r'^[IVX]+\. ([\'"A-Z][A-Z \'".,]+)\s*$', wi))
+if have(271):
+    t = body(open(f'{src}/271.txt', encoding='utf-8').read())
+    t = t[t.index('\nPart I\n', t.index('Black Beauty\nPart I') if 'Black Beauty\nPart I' in t else 0):]
+    t = re.sub(r'^Part I{1,3}V?\s*$', '', t, flags=re.M)
 def bb(m, seg): return m.group(1).strip(), seg
-books['black-beauty'] = dict(title='Black Beauty', author='Anna Sewell', year=1877, chapters=split(t, r'^\d\d (.+)$', bb))
+if have(271): books['black-beauty'] = dict(title='Black Beauty', author='Anna Sewell', year=1877, chapters=split(t, r'^\d\d (.+)$', bb))
+def po(m, seg): return title(m.group(1).strip()).replace("'", '’'), seg
+if have(1450):
+    t = body(open(f'{src}/1450.txt', encoding='utf-8').read())
+    books['pollyanna'] = dict(title='Pollyanna', author='Eleanor H. Porter', year=1913, chapters=split(t, r'^CHAPTER [IVXL]+\. (.+)$', po))
 os.makedirs(out, exist_ok=True)
 for k, v in books.items():
     v['id'] = k
@@ -68,8 +76,9 @@ for k, v in books.items():
     words = sum(len(' '.join(c['paragraphs']).split()) for c in v['chapters'])
     print(k, len(v['chapters']), 'chapters', words, 'words', '| first:', v['chapters'][0]['title'], '| last:', v['chapters'][-1]['title'], '| tail:', v['chapters'][-1]['paragraphs'][-1][-80:])
 # Hand fixes for titles the general rules get wrong.
-fixes = {'secret-garden': {'“I Won\'t!" Said Mary”': '“I Won’t!” Said Mary', 'The Strangest House Any One Ever Lived in': 'The Strangest House Any One Ever Lived In', 'Mistress Mary Quite Contrary': '“Mistress Mary Quite Contrary”'}}
+fixes = {'pollyanna': {'"Just Like a Book"': '“Just Like a Book”'}, 'secret-garden': {'“I Won\'t!" Said Mary”': '“I Won’t!” Said Mary', 'The Strangest House Any One Ever Lived in': 'The Strangest House Any One Ever Lived In', 'Mistress Mary Quite Contrary': '“Mistress Mary Quite Contrary”'}}
 for k, f in fixes.items():
+    if k not in books: continue
     d = json.load(open(f'{out}/{k}.json'))
     for c in d['chapters']: c['title'] = f.get(c['title'], c['title']).replace("'", '’')
     json.dump(d, open(f'{out}/{k}.json', 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -15,3 +15,7 @@ dialog.teach .teach-head h2{margin:0;font:normal 1.3rem/1.2 Georgia,serif;color:
 .teach-video summary{font:600 15px system-ui;cursor:pointer;min-height:32px}
 .teach-video iframe,.teach-video video{width:100%;aspect-ratio:16/9;border:0;margin-top:8px;background:#000}
 button.teach-btn{min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid #234638;background:#fffefa;color:#234638;font:600 15px system-ui;cursor:pointer}
+.record-step .teach-stage{max-width:560px}
+.record-btn[aria-pressed="true"]{background:#a2372a;border-color:#a2372a;color:#fff}
+.record-line{background:#f3efe2;padding:.6em .8em;border-radius:8px;overflow-x:auto;font-size:.95em}
+.record-step audio{display:block;width:100%;max-width:420px;margin:.5em 0}

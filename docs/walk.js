@@ -1,4 +1,4 @@
-import {periods} from './day-schedule.js';
+import {periods} from './day-basics.js';
 import * as T from './three.module.js';
 import {classroomTeacher} from './teacher.js';
 import {schoolDay} from './school-day.js?v=timeline-first-2';

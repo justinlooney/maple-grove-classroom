@@ -1,8 +1,10 @@
 import {sourceFigure} from './history-figure.js';
-import {dayLabel} from './day-schedule.js';
+import {dayLabel} from './day-basics.js';
 import {lessonSlots, el, button, write, readPaper, read} from './learn-store.js';
 import {studentName, active} from './profiles.js';
-import {activity, subjects, markedKey, currentDay, planComplete, needsRevision} from './plan-data.js';
+import {activity, subjects, markedKey, currentDay, planComplete, needsRevision, loadLessons} from './plan-data.js';
+// The planner shows full lesson details, so it waits for the year's lessons (the parent page loads them anyway).
+await loadLessons();
 
 let selected, owner, mode='day', filter='';
 const $=id=>document.getElementById(id);
