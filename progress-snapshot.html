@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress snapshot · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+.snap { max-width: 640px; margin: 1.5rem auto; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.big { font-size: 1.4em; font-weight: 700; color: #1a4d38; }
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a href="desk.html">Today</a>
+<a href="parent.html">Parents</a>
+<a href="progress-snapshot.html" aria-current="page">Snapshot</a>
+</nav>
+</header>
+<main class="snap">
+<h1>Progress snapshot</h1>
+<p class="lede">A simple look at today and this week. Everything stays in this browser.</p>
+
+<div class="card">
+<h2>Today</h2>
+<p id="todayStatus" class="big">Loading…</p>
+<p id="todayDetail"></p>
+</div>
+
+<div class="card">
+<h2>This week</h2>
+<p id="weekStatus" class="big"></p>
+<ul id="weekList"></ul>
+</div>
+
+<div class="card">
+<h2>Needs a look</h2>
+<p id="needs"></p>
+</div>
+
+<p><a href="parent.html">Full parent dashboard</a> · <a href="desk.html">Back to Today</a></p>
+</main>
+<script>
+// Simple local snapshot using localStorage keys the site already uses
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+}
+const day = read('maple-day') || 1;
+const progress = read('maple-progress') || {};
+const todayEl = document.getElementById('todayStatus');
+const detail = document.getElementById('todayDetail');
+const weekEl = document.getElementById('weekStatus');
+const list = document.getElementById('weekList');
+const needs = document.getElementById('needs');
+
+const subjects = ['opening','math','reading','grammar','composition','history','science','special'];
+const doneToday = subjects.filter(s => progress[`${s}-${day}`] === 'done').length;
+todayEl.textContent = doneToday + ' of ' + subjects.length + ' subjects finished today';
+detail.textContent = 'Day ' + day + '. Open Today to continue.';
+
+// Rough week estimate
+const weekDone = Object.keys(progress).filter(k => progress[k] === 'done').length;
+weekEl.textContent = weekDone + ' lessons marked done';
+list.innerHTML = '<li>Open the full dashboard for subject-by-subject detail.</li>';
+
+needs.textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
+</script>
+</body>
+</html>
