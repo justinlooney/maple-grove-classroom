@@ -1,0 +1,12 @@
+#dash>nav{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin:1.2rem 0;padding-bottom:1rem;border-bottom:1px solid #ccc9b6}
+#plannerContent{padding:clamp(.8rem,2vw,1.4rem);background:#f0eddf;border-radius:14px}
+.plan-bar,.plan-actions,.plan-days{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}.plan-bar{justify-content:space-between}.plan-days{margin-top:.8rem}
+#plannerContent [aria-pressed=true]{background:#275140;color:white}
+.plan-grid{display:grid;gap:8px;margin-top:1rem}.plan-grid.week{grid-template-columns:repeat(5,minmax(0,1fr))}
+.plan-col{min-width:0}.plan-col h3{font-family:Georgia,serif}.plan-col p{font-size:.83rem}.plan-item{display:block;width:100%;background:#fffdf5;color:#253c30;text-align:left;border:1px solid #d2d3c1;border-left:4px solid var(--ink);padding:.7rem;margin:.4rem 0;overflow-wrap:anywhere}.plan-item small,.plan-item strong,.plan-item span{display:block}.plan-item small{color:var(--ink)}.plan-item span{font-size:.78rem;margin-top:.35em;font-weight:450}.day .plan-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}.day .plan-col h3,.day .plan-col p{grid-column:1/-1;margin:0}.day .plan-item{margin:0}
+#activityDetail{width:min(36rem,94vw);padding:1.5rem;border:1px solid #77917c;border-radius:12px;color:#203d30;background:#fffdf5;max-height:85dvh;overflow:auto}#activityDetail::backdrop{background:#182e27aa}#activityDetail h2{margin:.3em 0}.plan-actions a{padding:.5em}.worksheet{display:none}
+@media(max-width:760px){.plan-grid.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.plan-grid.week{grid-template-columns:1fr}.plan-days{gap:.2rem}.plan-days button{padding:6px;font-size:.83rem}.plan-bar select{max-width:100%}}
+@media print{body:has(#activityDetail[open])>*:not(#activityDetail){display:none!important}#activityDetail[open]{position:static;width:100%;max-width:none;max-height:none;overflow:visible;margin:0;padding:0;border:0}#activityDetail::backdrop{background:transparent}#activityDetail>*{display:none}#activityDetail>.worksheet{display:block;white-space:pre-line}.worksheet li{padding-bottom:2.5em;border-bottom:1px solid #ccc;break-inside:avoid}}
+
+.year-total{display:block;font-weight:650}.year-total progress{display:block;width:100%;accent-color:#44684e;height:12px;margin:.4em 0 1.1em}

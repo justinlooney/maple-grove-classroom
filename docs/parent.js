@@ -1,3 +1,4 @@
+import {renderPlanner} from './parent-planner.js';
 import {assignment, periods, dayLabel} from './day-schedule.js';
 import {mathPlan} from './math-plan.js';
 import {read, write, readPaper, lessonSlots, subjectNames, el, button, today, daysBetween} from './learn-store.js';
@@ -92,6 +93,7 @@ function open() {
   render();
 }
 function render() {
+  renderPlanner();
   const {current, papers} = gather();
   const filed = papers.filter(e => e.paper.done);
   const totals = filed.reduce((t, e) => { const s = stats(e); t.auto += s.auto; t.first += s.firstTry; return t; }, {auto: 0, first: 0});
