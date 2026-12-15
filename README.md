@@ -46,3 +46,8 @@ From the repository root run `python -m http.server 8000 --directory docs` and v
 ## Recording your own voice for "Teach me"
 
 On the parent dashboard, open "Record Teach me lessons." Choose a lesson, record each step and download the zip file. Unzip it into `docs/audio/teach/`, then paste the line the page shows into `docs/teach-voices.js`. Any step you skip is read by the narrator.
+## Offline use
+
+`docs/sw.js` makes Maple Grove work without internet. Online, it always fetches the newest files first. If the connection is missing or takes longer than 4 seconds, it uses the saved copy.
+
+On Saved work, "Save the whole school on this device" downloads every file listed in `docs/offline-files.json`. After adding or removing files, run `node scripts/build-offline-list.mjs` to refresh that list. A file missing from the list still works offline once it has been opened.

@@ -1,6 +1,6 @@
 import { read, readPaper, lessonSlots, subjectNames, today, daysBetween } from './learn-store.js';
 import { mathPlan } from './math-plan.js';
-import { dayLabel } from './day-schedule.js';
+import { dayLabel } from './day-basics.js';
 
 const content = document.getElementById('content');
 
