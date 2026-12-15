@@ -198,6 +198,29 @@ export const lessons = {
   {say: 'Check: 12 times 1/2 is 6.', show: eq(['6 ÷ 1/2 = 12', '12 × 1/2 = 6 ✓'])},
   {say: 'A story: you have 3 cups of oats, and each serving uses 1/4 cup. 3 divided by 1/4 is 12 servings.', show: eq(['3 ÷ 1/4 = 12 servings'])}
  ]},
+ L29: {title: 'Scaling: bigger or smaller?', steps: [
+  {say: 'Multiplying can stretch a number or shrink it. Multiplying 4 by a number greater than 1 makes the product bigger than 4: 3 times 4 is 12.', show: eq(['3 × 4 = 12', '12 > 4'])},
+  {say: 'Multiplying by a fraction less than 1 makes the product smaller. Two thirds times 4 means only two thirds of 4, so it must be less than 4.', show: {type: 'line', min: 0, max: 5, ticks: 15, labels: [[0, '0'], [4, '4'], [5, '5']], points: [[8 / 3, '2/3 × 4'], [4, '']]}},
+  {say: 'Multiplying by exactly 1 keeps the same size. 4/4 equals 1, so 4/4 times 5 is exactly 5.', show: eq(['4/4 = 1', '4/4 × 5 = 5'])},
+  {say: 'Now compare without calculating. Is 7/5 times 6 more or less than 6? 7/5 is more than 1, because 7 is more than 5. So the product is more than 6.', show: eq(['7/5 > 1', 'so 7/5 × 6 > 6'])},
+  {say: '7/8 times 12 is less than 12. It is missing one eighth of a full 12. But 1 and 1/8 times 12 is more than 12, because it adds an eighth.', show: {type: 'bars', width: 320, bars: [{parts: 8, shaded: 7, label: '7/8 of 12'}, {parts: 8, shaded: 8, label: '12'}, {parts: 9, shaded: 9, scale: 9 / 8, label: '1 1/8 of 12', hi: true}]}},
+  {say: 'Comparing group sizes works the same way. Group B is 3/4 the size of a group of 12. 3/4 is less than 1, so group B is smaller: 3/4 of 12 is 9.', show: {type: 'bars', bars: [{parts: 12, shaded: 12, label: 'A = 12'}, {parts: 12, shaded: 9, label: 'B = 9', hi: true}]}}
+ ]},
+ L30: {title: 'Reading scales and line graphs', steps: [
+  {say: 'A scale is a number line with marks. First find what each space is worth. On this thermometer, the first mark is 78 degrees and each mark is 2 degrees higher.', show: {type: 'line', min: 78, max: 98, ticks: 10, labels: [[78, '78°'], [88, '88°'], [98, '98°']], points: [[78, 'mark 1']]}},
+  {say: 'Mark 10 is 9 spaces past the first mark. 9 spaces times 2 degrees is 18 degrees, and 78 plus 18 is 96 degrees.', show: {type: 'line', min: 78, max: 98, ticks: 10, labels: [[78, '78°'], [88, '88°'], [98, '98°']], points: [[78, 'mark 1'], [96, 'mark 10 = 96°']], jumps: [[78, 96, '9 spaces × 2° = 18°']]}},
+  {say: 'To describe a change, subtract the start from the end. At breakfast it was 78 degrees and by noon it was 87 degrees. It rose 87 minus 78, which is 9 degrees.', show: eq(['87° − 78° = 9°', 'it rose 9 degrees'])},
+  {say: 'A line graph shows how a measurement changes over time. A rain gauge reads 1, 1.5, 1.25 and 2 inches at hours 0, 1, 2 and 3. Each point is (hour, inches).', show: {type: 'coord', size: 10, xUnit: 0.5, yUnit: 0.25, xTitle: 'hour', yTitle: 'inches', points: [[0, 4, '1', 'below'], [2, 6, '1.5'], [4, 5, '1.25', 'below'], [6, 8, '2']], path: [[0, 4], [2, 6], [4, 5], [6, 8]]}},
+  {say: 'Read the graph by comparing points. From hour 1 to hour 2 the line goes down, from 1.5 to 1.25 inches: a fall of 0.25 inch. The highest point is at hour 3.', show: {type: 'coord', size: 10, xUnit: 0.5, yUnit: 0.25, xTitle: 'hour', yTitle: 'inches', points: [[2, 6, '1.5'], [4, 5, '1.25', 'below'], [6, 8, 'highest: 2']], path: [[0, 4], [2, 6], [4, 5], [6, 8]]}},
+  {say: 'Halfway along a segment, the height is halfway between its ends. Between 1.25 and 2 inches, halfway is 1.625 inches, because 1.25 plus 2 is 3.25, and half of that is 1.625.', show: eq(['(1.25 + 2) ÷ 2', '= 3.25 ÷ 2', '= 1.625 inches'])}
+ ]},
+ L31: {title: 'Map scales and routes', steps: [
+  {say: 'A map key tells what one square stands for. On this map, 1 square stands for 3 miles.', show: {type: 'coord', size: 10, points: [[1, 1, 'start']]}},
+  {say: 'A route runs 8 squares east. Each square is 3 miles, so the route is 8 times 3, which is 24 miles.', show: {type: 'coord', size: 10, path: [[1, 1], [9, 1]], points: [[1, 1, 'start'], [9, 1, '8 squares']]}},
+  {say: 'A two-leg route goes 8 squares east and then 5 squares north. Count all the squares first: 8 plus 5 is 13 squares.', show: {type: 'coord', size: 10, path: [[1, 1], [9, 1], [9, 6]], points: [[1, 1, 'start'], [9, 6, '8 + 5 = 13 squares']]}},
+  {say: 'Then use the scale: 13 squares times 3 miles is 39 miles.', show: eq(['8 + 5 = 13 squares', '13 × 3 = 39 miles'])},
+  {say: 'You can also find each leg in miles and add: 24 miles east plus 15 miles north is 39 miles. Both ways agree.', show: eq(['8 × 3 = 24', '5 × 3 = 15', '24 + 15 = 39 miles ✓'])}
+ ]},
  L28: {title: 'Percents and chance', steps: [
   {say: 'Percent means out of 100. If 20 of 100 squares are shaded, that is 20 percent.', show: {type: 'decgrid', shaded: 20, label: '20 out of 100 = 20%'}},
   {say: 'One fourth is 25 hundredths, or 25 percent. One half is 50 percent.', show: {type: 'decgrid', shaded: 25, label: '1/4 = 25/100 = 25%'}},
@@ -208,13 +231,13 @@ export const lessons = {
 
 // Fifth-grade arithmetic lesson day → Teach me lesson.
 const ranges = [
- [1, 2, 'L01'], [3, 4, 'L03'], [5, 6, 'L01'], [7, 7, 'L02'], [8, 8, 'L01'], [9, 9, 'L02'], [10, 10, 'L01'], [11, 15, 'L03'],
+ [1, 2, 'L01'], [3, 4, 'L03'], [5, 6, 'L01'], [7, 7, 'L02'], [8, 8, 'L01'], [9, 9, 'L02'], [10, 10, 'L01'], [11, 14, 'L03'], [15, 15, 'L08'],
  [16, 18, 'L04'], [19, 19, 'L05'], [20, 20, 'L04'], [21, 25, 'L05'], [26, 30, 'L06'], [31, 34, 'L07'], [35, 35, 'L08'],
- [36, 40, 'L09'], [41, 42, 'L05'], [43, 44, 'L06'], [45, 45, 'L08'], [46, 50, 'L10'], [51, 55, 'L11'], [56, 60, 'L12'],
- [61, 65, 'L13'], [66, 70, 'L12'], [71, 75, 'L14'], [76, 80, 'L15'], [81, 85, 'L16'], [86, 86, 'L12'], [87, 87, 'L14'],
- [88, 88, 'L15'], [89, 90, 'L16'], [91, 95, 'L17'], [96, 100, 'L18'], [101, 110, 'L19'], [111, 115, 'L20'], [116, 121, 'L21'],
- [122, 125, 'L22'], [126, 135, 'L23'], [136, 140, 'L24'], [141, 145, 'L25'], [146, 150, 'L26'], [151, 155, 'L09'],
- [156, 158, 'L27'], [159, 160, 'L14'], [161, 161, 'L28'], [162, 165, 'L08'], [166, 168, 'L28'], [169, 169, 'L06'],
- [170, 170, 'L08'], [171, 175, 'L09'], [176, 176, 'L01'], [177, 177, 'L14'], [178, 178, 'L16'], [179, 179, 'L25'], [180, 180, 'L08']
+ [36, 36, 'L09'], [37, 40, 'L30'], [41, 41, 'L03'], [42, 42, 'L05'], [43, 44, 'L06'], [45, 45, 'L08'], [46, 50, 'L10'], [51, 55, 'L11'], [56, 60, 'L12'],
+ [61, 65, 'L13'], [66, 70, 'L12'], [71, 73, 'L14'], [74, 74, 'L29'], [75, 75, 'L14'], [76, 80, 'L15'], [81, 85, 'L16'], [86, 86, 'L12'], [87, 87, 'L10'],
+ [88, 88, 'L15'], [89, 90, 'L16'], [91, 95, 'L17'], [96, 98, 'L18'], [99, 99, 'L09'], [100, 100, 'L18'], [101, 101, 'L10'], [102, 110, 'L19'], [111, 115, 'L20'], [116, 121, 'L21'],
+ [122, 125, 'L22'], [126, 130, 'L23'], [131, 132, 'L31'], [133, 133, 'L19'], [134, 135, 'L23'], [136, 140, 'L24'], [141, 145, 'L25'], [146, 150, 'L26'], [151, 151, 'L30'], [152, 155, 'L09'],
+ [156, 158, 'L27'], [159, 160, 'L14'], [161, 161, 'L28'], [162, 165, 'L08'], [166, 167, 'L28'], [168, 168, 'L29'], [169, 170, 'L08'],
+ [171, 174, 'L09'], [175, 175, 'L30'], [176, 176, 'L01'], [177, 177, 'L29'], [178, 178, 'L16'], [179, 179, 'L25'], [180, 180, 'L08']
 ];
 export function lessonForDay(day) { return ranges.find(([a, b]) => day >= a && day <= b)?.[2] || null; }

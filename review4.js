@@ -66,7 +66,7 @@ export const units = [
   example: ['Is 21 prime or composite?', '21 = 3 × 7, so it has factors besides 1 and 21.', '21 is composite.'],
   gen(i) {
     const r = rng(i + 71), k = i % 3;
-    if (k === 0) { const n = int(r, 4, 60); const prime = n > 1 && [...Array(n - 2)].every((_, j) => n % (j + 2)); return {q: 'Is ' + n + ' prime or composite?', answer: prime ? 'prime' : 'composite', hint: 'Try dividing by 2, 3, 5 and 7. If any divides evenly, it is composite.'}; }
+    if (k === 0) { const n = int(r, 4, 60); const prime = n > 1 && [...Array(n - 2)].every((_, j) => n % (j + 2)); return {q: 'Is ' + n + ' prime or composite?', answer: prime ? 'prime' : 'composite', hint: 'Can you find a factor besides 1 and ' + n + ' itself? If you can, it is composite. If you can’t, it is prime.'}; }
     if (k === 1) { const a = int(r, 2, 9), b = int(r, 3, 12); return {q: 'One factor of ' + a * b + ' is ' + a + '. What is its partner?', answer: String(b), hint: 'Divide ' + a * b + ' by ' + a + '.'}; }
     const a = int(r, 3, 12), m = int(r, 3, 9); return {q: 'Counting by ' + a + 's starting at ' + a + ', what is the ' + ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'][m] + ' multiple?', answer: String(a * m), hint: 'The ' + m + 'th multiple is ' + a + ' × ' + m + '.'};
   }},

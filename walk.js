@@ -8,6 +8,7 @@ import {classroomChat} from './class-chat.js';
 import {cssRenderer} from './software.js';
 import {buildClassroom} from './classroom.js';
 import {students,studentName} from './profiles.js';
+import './student-guard.js';
 const $=id=>document.getElementById(id), canvas=$('room');
 let renderer;
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})}catch{renderer=cssRenderer(canvas)}
