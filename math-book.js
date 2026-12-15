@@ -19,22 +19,45 @@ const getAnswer=item=>item.answer===undefined?item.model:[].concat(item.answer)[
 byId('title').textContent=lesson.title;
 document.title=lesson.title+' · Grade 5 Arithmetic';
 byId('week').textContent='Week '+Math.ceil(day/5)+' · '+['Monday','Tuesday','Wednesday','Thursday','Friday'][(day-1)%5]+' · Page '+day;
+
+// Visual-first teaching: put the Teach Me button at the top
+const visualBox = document.createElement('div');
+visualBox.style.cssText = 'background:#e8f5ee;border:2px solid #1f6b4a;border-radius:14px;padding:1.2rem 1.4rem;margin:1.2rem 0;text-align:center';
+const visualTitle = document.createElement('h2');
+visualTitle.textContent = 'See it first';
+visualTitle.style.margin = '0 0 0.4rem';
+visualTitle.style.color = '#1a4d38';
+const visualNote = document.createElement('p');
+visualNote.textContent = 'Watch the short visual lesson with pictures and voice. Then come back and try the problems.';
+visualNote.style.margin = '0 0 0.8rem';
+visualNote.style.fontSize = '1.05em';
+visualBox.append(visualTitle, visualNote);
+const t = teachButton(day, 'teach-btn');
+if (t) {
+  t.style.fontSize = '1.15rem';
+  t.style.padding = '14px 28px';
+  t.style.minHeight = '52px';
+  visualBox.append(t);
+} else {
+  const fallback = document.createElement('a');
+  fallback.href = 'teach-me.html';
+  fallback.className = 'btn';
+  fallback.textContent = 'Open visual lessons';
+  fallback.style.display = 'inline-block';
+  visualBox.append(fallback);
+}
+byId('method').before(visualBox);
+
 byId('method').textContent=lesson.intro.replace(/^Open your arithmetic book to page \d+\. /,'');
 byId('example').textContent=lesson.example;
 byId('example').style.whiteSpace='pre-line';
-{const t=teachButton(day,'teach-btn');if(t){t.style.marginTop='10px';byId('example').after(t)}}
 
 // Labs appear on the exact days the skill is taught (from math-plan.js)
 const labMap = [
-  // Fraction weeks (10–15, days 46–75)
   { days: Array.from({length:30}, (_,i)=>46+i), href: 'fraction-lab.html', label: 'Practice in Fraction lab' },
-  // Decimal weeks (16–20, days 76–100)
   { days: Array.from({length:25}, (_,i)=>76+i), href: 'decimal-lab.html', label: 'Practice in Decimal lab' },
-  // Measurement conversion weeks (21–22, days 101–110)
   { days: Array.from({length:10}, (_,i)=>101+i), href: 'measurement-lab.html', label: 'Practice in Measurement lab' },
-  // Volume week (27, days 131–135)
   { days: [131,132,133,134,135], href: 'volume-lab.html', label: 'Practice in Volume lab' },
-  // Coordinate week (28, days 136–140)
   { days: [136,137,138,139,140], href: 'coordinate-lab.html', label: 'Practice in Coordinate lab' }
 ];
 const lab = labMap.find(l => l.days.includes(day));
@@ -50,8 +73,8 @@ if (lab) {
   a.className = 'worklink';
   a.style.fontWeight = '600';
   a.textContent = lab.label + ' →';
-  labLink.append(document.createTextNode('This lesson has a matching interactive lab. '), a);
-  byId('example').after(labLink);
+  labLink.append(document.createTextNode('Then practice it hands-on: '), a);
+  visualBox.after(labLink);
 }
 
 byId('guided').textContent=lesson.together.q;
