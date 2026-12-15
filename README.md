@@ -42,3 +42,7 @@ Answers are stored in the current browser. To move to a new address or another d
 ## Run locally
 
 From the repository root run `python -m http.server 8000 --directory docs` and visit `http://localhost:8000`. The optional curriculum builder uses Python and ReportLab.
+
+## Recording your own voice for "Teach me"
+
+On the parent dashboard, open "Record Teach me lessons." Choose a lesson, record each step and download the zip file. Unzip it into `docs/audio/teach/`, then paste the line the page shows into `docs/teach-voices.js`. Any step you skip is read by the narrator.

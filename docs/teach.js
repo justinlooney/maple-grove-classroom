@@ -3,6 +3,7 @@ import {warmSpeech} from './warm-narrator.js';
 // Each step is spoken aloud (when the browser can) and always shown as a caption.
 import {lessons, lessonForDay} from './teach-lessons.js';
 import {videos} from './videos.js';
+import {voices, voiceFor} from './teach-voices.js';
 
 // Load the player's styles once, on whichever page uses it.
 if (typeof document !== 'undefined' && !document.querySelector('link[href$="teach.css"]')) {
@@ -171,7 +172,7 @@ const draw = {
     if (v.note) g.append(txt(W / 2, 225, v.note, {size: 18, font: 'Georgia, serif'}));
   }
 };
-function picture(v) {
+export function picture(v) {
   const svg = s('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-hidden': 'true', class: 'teach-svg'});
   svg.append(s('rect', {x: 0, y: 0, width: W, height: H, fill: C.paper, rx: 10}));
   const g = s('g'); svg.append(g);
@@ -226,7 +227,8 @@ export function teach(id) {
   let reader;
   const progress = document.createElement('p');
   progress.setAttribute('role', 'status');
-  progress.textContent = 'First play downloads the lesson voice (about 92 MB) plus the player.';
+  progress.textContent = voices[id] ? 'Narrated by your teacher.' : 'First play downloads the lesson voice (about 92 MB) plus the player.';
+  let recording = null;
   bar.after(progress);
   function finished() {
     if (!playing) return;
@@ -240,6 +242,26 @@ export function teach(id) {
     count.textContent = 'Step ' + (i + 1) + ' of ' + lesson.steps.length;
     back.disabled = i === 0; next.disabled = i === lesson.steps.length - 1;
     if (playing) {
+      reader?.stop();
+      // A recorded step plays the teacher's own voice; other steps use the narrator.
+      const own = voiceFor(id, i + 1);
+      if (own) {
+        recording?.pause();
+        recording = new Audio(own); recording.playbackRate = rate < 0.8 ? 0.85 : 1;
+        let fell = false;
+        const fallback = () => { if (fell || !playing) return; fell = true; recording = null; narrate(st); };
+        recording.onended = finished;
+        recording.onerror = fallback;
+        reader = {stop() { recording?.pause(); }};
+        progress.textContent = 'Narrated by your teacher · step ' + (i + 1);
+        recording.play().catch(fallback);
+        return;
+      }
+      narrate(st);
+    }
+  }
+  function narrate(st) {
+    {
       reader?.stop();
       reader = warmSpeech(st.say, {
         speed: rate, status: msg => { progress.textContent = msg; }, end: finished,
