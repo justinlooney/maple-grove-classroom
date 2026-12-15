@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coordinate lab · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+.lab { max-width: 720px; margin: 1.5rem auto; }
+.grid-wrap { display: flex; justify-content: center; margin: 1.5rem 0; }
+canvas { border: 1px solid #ccc; background: #fff; }
+.choices { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+.choices button { min-width: 110px; padding: 0.7rem 1rem; font-size: 1.05rem; }
+.feedback { min-height: 1.6rem; text-align: center; font-weight: 600; margin: 1rem 0; }
+.correct { color: #1d6b3a; }
+.wrong { color: #a33; }
+.stats { text-align: center; color: #555; }
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="School">
+<a href="desk.html">My desk</a>
+<a href="lesson-book.html">Lesson book</a>
+<a href="practice.html">Practice room</a>
+<a href="fraction-lab.html">Fraction lab</a>
+<a href="decimal-lab.html">Decimal lab</a>
+<a href="volume-lab.html">Volume lab</a>
+<a href="coordinate-lab.html" aria-current="page">Coordinate lab</a>
+<a href="teach-me.html">Teach me</a>
+<a href="outcomes.html">Outcomes</a>
+<a href="scope.html">Scope</a>
+<a href="printable-week.html">Printable week</a>
+<a href="progress-snapshot.html">Progress snapshot</a>
+<a href="getting-started.html">Getting started</a>
+<a href="parent.html">For parents</a>
+</nav>
+</header>
+<main class="lab">
+<h1>Coordinate lab</h1>
+<p class="lede">Plot points and find distances on the first quadrant coordinate plane.</p>
+<div id="problem"></div>
+<div class="grid-wrap"><canvas id="canvas" width="320" height="320"></canvas></div>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback" role="status"></div>
+<div class="stats" id="stats">Ready.</div>
+<button type="button" id="next" style="display:block;margin:1.5rem auto;padding:0.7rem 1.4rem;font-size:1.05rem">Next problem</button>
+<p><a href="practice.html">Back to practice room</a> · <a href="teach-me.html">Teach me</a></p>
+</main>
+<script type="module" src="coordinate-lab.js"></script>
+</body>
+</html>

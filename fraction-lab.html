@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction lab · Maple Grove</title>
+<link rel="stylesheet" href="learn.css">
+<style>
+.lab { max-width: 720px; margin: 1.5rem auto; }
+.bars { display: flex; gap: 1.5rem; justify-content: center; margin: 1.5rem 0; flex-wrap: wrap; }
+.bar-group { text-align: center; }
+.bar { width: 160px; height: 36px; background: #eee; border: 2px solid #1d302b; border-radius: 4px; overflow: hidden; display: flex; }
+.bar span { height: 100%; background: #4a90a4; display: block; }
+.choices { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+.choices button { min-width: 120px; padding: 0.7rem 1rem; font-size: 1.1rem; }
+.feedback { min-height: 1.6rem; text-align: center; font-weight: 600; margin: 1rem 0; }
+.correct { color: #1d6b3a; }
+.wrong { color: #a33; }
+.stats { text-align: center; color: #555; }
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="School">
+<a href="desk.html">My desk</a>
+<a href="lesson-book.html">Lesson book</a>
+<a href="practice.html">Practice room</a>
+<a href="fraction-lab.html" aria-current="page">Fraction lab</a>
+<a href="outcomes.html">Outcomes</a>
+<a href="scope.html">Scope</a>
+<a href="printable-week.html">Printable week</a>
+<a href="progress-snapshot.html">Progress snapshot</a>
+<a href="getting-started.html">Getting started</a>
+<a href="parent.html">For parents</a>
+</nav>
+</header>
+<main class="lab">
+<h1>Fraction lab</h1>
+<p class="lede">Compare and find equivalent fractions with visual bars. A core Grade 5 skill.</p>
+<div id="problem"></div>
+<div class="bars" id="bars"></div>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback" role="status"></div>
+<div class="stats" id="stats">Ready.</div>
+<button type="button" id="next" style="display:block;margin:1.5rem auto;padding:0.7rem 1.4rem;font-size:1.05rem">Next problem</button>
+<p><a href="practice.html">Back to practice room</a> · <a href="math-book.html">Arithmetic book</a></p>
+</main>
+<script type="module" src="fraction-lab.js"></script>
+</body>
+</html>
