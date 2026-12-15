@@ -152,7 +152,7 @@ function report(at, B) {
   line('Math', at.parts.math); at.parts.math.strands.forEach(s => line(s.name, s, true));
   line('Reading', at.parts.reading); at.parts.reading.strands.forEach(s => line(s.name, s, true));
   line('Language', at.parts.language); line('Science', at.parts.science);
-  const wrap = el('div', null, 'table-wrap'); wrap.append(tbl); r.append(wrap);
+  const wrap = el('div', null, 'table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Results table'); wrap.append(tbl); r.append(wrap);
   if (at.missed.length) {
     r.append(el('h3', 'Math skills to review'));
     const ul = el('ul');
@@ -163,6 +163,7 @@ function report(at, B) {
   const actions = el('div', null, 'row no-print');
   actions.append(button('Print or save as PDF', () => print()));
   if (!unsaved && at.missed.length) { const a = el('a', 'Practice the missed skills', 'btn secondary'); a.href = 'practice.html'; actions.append(a); }
+  { const g = el('a', B.attempts.length > 1 ? 'See growth across the year' : 'Start a growth report', 'btn secondary'); g.href = 'growth.html'; actions.append(g); }
   r.append(actions);
   // The practice room picks up missed benchmark skills as due reviews.
   if (B.attempts.length > 1) {
