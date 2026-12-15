@@ -1,6 +1,6 @@
 // Shared storage helpers for the practice room, reading corner, benchmark and parent dashboard.
 // Every record lives under the classroom namespace so Saved work backs it up and restores it.
-import {periods} from './day-schedule.js';
+import {periods} from './day-basics.js';
 import {isStale} from './student-guard.js';
 
 export const ns = 'maple-school-v1:';
