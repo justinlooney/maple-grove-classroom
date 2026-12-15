@@ -1,3 +1,4 @@
+import {sourceFigure} from './history-figure.js';
 import {dayLabel} from './day-schedule.js';
 import {lessonSlots, el, button, write, readPaper, read} from './learn-store.js';
 import {studentName, active} from './profiles.js';
@@ -25,6 +26,7 @@ function openActivity(entry, refresh){
   sheet.append(el('p',studentName()+' · Day '+day),el('h2',lesson.title));
   if(lesson.passage)sheet.append(el('p',lesson.passage));
   if(lesson.example)sheet.append(el('p',lesson.example));
+  if(lesson.exampleFigure)sheet.append(sourceFigure(lesson.exampleFigure));
   for(const [label,instruction] of lesson.steps||[])sheet.append(el('h3',label),el('p',instruction));
   const questions=el('ol');for(const item of lesson.items||[])questions.append(el('li',item.q));
   sheet.append(questions);dialog.append(sheet);

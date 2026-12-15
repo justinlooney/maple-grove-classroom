@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="320" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+  <title id="title">Three events on a timeline from 1550 to 1800</title>
+  <desc id="desc">Each large interval is 50 years. St. Augustine was founded in 1565. Jamestown was founded in 1607, just right of 1600. The Declaration of Independence was adopted in 1776.</desc>
+  <rect x=".5" y=".5" width="319" height="199" rx="9" fill="#fffdf5" stroke="#c9c9b6"/>
+  <!-- Each year occupies 1.12 units, starting at x=20 in 1550. -->
+  <g font-family="system-ui, sans-serif" fill="#223d34">
+    <g fill="#694525">
+      <text x="16" y="22" font-size="16" font-weight="700">1565</text>
+      <text x="16" y="39" font-size="13">St. Augustine founded</text>
+      <path d="M36.8 45V126" stroke="currentColor" color="#694525" fill="none"/>
+    </g>
+    <g fill="#205848">
+      <text x="73" y="80" font-size="16" font-weight="700">1607</text>
+      <text x="73" y="97" font-size="13">Jamestown founded</text>
+      <path d="M83.84 103V126" stroke="#205848"/>
+    </g>
+    <g text-anchor="end" fill="#3b5376">
+      <text x="304" y="22" font-size="16" font-weight="700">1776</text>
+      <text x="304" y="39" font-size="13">Declaration of</text>
+      <text x="304" y="55" font-size="13">Independence adopted</text>
+      <path d="M273.12 61V126" stroke="#3b5376"/>
+    </g>
+    <path d="M20 126H300 M20 119V133 M76 119V133 M132 119V133 M188 119V133 M244 119V133 M300 119V133" fill="none" stroke="#223d34" stroke-width="2"/>
+    <g stroke="#fffdf5" stroke-width="1.2">
+      <circle cx="36.8" cy="126" r="4" fill="#694525"/>
+      <circle cx="83.84" cy="126" r="4" fill="#205848"/>
+      <circle cx="273.12" cy="126" r="4" fill="#3b5376"/>
+    </g>
+    <g text-anchor="middle" font-size="13" font-weight="600">
+      <text x="20" y="151">1550</text><text x="76" y="151">1600</text>
+      <text x="132" y="151">1650</text><text x="188" y="151">1700</text>
+      <text x="244" y="151">1750</text><text x="300" y="151">1800</text>
+    </g>
+    <path d="M20 159V165H76V159" stroke="#223d34" fill="none"/>
+    <text x="48" y="184" text-anchor="middle" font-size="13">50 years</text>
+  </g>
+</svg>

@@ -70,6 +70,11 @@ function baseLesson(day){
   const steps=companions.map(page=>['Evidence from page '+page+' · '+historyDay(page).record.title,historyDay(page).record.reading]);
   steps.push(['Today’s assignment',record.task]);
   return {title:record.title,board:record.question,reader,sourceLinks,
+    exampleFigure: day === 3 ? {
+      file: 'history-timeline.svg',
+      alt: 'Timeline with equally spaced marks every 50 years from 1550 to 1800. The dots for 1565 and 1607 are closer together than the dots for 1607 and 1776.',
+      caption: 'Find 1600. Jamestown was founded just 7 years later, so its dot sits a little to the right. On your paper, leave one inch between each pair of 50-year marks.'
+    } : undefined,
     intro:'Open the history book to page '+day+' and read “'+record.title+'.” Answer the two questions about today’s reading. Questions marked Review tell you which earlier page to use.',
     passage:record.reading,sourcePhoto:day===2?{file:'tower-bridge-1894.webp',alt:'Two stone towers span a river. Boats are visible near the bridge, including one in the lower right.',credit:'Source A · Valentine & Sons, June 30, 1894. Published in Cassier’s Magazine. Public domain.'}:undefined,example:historyExamples[day],activity:'At your desk',steps,
     items};
