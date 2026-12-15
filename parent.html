@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>For parents · Maple Grove</title><link rel="stylesheet" href="learn.css"></head>
-<body><header><nav aria-label="School"><a href="./">Classroom</a><a href="lesson-book.html">Lesson book</a><a href="practice.html">Practice room</a><a href="reading.html">Reading corner</a><a href="benchmark.html">Benchmark</a><a href="outcomes.html">Outcomes</a><a href="progress.html">Saved work</a><a href="parent.html" aria-current="page">For parents</a></nav></header>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>For parents · Maple Grove</title><link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="parent-planner.css"></head>
+<body><header><nav aria-label="School"><a href="desk.html">My desk</a><a href="index.html?room=1">Classroom</a><a href="lesson-book.html">Lesson book</a><a href="practice.html">Practice room</a><a href="reading.html">Reading corner</a><a href="benchmark.html">Benchmark</a><a href="outcomes.html">Outcomes</a><a href="progress.html">Saved work</a><a href="parent.html" aria-current="page">For parents</a></nav></header>
 <main>
 <h1>For parents</h1>
 <p class="lede">See what your student has finished, where they stumbled, and which written answers are waiting for you. Everything here reads the work saved in this browser.</p>
@@ -15,10 +15,11 @@
 </section>
 
 <section id="dash" hidden>
+ <nav aria-label="Parent tools"><a href="#planner">Activity planner</a><a href="#glance">Progress report</a><a href="#reviewTitle">Review work</a><a href="#studentsBox">Students</a></nav><h2 id="planner">Activity planner</h2><div id="plannerContent"></div><p id="planMessage" role="status"></p>
  <h2 id="glance">At a glance</h2>
  <div class="cards" id="overview"></div>
 
- <h2>Waiting for your review</h2>
+ <h2 id="reviewTitle">Waiting for your review</h2>
  <p class="muted">Written answers are checked by your student against a model answer. Read each one, then approve it or ask for a redo with a short note. Your student sees the note in their notebook.</p>
  <div id="queue"></div>
 
@@ -48,4 +49,5 @@
 </section>
 <noscript><p>This page needs JavaScript to read the work saved in this browser.</p></noscript>
 </main>
-<script type="module" src="parent.js"></script></body></html>
+<dialog id="activityDetail" aria-labelledby="activityHeading"></dialog>
+<script type="module" src="parent.js?v=school-desk-1"></script></body></html>
