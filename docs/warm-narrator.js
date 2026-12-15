@@ -1,4 +1,10 @@
 // Keep one model and at most two short audio segments in memory for the active lesson.
+// If the voice cannot load (often a network that blocks its download), remember that for this
+// browser session so every lesson goes straight to the device's own voice instead of waiting again.
+const unavailableKey = 'maple-narrator-unavailable';
+export function narratorUnavailable() { try { return sessionStorage.getItem(unavailableKey) === '1'; } catch { return false; } }
+export function retryNarrator() { try { sessionStorage.removeItem(unavailableKey); } catch { /* ignore */ } }
+function markUnavailable() { try { sessionStorage.setItem(unavailableKey, '1'); } catch { /* ignore */ } }
 let worker, pending, sequence = 0, activeStop;
 function segment(text, speed, progress) {
   if (!worker) {
@@ -52,6 +58,7 @@ export function narrationParts(text) {
 
 export function warmSpeech(text, {status, end, failed, speed = 0.98, interrupted = () => {}}) {
   activeStop?.();
+  if (narratorUnavailable()) { setTimeout(failed, 0); return {stop() {}, pause() {}, resume() {}}; }
   let stopped = false, context;
   function stop() {
     if (stopped) return;
@@ -83,11 +90,18 @@ export function warmSpeech(text, {status, end, failed, speed = 0.98, interrupted
       source.buffer = buffer; source.connect(context.destination);
       finishPrevious = new Promise(resolve => { source.onended = resolve; });
       status('Reading aloud · ' + (i + 1) + ' of ' + parts.length);
-      source.start();
+      source.start(); started = true;
     }
     await finishPrevious;
     if (!stopped) { stop(); end(); }
   }
-  play().catch(error => { if (!stopped) { console.warn('Lesson narrator:', error); stop(); failed(); } });
+  let started = false;
+  play().catch(error => {
+    if (stopped) return;
+    console.warn('Lesson narrator:', error);
+    // A failure before any audio played means the voice never loaded.
+    if (!started) markUnavailable();
+    stop(); failed();
+  });
   return {stop, pause: () => context?.suspend(), resume: () => context?.resume()};
 }
