@@ -24,23 +24,31 @@ byId('example').textContent=lesson.example;
 byId('example').style.whiteSpace='pre-line';
 {const t=teachButton(day,'teach-btn');if(t){t.style.marginTop='10px';byId('example').after(t)}}
 
-// Integrate labs into relevant lessons
+// Labs appear on the exact days the skill is taught (from math-plan.js)
 const labMap = [
-  { days: [46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75], href: 'fraction-lab.html', label: 'Practice in Fraction lab' },
-  { days: [76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100], href: 'decimal-lab.html', label: 'Practice in Decimal lab' },
-  { days: [101,102,103,104,105,106,107,108,109,110,111,112,113,114,115], href: 'measurement-lab.html', label: 'Practice in Measurement lab' },
-  { days: [136,137,138,139,140], href: 'volume-lab.html', label: 'Practice in Volume lab' },
-  { days: [141,142,143,144,145], href: 'coordinate-lab.html', label: 'Practice in Coordinate lab' }
+  // Fraction weeks (10–15, days 46–75)
+  { days: Array.from({length:30}, (_,i)=>46+i), href: 'fraction-lab.html', label: 'Practice in Fraction lab' },
+  // Decimal weeks (16–20, days 76–100)
+  { days: Array.from({length:25}, (_,i)=>76+i), href: 'decimal-lab.html', label: 'Practice in Decimal lab' },
+  // Measurement conversion weeks (21–22, days 101–110)
+  { days: Array.from({length:10}, (_,i)=>101+i), href: 'measurement-lab.html', label: 'Practice in Measurement lab' },
+  // Volume week (27, days 131–135)
+  { days: [131,132,133,134,135], href: 'volume-lab.html', label: 'Practice in Volume lab' },
+  // Coordinate week (28, days 136–140)
+  { days: [136,137,138,139,140], href: 'coordinate-lab.html', label: 'Practice in Coordinate lab' }
 ];
 const lab = labMap.find(l => l.days.includes(day));
 if (lab) {
   const labLink = document.createElement('p');
   labLink.style.margin = '1rem 0';
+  labLink.style.padding = '0.8rem 1rem';
+  labLink.style.background = '#f4f7f6';
+  labLink.style.borderRadius = '6px';
+  labLink.style.borderLeft = '4px solid #1d6b3a';
   const a = document.createElement('a');
   a.href = lab.href;
   a.className = 'worklink';
-  a.style.display = 'inline-block';
-  a.style.marginTop = '0.5rem';
+  a.style.fontWeight = '600';
   a.textContent = lab.label + ' →';
   labLink.append(document.createTextNode('This lesson has a matching interactive lab. '), a);
   byId('example').after(labLink);
