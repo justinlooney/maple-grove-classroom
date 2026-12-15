@@ -1,3 +1,4 @@
+import {blockedHosts, explain, hosts} from './network-check.js';
 import {meter} from './storage-meter.js';
 import {renderPlanner} from './parent-planner.js';
 import {assignment, periods, dayLabel} from './day-schedule.js';
@@ -275,6 +276,10 @@ function renderAi() {
         } catch (e) {
           const why = String(e?.message || e || '').slice(0, 160) || 'no details';
           status.textContent = 'Could not start the helper (' + why + '). The first download needs an internet connection. If it still fails, try the Lighter model, close other tabs, or use another computer.';
+          // If the download sites are blocked on this network, say so plainly.
+          const blocked = ai.supported() ? await blockedHosts(hosts.ai) : [];
+          const reason = explain(blocked, 'AI helper');
+          if (reason) status.textContent = 'Could not download the helper. ' + reason;
         } finally { meter.hidden = true; actions.querySelectorAll('button').forEach(b => b.disabled = false); }
       }));
       if (ok) actions.append(button('Remove from this computer', async () => { await ai.remove(st.model); renderAi(); }, 'secondary'));
