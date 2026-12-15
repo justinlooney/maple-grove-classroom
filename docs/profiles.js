@@ -1,7 +1,8 @@
 // Student profiles. The active student's work lives in the usual classroom records, so every
 // page keeps working unchanged. Switching students sets the current work aside under a
 // per-student record and brings the other student's work back.
-import {profileRegistry, stashKey, isStudentKey} from './progress-files.js';
+import {profileRegistry, stashKey, isStudentKey, stashEntries} from './progress-files.js';
+import {packJSON} from './compact.js';
 import {asOwner} from './student-guard.js';
 
 const fallback = {active: 's1', students: [{id: 's1', name: 'Alex'}]};
@@ -53,9 +54,9 @@ function switchNow(id) {
   if (!target) throw Error('Student not found.');
   const current = studentEntries();
   let incoming = {};
-  try { incoming = JSON.parse(localStorage.getItem(stashKey(id)))?.entries || {}; } catch { incoming = {}; }
-  // Set the current student's work aside first; if storage is full, undo and stop.
-  try { localStorage.setItem(stashKey(r.active), JSON.stringify({entries: current})); }
+  try { incoming = stashEntries(JSON.parse(localStorage.getItem(stashKey(id)))) || {}; } catch { incoming = {}; }
+  // Set the current student's work aside first, compressed; if storage is full, undo and stop.
+  try { localStorage.setItem(stashKey(r.active), JSON.stringify({packed: packJSON(current)})); }
   catch { throw Error('This browser is out of storage space. Download a backup and remove an old student first.'); }
   try {
     for (const k of Object.keys(current)) localStorage.removeItem(k);
