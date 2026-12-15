@@ -6,46 +6,66 @@
 <title>Progress snapshot · Maple Grove</title>
 <link rel="stylesheet" href="learn.css">
 <style>
-.report { max-width: 800px; margin: 1rem auto; }
-.header { border-bottom: 2px solid #1d302b; padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-.stat { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background: #fff; text-align: center; }
-.stat strong { display: block; font-size: 1.6rem; color: #1d302b; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #eee; }
-.pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: #e8f5e9; }
-.need { background: #ffebee; }
-.warn { background: #fff8e1; }
-@media print {
-  header, .no-print { display: none !important; }
-  body { background: #fff; }
-}
+.snap { max-width: 640px; margin: 1.5rem auto; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.big { font-size: 1.4em; font-weight: 700; color: #1a4d38; }
 </style>
 </head>
 <body>
 <header>
-<nav aria-label="School">
-<a href="desk.html">My desk</a>
-<a href="lesson-book.html">Lesson book</a>
-<a href="practice.html">Practice room</a>
-<a href="fraction-lab.html">Fraction lab</a>
-<a href="outcomes.html">Outcomes</a>
-<a href="scope.html">Scope</a>
-<a href="printable-week.html">Printable week</a>
-<a href="progress-snapshot.html" aria-current="page">Progress snapshot</a>
-<a href="getting-started.html">Getting started</a>
-<a href="parent.html">For parents</a>
+<nav>
+<a href="desk.html">Today</a>
+<a href="parent.html">Parents</a>
+<a href="progress-snapshot.html" aria-current="page">Snapshot</a>
 </nav>
 </header>
-<main class="report">
-<div class="header">
+<main class="snap">
 <h1>Progress snapshot</h1>
-<p>A simple view of work saved on this device. Print or screenshot for records.</p>
+<p class="lede">A simple look at today and this week. Everything stays in this browser.</p>
+
+<div class="card">
+<h2>Today</h2>
+<p id="todayStatus" class="big">Loading…</p>
+<p id="todayDetail"></p>
 </div>
-<div class="no-print" style="margin-bottom:1rem"><button type="button" onclick="window.print()">Print this snapshot</button> <a href="parent.html">Full parent dashboard</a></div>
-<div id="content">Loading…</div>
+
+<div class="card">
+<h2>This week</h2>
+<p id="weekStatus" class="big"></p>
+<ul id="weekList"></ul>
+</div>
+
+<div class="card">
+<h2>Needs a look</h2>
+<p id="needs"></p>
+</div>
+
+<p><a href="parent.html">Full parent dashboard</a> · <a href="desk.html">Back to Today</a></p>
 </main>
-<script type="module" src="progress-snapshot.js"></script>
+<script>
+// Simple local snapshot using localStorage keys the site already uses
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+}
+const day = read('maple-day') || 1;
+const progress = read('maple-progress') || {};
+const todayEl = document.getElementById('todayStatus');
+const detail = document.getElementById('todayDetail');
+const weekEl = document.getElementById('weekStatus');
+const list = document.getElementById('weekList');
+const needs = document.getElementById('needs');
+
+const subjects = ['opening','math','reading','grammar','composition','history','science','special'];
+const doneToday = subjects.filter(s => progress[`${s}-${day}`] === 'done').length;
+todayEl.textContent = doneToday + ' of ' + subjects.length + ' subjects finished today';
+detail.textContent = 'Day ' + day + '. Open Today to continue.';
+
+// Rough week estimate
+const weekDone = Object.keys(progress).filter(k => progress[k] === 'done').length;
+weekEl.textContent = weekDone + ' lessons marked done';
+list.innerHTML = '<li>Open the full dashboard for subject-by-subject detail.</li>';
+
+needs.textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
+</script>
 </body>
 </html>
