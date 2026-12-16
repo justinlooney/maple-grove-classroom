@@ -62,59 +62,107 @@ function render() {
 render();
 addEventListener('pageshow', render);
 
-// ---- My math skills --------------------------------------------------------
-// Each arithmetic lesson is one skill. Practice keeps a review box for it (1–5);
-// box 4 or higher means the next review is a week or more away, which counts as mastered.
+// ---- My skills ----------------------------------------------------------------
+// Math and grammar have practice with review boxes (1–5); box 4 or higher means the next
+// review is a week or more away, which counts as mastered. Science and history skills are
+// judged from notebook pages: a skill is mastered after two clean filed pages, or when every
+// page that teaches it so far is filed without a missed answer.
 const states = {
-  mastered: ['Mastered', 'Practice again'],
-  due: ['Ready to review', 'Review now'],
-  practicing: ['Practicing', 'Practice'],
-  new: ['Not started', 'Try it'],
-  later: ['Coming later', '']
+  mastered: 'Mastered', due: 'Ready to review', practicing: 'Practicing', new: 'Not started', later: 'Coming later'
 };
-function skillState(day, P, current) {
-  const s = P.skills?.[day];
-  if (s) return s.box >= 4 ? 'mastered' : s.due <= today() ? 'due' : 'practicing';
-  const paper = readPaper(day, 1).paper;
-  if (paper?.done) {
-    const missed = Object.values(paper.missed || {}).reduce((a, b) => a + b, 0);
-    return missed ? 'due' : 'practicing';
+const subjectTabs = [['math', 'Math'], ['grammar', 'Grammar'], ['science', 'Science'], ['history', 'History']];
+let skillSubject = 'math', index = null;
+const slotOf = key => lessonSlots.find(p => p.key === key)?.slot;
+function pageState(key, day) {
+  const paper = readPaper(day, slotOf(key)).paper;
+  if (!paper?.done) return null;
+  return Object.values(paper.missed || {}).some(n => n > 0) ? 'missed' : 'clean';
+}
+function boxState(b) { return b.box >= 4 ? 'mastered' : b.due <= today() ? 'due' : 'practicing'; }
+// Returns [state, link text, link url].
+function judge(subject, skill, P, current) {
+  const taught = skill.days.filter(d => d <= current);
+  if (subject === 'math') {
+    const d = skill.days[0], s = P.skills?.[d];
+    const st = s ? boxState(s) : pageState('math', d) === 'missed' ? 'due' : pageState('math', d) ? 'practicing' : d <= current ? 'new' : 'later';
+    return [st, {mastered: 'Practice again', due: 'Review now', practicing: 'Practice', new: 'Try it'}[st], 'practice.html?skill=' + d];
   }
-  return day <= current ? 'new' : 'later';
+  if (subject === 'grammar') {
+    const g = P.grammar?.[skill.week], pages = skill.days.map(d => pageState('grammar', d)).filter(Boolean);
+    let st = g ? boxState(g) : pages.includes('missed') ? 'due' : pages.length ? 'practicing' : taught.length ? 'new' : 'later';
+    if (!g && pages.length === 5 && !pages.includes('missed')) st = 'mastered';
+    return [st, {mastered: 'Practice again', due: 'Review now', practicing: 'Practice', new: 'Try it'}[st], 'practice.html?grammar=' + skill.week];
+  }
+  const pages = taught.map(d => [d, pageState(subject, d)]);
+  const filed = pages.filter(([, p]) => p), clean = filed.filter(([, p]) => p === 'clean');
+  const lastFiled = filed.at(-1);
+  let st;
+  if (!taught.length) st = 'later';
+  else if (!filed.length) st = 'new';
+  else if (lastFiled[1] === 'missed') st = 'due';
+  else if (clean.length >= 2 || clean.length === taught.length) st = 'mastered';
+  else st = 'practicing';
+  if (st === 'later') return [st, '', ''];
+  const target = st === 'due' ? lastFiled[0] : st === 'new' ? taught[0] : (pages.find(([, p]) => !p) || filed.at(-1))[0];
+  const label = st === 'due' ? 'Review day ' + target : st === 'new' ? 'Start day ' + target : st === 'mastered' ? 'Look again' : 'Open day ' + target;
+  return [st, label, 'index.html?lesson=' + subject + '&day=' + target];
+}
+function weekOf(subject, skill) {
+  if (subject === 'grammar') return 'Week ' + skill.week;
+  const w = [...new Set(skill.days.map(d => Math.ceil(d / 5)))];
+  return (w.length > 1 ? 'Weeks ' + w.slice(0, 3).join(', ') + (w.length > 3 ? '…' : '') : 'Week ' + w[0]) + (skill.code ? ' · ' + skill.code : '');
+}
+function drawTabs() {
+  const host = $('skillTabs'); host.replaceChildren();
+  for (const [key, label] of subjectTabs) {
+    const b = el('button', label, 'skill-tab'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(key === skillSubject));
+    b.onclick = () => { skillSubject = key; drawTabs(); renderSkills(); };
+    host.append(b);
+  }
 }
 async function renderSkills() {
   const host = $('skillQuarters');
-  let title;
-  try { ({mathSkillTitle: title} = await import('./math-course.js')); }
-  catch { host.replaceChildren(el('p', 'Skills could not load. Check the connection and open this page again.')); return; }
-  const P = read('practice', {}), current = currentDay(), nowWeek = Math.ceil(current / 5);
-  const total = {mastered: 0, due: 0, practicing: 0};
+  if (!index) {
+    try { ({skillIndex: index} = await import('./skill-index.js')); }
+    catch { host.replaceChildren(el('p', 'Skills could not load. Check the connection and open this page again.')); return; }
+  }
+  const subject = skillSubject, list = index[subject], P = read('practice', {}), current = currentDay(), nowWeek = Math.ceil(current / 5);
+  const total = {mastered: 0, due: 0};
   host.replaceChildren();
   for (const q of quarters) {
-    const first = (q.weeks[0] - 1) * 5 + 1, last = q.weeks[1] * 5, count = {mastered: 0, due: 0, practicing: 0};
-    const list = el('ol', null, 'skill-list');
-    for (let d = first; d <= last; d++) {
-      const st = skillState(d, P, current), [word, action] = states[st];
-      if (st in count) { count[st]++; total[st]++; }
+    const first = (q.weeks[0] - 1) * 5 + 1, last = q.weeks[1] * 5;
+    const mine = list.filter(k => k.days[0] >= first && k.days[0] <= last);
+    if (!mine.length) continue;
+    const count = {mastered: 0, due: 0, practicing: 0};
+    const ol = el('ol', null, 'skill-list');
+    for (const k of mine) {
+      const [st, action, url] = judge(subject, k, P, current);
+      if (st in count) count[st]++;
+      if (st === 'mastered' || st === 'due') total[st]++;
       const li = el('li', null, 'skill ' + st);
       const dot = el('span', null, 'skill-dot'); dot.setAttribute('aria-hidden', 'true');
       const text = el('span', null, 'skill-text');
-      text.append(el('strong', title(d)), el('small', 'Week ' + Math.ceil(d / 5) + ' · ' + word));
+      text.append(el('strong', k.title), el('small', weekOf(subject, k) + ' · ' + states[st]));
       li.append(dot, text);
-      if (action) { const a = el('a', action, 'skill-go'); a.href = 'practice.html?skill=' + d; a.setAttribute('aria-label', action + ': ' + title(d)); li.append(a); }
-      list.append(li);
+      if (action) { const a = el('a', action, 'skill-go'); a.href = url; a.setAttribute('aria-label', action + ': ' + k.title); li.append(a); }
+      ol.append(li);
     }
     const box = el('details', null, 'skill-q');
     if (nowWeek >= q.weeks[0] && nowWeek <= q.weeks[1]) box.open = true;
-    const sum = el('summary');
-    const bits = [count.mastered + ' mastered'];
+    const sum = el('summary'), bits = [count.mastered + ' mastered'];
     if (count.due) bits.push(count.due + ' to review');
     if (count.practicing) bits.push(count.practicing + ' practicing');
-    sum.append(el('strong', q.name), el('span', bits.join(' · ') + ' · of ' + (last - first + 1)));
-    box.append(sum, list);
+    sum.append(el('strong', q.name), el('span', bits.join(' · ') + ' · of ' + mine.length));
+    box.append(sum, ol);
     host.append(box);
   }
-  $('skillTotals').textContent = total.mastered + ' of 180 skills mastered' + (total.due ? ' · ' + total.due + ' ready to review' : '');
+  const name = subjectTabs.find(([k]) => k === subject)[1].toLowerCase();
+  $('skillTotals').textContent = total.mastered + ' of ' + list.length + ' ' + name + ' skills mastered' + (total.due ? ' · ' + total.due + ' ready to review' : '');
+  $('skillHow').textContent = subject === 'math' || subject === 'grammar'
+    ? 'Mastered means Practice has spaced the next review a week or more away.'
+    : 'Based on notebook pages: two pages filed with no missed answers counts as mastered.';
 }
+drawTabs();
 renderSkills();
 addEventListener('pageshow', e => { if (e.persisted) renderSkills(); });
