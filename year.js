@@ -1,5 +1,5 @@
 // My year: 36 school weeks by quarter, real milestones, and badges.
-import {lessonSlots, el, read, readPaper} from './learn-store.js';
+import {lessonSlots, el, read, readPaper, today} from './learn-store.js';
 import {currentDay, planComplete, markedKey} from './plan-data.js';
 import {collection, stickers} from './rewards.js';
 const $ = id => document.getElementById(id);
@@ -61,3 +61,60 @@ function render() {
 }
 render();
 addEventListener('pageshow', render);
+
+// ---- My math skills --------------------------------------------------------
+// Each arithmetic lesson is one skill. Practice keeps a review box for it (1–5);
+// box 4 or higher means the next review is a week or more away, which counts as mastered.
+const states = {
+  mastered: ['Mastered', 'Practice again'],
+  due: ['Ready to review', 'Review now'],
+  practicing: ['Practicing', 'Practice'],
+  new: ['Not started', 'Try it'],
+  later: ['Coming later', '']
+};
+function skillState(day, P, current) {
+  const s = P.skills?.[day];
+  if (s) return s.box >= 4 ? 'mastered' : s.due <= today() ? 'due' : 'practicing';
+  const paper = readPaper(day, 1).paper;
+  if (paper?.done) {
+    const missed = Object.values(paper.missed || {}).reduce((a, b) => a + b, 0);
+    return missed ? 'due' : 'practicing';
+  }
+  return day <= current ? 'new' : 'later';
+}
+async function renderSkills() {
+  const host = $('skillQuarters');
+  let title;
+  try { ({mathSkillTitle: title} = await import('./math-course.js')); }
+  catch { host.replaceChildren(el('p', 'Skills could not load. Check the connection and open this page again.')); return; }
+  const P = read('practice', {}), current = currentDay(), nowWeek = Math.ceil(current / 5);
+  const total = {mastered: 0, due: 0, practicing: 0};
+  host.replaceChildren();
+  for (const q of quarters) {
+    const first = (q.weeks[0] - 1) * 5 + 1, last = q.weeks[1] * 5, count = {mastered: 0, due: 0, practicing: 0};
+    const list = el('ol', null, 'skill-list');
+    for (let d = first; d <= last; d++) {
+      const st = skillState(d, P, current), [word, action] = states[st];
+      if (st in count) { count[st]++; total[st]++; }
+      const li = el('li', null, 'skill ' + st);
+      const dot = el('span', null, 'skill-dot'); dot.setAttribute('aria-hidden', 'true');
+      const text = el('span', null, 'skill-text');
+      text.append(el('strong', title(d)), el('small', 'Week ' + Math.ceil(d / 5) + ' · ' + word));
+      li.append(dot, text);
+      if (action) { const a = el('a', action, 'skill-go'); a.href = 'practice.html?skill=' + d; a.setAttribute('aria-label', action + ': ' + title(d)); li.append(a); }
+      list.append(li);
+    }
+    const box = el('details', null, 'skill-q');
+    if (nowWeek >= q.weeks[0] && nowWeek <= q.weeks[1]) box.open = true;
+    const sum = el('summary');
+    const bits = [count.mastered + ' mastered'];
+    if (count.due) bits.push(count.due + ' to review');
+    if (count.practicing) bits.push(count.practicing + ' practicing');
+    sum.append(el('strong', q.name), el('span', bits.join(' · ') + ' · of ' + (last - first + 1)));
+    box.append(sum, list);
+    host.append(box);
+  }
+  $('skillTotals').textContent = total.mastered + ' of 180 skills mastered' + (total.due ? ' · ' + total.due + ' ready to review' : '');
+}
+renderSkills();
+addEventListener('pageshow', e => { if (e.persisted) renderSkills(); });
