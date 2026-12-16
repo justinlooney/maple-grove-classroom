@@ -30,8 +30,7 @@ function week(current, selected) {
     const b = el('button'); b.type = 'button';
     b.setAttribute('aria-pressed', String(d === selected));
     const name = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][(d - 1) % 5], done = dayDone(d);
-    b.setAttribute('aria-label', dayLabel(d) + ', day ' + d + (done ? ', finished' : '') + (d === current ? ', today' : ''));
-    b.append(el('span', name), el('b', String(d)));
+    b.append(el('span', name), el('b', String(d)), el('span', ', day ' + d + (done ? ', finished' : '') + (d === current ? ', today' : ''), 'mg-sr'));
     if (done) { const dot = el('span', null, 'dot'); dot.setAttribute('aria-hidden', 'true'); b.append(dot); }
     b.onclick = () => { shown = d === current ? null : d; render(); };
     buttons.push(b);
@@ -91,7 +90,6 @@ function render() {
     const word = statusWord(e, isNext);
     a.append(num, text);
     if (word) a.append(el('em', word));
-    a.setAttribute('aria-label', label + ', ' + clock(p.start) + ': ' + e.lesson.title + (word ? '. ' + word : ''));
     const li = el('li'); li.append(a); items.push(li);
   });
   $('courses').replaceChildren(...items);

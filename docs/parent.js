@@ -1,7 +1,10 @@
 import {blockedHosts, explain, hosts} from './network-check.js';
 import {meter} from './storage-meter.js';
 import {renderPlanner} from './parent-planner.js';
-import {assignment, periods, dayLabel} from './day-schedule.js';
+import {periods, dayLabel} from './day-basics.js';
+// Lesson text is large, so it loads after the page is up and before the review list needs it.
+let assignment = null, schedule = null;
+const loadSchedule = () => schedule ||= import('./day-schedule.js').then(m => { assignment = m.assignment; });
 import {mathPlan} from './math-plan.js';
 import {read, write, readPaper, lessonSlots, subjectNames, el, button, today, daysBetween} from './learn-store.js';
 import * as ai from './ai-helper.js';
@@ -58,7 +61,7 @@ function gather() {
       const {paper, key} = readPaper(day, p.slot);
       if (!paper) continue;
       let lesson = null;
-      try { lesson = assignment(day, p.slot); } catch { /* lesson unavailable */ }
+      try { lesson = assignment ? assignment(day, p.slot) : null; } catch { /* lesson unavailable */ }
       papers.push({day, slot: p.slot, subject: p.key, paper, key, lesson});
     }
   }
@@ -92,8 +95,11 @@ function card(title, value, note) {
 }
 function open() {
   $('gate').hidden = true; $('dash').hidden = false;
-  render();
+  if (assignment) { render(); return; }
+  $('dash').setAttribute('aria-busy', 'true');
+  loadSchedule().catch(() => {}).finally(() => { $('dash').removeAttribute('aria-busy'); render(); });
 }
+addEventListener('load', () => setTimeout(() => loadSchedule().catch(() => {}), 300));
 function render() {
   renderPlanner();
   const {current, papers} = gather();
