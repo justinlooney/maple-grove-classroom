@@ -116,3 +116,9 @@ h2.hub-title{margin-top:.6em}
 .labs{margin:36px 0 24px}.labs h2{margin:0 0 4px}
 #daily>.cards{margin-top:24px}
 .hub-week{display:flex;flex-direction:column;gap:2px;margin:0 0 1rem;padding:12px 16px;border-radius:14px;background:#fff6d6;border:1px solid #e8cf7a;color:#3d3000;text-decoration:none}.hub-week span{font-weight:700;color:#5a4300}
+.choices{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+button.choice{text-align:left;background:#fff;color:inherit;border:2px solid var(--mg-line,#d8e4dc);border-radius:12px;padding:12px 14px;font:inherit;min-height:48px}
+button.choice.right{border-color:#3d6b3f;background:#e9f3ec}
+button.choice.wrong{border-color:#a3402a;background:#fbeae5}
+button.choice:disabled{opacity:1;color:inherit}
+.choice-q{font-weight:700;font-size:1.1em}
