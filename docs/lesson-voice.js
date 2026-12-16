@@ -1,3 +1,4 @@
+import {queueSpeech} from './speech-queue.js';
 import {warmSpeech, narratorUnavailable, retryNarrator} from './warm-narrator.js';
 import {blockedHosts, explain, hosts} from './network-check.js';
 // Manual notebook narration is independent of the classroom bell and teacher announcements.
@@ -139,28 +140,16 @@ function deviceVoice(source, lesson, beforeRead) {
       if (id !== run) return;
       if (!synth || !window.SpeechSynthesisUtterance) { fail(); return; }
       usingSpeech = true;
-      const parts = text.match(/.{1,160}(?:\s+|$)|\S{1,160}/gs) || [];
-      let index = 0;
-      function next() {
-        if (id !== run) return;
-        clearTimeout(timer);
-        if (index === parts.length) { reset('Finished reading.'); return; }
-        utterance = new SpeechSynthesisUtterance(parts[index++].trim());
-        utterance.lang = 'en-US';
-        utterance.rate = 0.94;
-        utterance.onstart = () => {
-          if (id !== run) return;
-          status.textContent = 'Reading aloud…';
-          clearTimeout(timer);
-          timer = setTimeout(fail, 60000);
-        };
-        utterance.onend = next;
-        utterance.onerror = fail;
-        timer = setTimeout(fail, 7000);
-        try { synth.speak(utterance); } catch { fail(); }
-      }
       if (synth.paused) synth.resume();
-      next();
+      // Queue the whole lesson at once so the voice doesn't pause between pieces.
+      const queued = queueSpeech(text, {
+        onstart: (i, n) => { if (id !== run) return; status.textContent = 'Reading aloud…'; clearTimeout(timer); timer = setTimeout(fail, 60000); },
+        onend: () => { if (id === run) reset('Finished reading.'); },
+        onerror: e => { if (id === run && e?.error !== 'interrupted' && e?.error !== 'canceled') fail(); }
+      });
+      if (!queued.length) { reset('Finished reading.'); return; }
+      utterance = queued[0];
+      timer = setTimeout(fail, 7000);
     }
     if (synth?.speaking || synth?.pending) synth.cancel();
     speak();

@@ -1,3 +1,4 @@
+import {queueSpeech} from './speech-queue.js';
 import {illustrate} from './illustration.js';
 import * as T from './three.module.js';
 
@@ -29,15 +30,10 @@ export function classroomTeacher(scene){
   const run=++speechRun;
   window.speechSynthesis.cancel();voiced=false;
   if(!enabled||!text)return;
-  const parts=text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+(?:$|[.!?])/g)||[text];
   const voices=speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en-US/i.test(v.lang)&&/samantha|jenny|zira|female/i.test(v.name))||voices.find(v=>/^en-US/i.test(v.lang));
-  function say(i){
-   if(run!==speechRun||i>=parts.length){if(run===speechRun)voiced=false;return}
-   const u=new SpeechSynthesisUtterance(parts[i].trim());u.lang='en-US';u.rate=.94;if(voice)u.voice=voice;
-   u.onstart=()=>{if(run===speechRun)voiced=true};u.onend=()=>say(i+1);u.onerror=()=>{if(run===speechRun)voiced=false};speechSynthesis.speak(u);
-  }
-  say(0);
+  // Queue every sentence at once so Mrs. Ellis doesn't pause between them.
+  queueSpeech(text,{voice,onstart:()=>{if(run===speechRun)voiced=true},onend:()=>{if(run===speechRun)voiced=false},onerror:()=>{if(run===speechRun)voiced=false}});
  }
  const bookCanvas=document.createElement('canvas');bookCanvas.width=320;bookCanvas.height=400;
  const bookTex=new T.CanvasTexture(bookCanvas);bookTex.colorSpace=T.SRGBColorSpace;
