@@ -90,8 +90,9 @@ function coachView(c){
  d.append(el('p','What works: '+c.strength),el('p','Next step: '+c.next));
  return d;
 }
-function dialogTop(dialog,kicker,title,close){
- const top=el('div',undefined,'book-top'),titles=el('div');titles.append(el('small',kicker),el('h2',title));
+const subjectInk={opening:'#5e6b36',math:'#275875',reading:'#a8401b',grammar:'#544e80',composition:'#90405b',history:'#16676a',science:'#376648',special:'#754474'};
+function dialogTop(dialog,kicker,title,close,key){
+ const top=el('div',undefined,'book-top'),titles=el('div');if(subjectInk[key])top.style.setProperty('--ink',subjectInk[key]);titles.append(el('small',kicker),el('h2',title));
  const deskLink=el('a','Today');deskLink.href='desk.html';
  top.append(titles,deskLink,action('Close',close));dialog.append(top);
 }
@@ -306,7 +307,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    return ok;
   };
   stopLessonVoice?.();
-  book.replaceChildren();dialogTop(book,dayLabel(day)+' · '+l.book+' · Page '+l.page,l.title,closeBook);
+  book.replaceChildren();dialogTop(book,dayLabel(day)+' · '+l.book+' · Page '+l.page,l.title,closeBook,periods[slot].key);
   const saveBar=el('div',undefined,'save-bar');saveBar.append(saveLabel);
   if(!locked)saveBar.append(action('Save & close',()=>{
    if(!save())return;
@@ -401,8 +402,9 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    source.append(drafts)
   }
   const recording = !legacy && periods[slot].key === 'history' && day === 3 ? 'audio/history-day-3.mp3?v=warm-1' : null;
-  source.append(narrator);
-  stopLessonVoice = lessonVoice(narrator, l, recording);
+  // The narrator sits first, so Play is the first thing on the Listen step.
+  source.prepend(narrator);narrator.classList.add('narrator-top');
+  stopLessonVoice = lessonVoice(narrator, l, recording, 'h3');
   const notice=el('p',storageWarn?'This browser could not save your work. Keep this tab open.':'','day-status');notice.id='bookNotice';notice.setAttribute('role','status');source.append(notice);
   linkOutcomes(source,periods[slot].key,day);
   wrap.append(source,work);book.append(wrap);

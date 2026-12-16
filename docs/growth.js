@@ -30,7 +30,7 @@ function chosen(all) {
 }
 const short = when => season(when) + ' ’' + when.slice(2, 4);
 function chart(attempts) {
-  const areas = [['Math', a => a.parts.math, '#275875'], ['Reading', a => a.parts.reading, '#844c34'], ['Language', a => a.parts.language, '#544e80'], ['Science', a => a.parts.science, '#376648']];
+  const areas = [['Math', a => a.parts.math, '#275875'], ['Reading', a => a.parts.reading, '#a8401b'], ['Language', a => a.parts.language, '#544e80'], ['Science', a => a.parts.science, '#376648']];
   const W = 420, H = 230, left = 46, right = 18, top = 14, bottom = 42;
   const x = i => attempts.length === 1 ? left + (W - left - right) / 2 : left + i * (W - left - right) / (attempts.length - 1);
   const y = v => top + (100 - v) * (H - top - bottom) / 100;
