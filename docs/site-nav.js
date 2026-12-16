@@ -31,13 +31,13 @@ function name() { try { return firstName(); } catch { return 'Student'; } }
 
 export function studentChip() {
   const n = name();
-  return `<a class="mg-student" href="progress.html#students" aria-label="Student: ${esc(n)}. Switch student"><i aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</i><span data-mg-name>${esc(n)}</span></a>`;
+  return `<a class="mg-student" href="progress.html#students"><i aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</i><span data-mg-name>${esc(n)}</span><span class="mg-sr">, switch student</span></a>`;
 }
 // Refresh the name after switching or restoring.
 export function refreshName() {
   const n = name();
   for (const s of document.querySelectorAll('[data-mg-name]')) s.textContent = n;
-  for (const a of document.querySelectorAll('.mg-student')) { a.setAttribute('aria-label', 'Student: ' + n + '. Switch student'); a.querySelector('i').textContent = n.slice(0, 1).toUpperCase(); }
+  for (const a of document.querySelectorAll('.mg-student')) { a.querySelector('i').textContent = n.slice(0, 1).toUpperCase(); }
 }
 export function draw(body = document.body) {
   const area = body.dataset.area;

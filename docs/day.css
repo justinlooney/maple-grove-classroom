@@ -59,3 +59,33 @@ body.in-class #tray{width:min(465px,calc(100vw - 24px))}
 /* The notebook header's Today link is a button; keep it green (a general link rule made it white on white). */
 .day-dialog .book-top a:any-link{background:#1f6b4a;color:#fff;border:none;text-decoration:none}
 .day-dialog .book-top a:any-link:hover{background:#185a3d}
+
+/* One step at a time (lesson-steps.js) */
+.day-dialog.stepped{font:17px/1.55 var(--mg-body)}
+.day-dialog.stepped h2,.day-dialog.stepped h3,.day-dialog.stepped h4{font-family:var(--mg-display)}
+.day-dialog.stepped .book-spread{display:block}
+.day-dialog.stepped .book-source,.day-dialog.stepped .book-work{border:0;max-width:760px;margin:0 auto;padding:20px clamp(16px,4vw,32px) 8px;background:transparent}
+.day-dialog.stepped .book-source[hidden],.day-dialog.stepped .book-work[hidden]{display:none}
+.step-tabs{position:sticky;top:0;z-index:5;background:#24302b;padding:8px clamp(10px,3vw,20px)}
+.step-tabs ol{list-style:none;margin:0 auto;padding:0;max-width:760px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.step-tab{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:700 15px var(--mg-body);cursor:pointer}
+.step-tab .step-num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;font-size:13px}
+.step-tab.passed{background:rgba(255,255,255,.18);border-color:transparent}
+.step-tab[aria-current]{background:#fff;color:#173a52;border-color:#fff}
+.step-tab[aria-current] .step-num{background:#173a52;color:#fff;border-color:#173a52}
+.step-tab:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.step-tab{flex-direction:column;gap:2px;font-size:13px;min-height:54px}}
+.step-foot{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;padding:12px clamp(14px,4vw,28px) calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d9d1bd}
+.step-foot .plain{min-height:52px;padding:0 20px;border-radius:26px;border:2px solid #c9c1ad;background:#fff;color:#1f2a24;font:700 17px var(--mg-body)}
+.step-next{flex:1;min-height:52px;border-radius:26px;border:0;background:#1f6b4a;color:#fff;font:700 18px var(--mg-body);cursor:pointer}
+.step-next:hover{background:#185a3d}
+.day-dialog.stepped .book-work [data-role="check"]{display:none}
+.step-results{border-radius:16px;padding:14px 16px;margin:0 0 16px;background:#eef6f0;border:1px solid #b9d5c1}
+.step-results h3{margin:0 0 4px;font-size:22px;color:#1d4d3c}
+.step-results p{margin:0 0 8px}
+.step-showme{margin:16px 0}
+.day-dialog.stepped .step-off{display:none!important}
+.step-pictures a{font-weight:700}
+.day-dialog.stepped input,.day-dialog.stepped textarea,.day-dialog.stepped select{font-family:var(--mg-body)}
+.step-heading{margin:0 0 8px;font-size:22px;color:#1d4d3c}
+.day-dialog.stepped .book-source:focus,.day-dialog.stepped .book-work:focus{outline:none}
