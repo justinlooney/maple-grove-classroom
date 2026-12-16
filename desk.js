@@ -1,6 +1,7 @@
 // Today: the week strip, the next lesson and the day's path.
 import {firstName} from './profiles.js';
 import {safariNotice} from './safari-keep.js';
+import {streakInfo, goalKinds, readGoal, setGoal, checkGoal} from './rewards.js';
 import {lessonSlots, el, read, readPaper} from './learn-store.js';
 import {dayLabel, periods, clock} from './day-basics.js';
 import {activity, currentDay, subjects, loadLessons, planComplete, markedKey} from './plan-data.js';
@@ -8,20 +9,6 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let shown = null;   // the day shown in the path; null = the current school day
 
-function streak() {
-  const keys = ['fractionLab', 'decimalLab', 'volumeLab', 'coordinateLab', 'practice'];
-  const days = new Set();
-  for (const k of keys) {
-    const data = read(k, {});
-    for (const a of data.attempts || data.log || []) if (a.date) days.add(a.date);
-  }
-  let count = 0, d = new Date().toISOString().slice(0, 10);
-  for (const day of [...days].sort().reverse()) {
-    if (day !== d) break;
-    count++; const prev = new Date(d); prev.setDate(prev.getDate() - 1); d = prev.toISOString().slice(0, 10);
-  }
-  return count;
-}
 const dayDone = day => lessonSlots.every(p => planComplete(readPaper(day, p.slot).paper, read(markedKey(day, p.slot), false)));
 const statusWord = (e, isNext) => e.status === 'Revise my work' ? 'Revise' : e.done ? (e.status === 'Reviewed' ? 'Reviewed' : 'Done') : isNext ? 'Now' : e.paper ? 'Started' : '';
 
@@ -48,8 +35,8 @@ function render() {
 
   $('greeting').textContent = (new Date().getHours() < 12 ? 'Good morning, ' : 'Hello, ') + firstName() + '.';
   $('day').textContent = dayLabel(day) + ' · Day ' + day + (day !== current ? ' · not today' : '');
-  const s = streak();
-  $('streak').textContent = s ? s + '-day practice streak' : '';
+  const sk = streakInfo();
+  $('streak').textContent = sk.current ? '🔥 ' + sk.current + '-day learning streak' + (sk.today ? '' : ' · learn today to keep it going') : '';
   week(current, day);
 
   const card = $('next'), go = $('launch');
@@ -110,3 +97,41 @@ window.addEventListener('pageshow', render);
 render();
 { const tip = safariNotice($('main')); if (tip) document.querySelector('.hello')?.after(tip); }
 loadLessons().then(render);
+
+// ---- Streak and weekly goal ---------------------------------------------------------
+function drawGoal(changing = false) {
+  const body = $('goalBody'); body.replaceChildren();
+  const g = checkGoal();
+  if (!g || changing) {
+    body.append(el('p', 'Pick one goal. You can change it any time this week.', 'goal-hint'));
+    const form = el('div', null, 'goal-pick');
+    for (const [kind, k] of Object.entries(goalKinds)) {
+      const group = el('div', null, 'goal-kind'), label = el('span', k.label[0].toUpperCase() + k.label.slice(1));
+      label.id = 'gk-' + kind; group.setAttribute('role', 'group'); group.setAttribute('aria-labelledby', label.id);
+      group.append(label);
+      for (const n of k.choices) {
+        const b = el('button', String(n), 'goal-choice'); b.type = 'button';
+        b.setAttribute('aria-label', n + ' ' + k.label);
+        if (g && g.kind === kind && g.target === n) b.setAttribute('aria-pressed', 'true');
+        b.onclick = () => { if (setGoal(kind, n)) { drawGoal(); $('goalStatus').textContent = 'Goal set: ' + n + ' ' + k.label + ' this week.'; } else $('goalStatus').textContent = 'The goal could not be saved on this device.'; };
+        group.append(b);
+      }
+      form.append(group);
+    }
+    body.append(form);
+    if (g) { const cancel = el('button', 'Keep my goal', 'goal-link'); cancel.type = 'button'; cancel.onclick = () => drawGoal(); body.append(cancel); }
+    return;
+  }
+  const k = goalKinds[g.kind], pct = Math.min(100, Math.round(100 * g.now / g.target)), met = g.now >= g.target;
+  const line = el('p', null, 'goal-line');
+  line.append(el('strong', Math.min(g.now, g.target) + ' of ' + g.target), document.createTextNode(' ' + k.label));
+  const bar = el('div', null, 'goal-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Goal progress');
+  bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(g.target)); bar.setAttribute('aria-valuenow', String(Math.min(g.now, g.target)));
+  const fill = el('span'); fill.style.width = pct + '%'; bar.append(fill);
+  body.append(line, bar);
+  if (met) body.append(el('p', '🎯 Goal reached! The Goal Getter badge is yours.', 'goal-met'));
+  const change = el('button', 'Change goal', 'goal-link'); change.type = 'button'; change.onclick = () => drawGoal(true);
+  body.append(change);
+}
+drawGoal();
+window.addEventListener('pageshow', () => drawGoal());
