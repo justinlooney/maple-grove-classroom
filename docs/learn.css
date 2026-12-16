@@ -122,3 +122,10 @@ button.choice.right{border-color:#3d6b3f;background:#e9f3ec}
 button.choice.wrong{border-color:#a3402a;background:#fbeae5}
 button.choice:disabled{opacity:1;color:inherit}
 .choice-q{font-weight:700;font-size:1.1em}
+.narrated{margin:12px 0 24px}
+.narrated-group{background:#fff;border:1px solid var(--mg-line,#d8e4dc);border-radius:14px;padding:0 14px;margin:0 0 10px}
+.narrated-group summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;cursor:pointer;gap:10px}
+.narrated-group summary span{font-size:14px;color:var(--mg-soft,#4d5c53);font-weight:700}
+.narrated-group ul{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.narrated-group button{width:100%;text-align:left;background:#f4faf6;color:var(--mg-pine,#1d4d3c);border:1px solid #cfe0d4;border-radius:10px;padding:10px 12px;font:600 15px var(--mg-body);min-height:44px;box-shadow:none}
+.quick-title{margin-top:8px}

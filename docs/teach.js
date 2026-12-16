@@ -137,12 +137,15 @@ const draw = {
     if (v.label) g.append(txt(430, 120, v.label, {size: 26, font: 'Georgia, serif', fill: C.ink}));
   },
   table(g, v) {
-    const cw = 110, rh = 32, x0 = (W - cw * v.head.length) / 2, y0 = 30;
-    v.head.forEach((h, j) => { g.append(s('rect', {x: x0 + j * cw, y: y0, width: cw, height: rh, fill: '#e4efe3', stroke: C.ink})); g.append(txt(x0 + j * cw + cw / 2, y0 + 22, h, {size: 16, weight: 700})); });
+    // Columns are 110 wide unless their text needs more; wide tables shrink the type to fit.
+    const rh = 32, need = v.head.map((h, j) => Math.max(110, ...[h, ...v.rows.map(r => r[j])].map(t => String(t ?? '').length * 8.6 + 22)));
+    const fit = Math.min(1, (W - 20) / need.reduce((a, b) => a + b, 0)), widths = need.map(c => c * fit), font = fit < 1 ? Math.max(12, 17 * fit) : 17;
+    const xs = widths.reduce((a, c, j) => [...a, a[j] + c], [(W - widths.reduce((a, b) => a + b, 0)) / 2]), y0 = 30;
+    v.head.forEach((h, j) => { const x = xs[j], cw = widths[j]; g.append(s('rect', {x, y: y0, width: cw, height: rh, fill: '#e4efe3', stroke: C.ink})); g.append(txt(x + cw / 2, y0 + 22, h, {size: Math.min(16, font), weight: 700})); });
     v.rows.forEach((row, i) => row.forEach((c, j) => {
-      const on = v.hi === i;
-      g.append(s('rect', {x: x0 + j * cw, y: y0 + (i + 1) * rh, width: cw, height: rh, fill: on ? '#f6e2c8' : C.paper, stroke: C.line}));
-      g.append(txt(x0 + j * cw + cw / 2, y0 + (i + 1) * rh + 22, String(c), {size: 17, fill: on ? C.hi : C.ink}));
+      const on = v.hi === i, x = xs[j], cw = widths[j];
+      g.append(s('rect', {x, y: y0 + (i + 1) * rh, width: cw, height: rh, fill: on ? '#f6e2c8' : C.paper, stroke: C.line}));
+      g.append(txt(x + cw / 2, y0 + (i + 1) * rh + 22, String(c), {size: font, fill: on ? C.hi : C.ink}));
     }));
     if (v.note) g.append(txt(W / 2, y0 + (v.rows.length + 1) * rh + 30, v.note, {size: 17, fill: C.hi, weight: 600}));
   },
@@ -156,6 +159,69 @@ const draw = {
       g.append(s('polygon', {points: `${bx + sz},${by} ${bx + sz + dx},${by - dy} ${bx + sz + dx},${by - sz - dy} ${bx + sz},${by - sz}`, fill: '#b5cdb9', stroke: C.ink, 'stroke-width': 1}));
     }
     if (v.label) g.append(txt(W - 70, 60, v.label, {size: 18, font: 'Georgia, serif'}));
+  },
+  // A sentence as word chips, for grammar. v.rows = [{parts: [{t, tag, k}], mark: '✓'|'✗'}] or v.parts for one row.
+  // k: 'hi' (look here), 'add' (inserted), 'cut' (removed), 'bad' (the problem). tag labels the chip from below.
+  sent(g, v) {
+    const rows = v.rows || [{parts: v.parts, mark: v.mark}], tagged = rows.some(r => r.parts.some(p => p.tag));
+    const rh = tagged ? 78 : 56, top = Math.max(16, (H - (v.note ? 40 : 0) - rows.length * rh) / 2);
+    const tint = {subject: ['#e1edf6', '#2f6f9f'], predicate: ['#e3f0e5', '#3d6b3f'], verb: ['#e3f0e5', '#3d6b3f'], noun: ['#e1edf6', '#2f6f9f'],
+      pronoun: ['#ece6f6', '#5a4a8a'], 'main clause': ['#e1edf6', '#2f6f9f'], 'subordinate clause': ['#f3efe2', '#6b5d34'], conjunction: ['#f6e2c8', C.hi], clause: ['#e1edf6', '#2f6f9f'], phrase: ['#f3efe2', '#6b5d34']};
+    rows.forEach((row, r) => {
+      let size = 19;
+      const width = p => p.t.length * size * 0.52 + 18;
+      let total = row.parts.reduce((a, p) => a + width(p) + 6, 0) + (row.mark ? 34 : 0);
+      if (total > W - 30) { size = Math.max(13, size * (W - 30) / total); total = row.parts.reduce((a, p) => a + width(p) + 6, 0) + (row.mark ? 34 : 0); }
+      let x = (W - total) / 2; const y = top + r * rh;
+      if (row.mark) { g.append(txt(x + 12, y + 26, row.mark, {size: 24, weight: 700, fill: row.mark === '✓' ? '#3d6b3f' : '#a3402a'})); x += 34; }
+      for (const p of row.parts) {
+        const w = width(p), [bg, fg] = tint[p.tag] || [C.paper, C.ink];
+        const col = p.k === 'bad' ? '#a3402a' : p.k === 'add' || p.k === 'hi' ? C.hi : p.tag ? fg : C.line;
+        const fill = p.k === 'bad' ? '#fbeae5' : p.k === 'add' ? '#fff1de' : p.k === 'cut' ? '#f1f1ee' : p.tag ? bg : '#fff';
+        g.append(s('rect', {x, y, width: w, height: 38, rx: 8, fill, stroke: col, 'stroke-width': p.k ? 2.5 : 1.5, 'stroke-dasharray': p.k === 'add' ? '5 3' : 'none'}));
+        g.append(txt(x + w / 2, y + 25, p.t, {size, font: 'Georgia, serif', fill: p.k === 'cut' ? '#8a8f88' : C.ink}));
+        if (p.k === 'cut') g.append(s('line', {x1: x + 6, y1: y + 19, x2: x + w - 6, y2: y + 19, stroke: '#a3402a', 'stroke-width': 2.5}));
+        if (p.tag) g.append(txt(x + w / 2, y + 56, p.tag, {size: 13, fill: fg, weight: 700}));
+        x += w + 6;
+      }
+    });
+    if (v.note) g.append(txt(W / 2, H - 22, v.note, {size: 18, font: 'Georgia, serif', fill: C.hi}));
+  },
+  // Boxes joined by arrows: a process or a cycle. v.steps, v.hi (index or list), v.cycle, v.note.
+  flow(g, v) {
+    const n = v.steps.length, gap = 26, bw = Math.min(140, (W - 30 - gap * (n - 1)) / n), bh = 74;
+    const x0 = (W - (bw * n + gap * (n - 1))) / 2, y = v.cycle ? 50 : 80, his = [].concat(v.hi ?? []);
+    const wrap = t => { const words = t.split(' '), lines = ['']; for (const w of words) { const l = lines.at(-1); if ((l + ' ' + w).trim().length * 8.6 > bw - 12 && l) lines.push(w); else lines[lines.length - 1] = (l + ' ' + w).trim(); } return lines; };
+    v.steps.forEach((t, i) => {
+      const x = x0 + i * (bw + gap), on = his.includes(i);
+      g.append(s('rect', {x, y, width: bw, height: bh, rx: 12, fill: on ? '#f6e2c8' : '#e4efe3', stroke: on ? C.hi : C.ink, 'stroke-width': on ? 3 : 1.5}));
+      const lines = wrap(t);
+      lines.forEach((l, k) => g.append(txt(x + bw / 2, y + bh / 2 + 6 + (k - (lines.length - 1) / 2) * 19, l, {size: bw < 100 ? 14 : 16, weight: on ? 700 : 600, fill: on ? C.hi : C.ink})));
+      if (i < n - 1) {
+        const ax = x + bw + 3, ay = y + bh / 2;
+        g.append(s('line', {x1: ax, y1: ay, x2: ax + gap - 8, y2: ay, stroke: C.soft, 'stroke-width': 2.5}));
+        g.append(s('polygon', {points: `${ax + gap - 6},${ay} ${ax + gap - 14},${ay - 5} ${ax + gap - 14},${ay + 5}`, fill: C.soft}));
+      }
+    });
+    if (v.cycle) {
+      const xl = x0 + bw / 2, xr = x0 + (n - 1) * (bw + gap) + bw / 2, yb = y + bh + 30;
+      g.append(s('path', {d: `M${xr},${y + bh + 2} V${yb} H${xl} V${y + bh + 10}`, fill: 'none', stroke: C.soft, 'stroke-width': 2.5}));
+      g.append(s('polygon', {points: `${xl},${y + bh + 3} ${xl - 5},${y + bh + 12} ${xl + 5},${y + bh + 12}`, fill: C.soft}));
+      if (v.back) g.append(txt((xl + xr) / 2, yb - 6, v.back, {size: 14, fill: C.soft}));
+    }
+    if (v.note) g.append(txt(W / 2, H - 24, v.note, {size: 18, font: 'Georgia, serif', fill: C.hi}));
+  },
+  // A short checklist. v.title, v.items, v.hi (indexes), v.done (indexes ticked).
+  list(g, v) {
+    const items = v.items, rh = Math.min(38, 190 / items.length), y0 = v.title ? 62 : 40, his = [].concat(v.hi ?? []), done = [].concat(v.done ?? []);
+    if (v.title) g.append(txt(W / 2, 38, v.title, {size: 22, font: 'Georgia, serif', weight: 700}));
+    items.forEach((t, i) => {
+      const y = y0 + i * rh, on = his.includes(i), ok = done.includes(i);
+      g.append(s('rect', {x: 60, y: y + 4, width: 20, height: 20, rx: 4, fill: ok ? '#3d6b3f' : '#fff', stroke: on ? C.hi : C.ink, 'stroke-width': 2}));
+      if (ok) g.append(txt(70, y + 20, '✓', {size: 16, fill: '#fff', weight: 700}));
+      g.append(txt(94, y + 20, t, {anchor: 'start', size: 18, fill: on ? C.hi : C.ink, weight: on ? 700 : 400}));
+    });
+    if (v.note) g.append(txt(W / 2, H - 18, v.note, {size: 17, font: 'Georgia, serif', fill: C.hi}));
   },
   shapes(g, v) {
     const poly = {
