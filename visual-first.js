@@ -4,6 +4,9 @@
 function enhanceLesson() {
   const dialog = document.getElementById('classBook');
   if (!dialog || !dialog.open) return;
+  // The step-by-step notebook (lesson-steps.js) already puts the reading, the example and
+  // Show me in their own steps, so leave those lessons alone.
+  if (dialog.classList.contains('stepped')) return;
   if (dialog.querySelector('.see-it-first')) return;
 
   const source = dialog.querySelector('.book-source');
