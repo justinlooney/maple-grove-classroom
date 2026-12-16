@@ -12,23 +12,23 @@ To publish future changes directly from `main`, open **Settings → Pages**, sel
 
 Beside the daily lessons, four pages support practice, reading and progress checks:
 
-- **Practice room** (`practice.html`): a 24-problem math placement check, daily 10-problem spaced review, one-minute multiplication and division fact rounds, and 36 weekly spelling lists with a self-checking test. Missed notebook and benchmark problems come back sooner; mastered skills come back later.
-- **Reading corner** (`reading.html`): four complete public-domain novels (*The Secret Garden*, *The Wind in the Willows*, *Black Beauty*, *Treasure Island*) with a quiz for every chapter, a short nonfiction article for each of the 36 weeks, and a reading log with a daily goal.
+- **Practice** (`practice.html`): a 24-problem math placement check, daily 10-problem spaced review, one-minute multiplication and division fact rounds, and 36 weekly spelling lists with a self-checking test. Missed notebook and benchmark problems come back sooner; mastered skills come back later.
+- **Reading** (`reading.html`): four complete public-domain novels (*The Secret Garden*, *The Wind in the Willows*, *Black Beauty*, *Treasure Island*) with a quiz for every chapter, a short nonfiction article for each of the 36 weeks, and a reading log with a daily goal.
 - **Year-end benchmark** (`benchmark.html`): math, reading, language and science sections in the style of a state test, with a printable report by strand.
-- **For parents** (`parent.html`): a PIN-protected dashboard showing filed work, first-try accuracy by subject, written answers waiting for review (approve, or ask for a redo with a note the student sees), skills to practice, and practice, reading and benchmark activity.
+- **Grown-ups** (`parent.html`): a PIN-protected dashboard showing filed work, first-try accuracy by subject, written answers waiting for review (approve, or ask for a redo with a note the student sees), skills to practice, and practice, reading and benchmark activity.
 
 Before handing in written work, students rate their own answer on three checks. Every chapter-quiz question cites a phrase from its chapter; run `node scripts/check-quizzes.mjs` after editing `docs/books/quizzes.js` to confirm each phrase is still in the right chapter.
 
-## Students, Teach me and earlier skills
+## Students, Show me and earlier skills
 
-- **Students:** add each child under **Saved work → Students** (rename or remove them in **For parents**). Each student has their own school day, notebooks, practice, reading and benchmark; Mrs. Ellis greets them by name. The parent PIN and helper settings are shared. A backup includes every student. Work still lives in one browser; move it with a backup.
-- **Teach me** (`teach.js`, `teach-lessons.js`): 28 narrated lessons that step through a worked example while a picture builds (place-value charts, fraction bars, number lines, arrays, area models, grids, angles, tables). Every arithmetic day links to one from the arithmetic book, the math notebook and missed practice problems. Steps are read aloud where the browser supports speech and are always captioned.
-- **Your own videos:** add a YouTube ID or a video file for any lesson in `docs/videos.js` (instructions are in the file). “Teach me” then shows a “Watch the video” section.
-- **Earlier skills** (Practice room): 16 fourth-grade review units, each with an explanation, a worked example, Teach me and eight fresh practice problems. Units that support missed placement or practice skills are marked “Suggested for you.”
+- **Students:** add each child under **Saved work → Students** (rename or remove them in **Grown-ups**). Each student has their own school day, notebooks, practice, reading and benchmark; Mrs. Ellis greets them by name. The parent PIN and helper settings are shared. A backup includes every student. Work still lives in one browser; move it with a backup.
+- **Show me** (`teach.js`, `teach-lessons.js`): 28 narrated lessons that step through a worked example while a picture builds (place-value charts, fraction bars, number lines, arrays, area models, grids, angles, tables). Every arithmetic day links to one from the arithmetic book, the math notebook and missed practice problems. Steps are read aloud where the browser supports speech and are always captioned.
+- **Your own videos:** add a YouTube ID or a video file for any lesson in `docs/videos.js` (instructions are in the file). “Show me” then shows a “Watch the video” section.
+- **Earlier skills** (Practice): 16 fourth-grade review units, each with an explanation, a worked example, Show me and eight fresh practice problems. Units that support missed placement or practice skills are marked “Suggested for you.”
 
 ## Optional AI helper
 
-A parent can turn on two small helpers in **For parents → AI helper**. Both are off by default.
+A parent can turn on two small helpers in **Grown-ups → AI helper**. Both are off by default.
 
 - **Writing coach** (composition only): before handing in, the student can ask up to three times per page for one strength and one next step. The parent sees the coach's suggestion and its 1–3 estimates beside the student's self-rating. The coach never grades, approves or rewrites work.
 - **Question help**: up to five short questions per page about one notebook question. The helper is told to give hints only. It never sees the answer key, and a reply that names an accepted answer is replaced with the teacher's hint. Questions that look like personal information (phone numbers, addresses, links) are not sent to the model.
@@ -43,14 +43,21 @@ Answers are stored in the current browser. To move to a new address or another d
 
 From the repository root run `python -m http.server 8000 --directory docs` and visit `http://localhost:8000`. The optional curriculum builder uses Python and ReportLab.
 
-## Recording your own voice for "Teach me"
+## Recording your own voice for "Show me"
 
-On the parent dashboard, open "Record Teach me lessons." Choose a lesson, record each step and download the zip file. Unzip it into `docs/audio/teach/`, then paste the line the page shows into `docs/teach-voices.js`. Any step you skip is read by the narrator.
+On the parent dashboard, open "Record lessons." Choose a lesson, record each step and download the zip file. Unzip it into `docs/audio/teach/`, then paste the line the page shows into `docs/teach-voices.js`. Any step you skip is read by the narrator.
 ## Offline use
 
 `docs/sw.js` makes Maple Grove work without internet. Online, it always fetches the newest files first. If the connection is missing or takes longer than 4 seconds, it uses the saved copy.
 
 On Saved work, "Save the whole school on this device" downloads every file listed in `docs/offline-files.json`. After adding or removing files, run `node scripts/build-offline-list.mjs` to refresh that list. A file missing from the list still works offline once it has been opened.
+
+## Student pages
+
+- **Today** (`desk.html`): the week strip, the next lesson and the day's path, including breaks.
+- **Lessons**: each notebook lesson goes one step at a time: Listen, See it, Try, Check. Check marks the work and links back to the first question that needs another look.
+- **My year** (`year.html`): the 36 weeks by quarter, with milestones and badges. Tap a week to open it in My week (`my-week.html?week=N`).
+- **Classroom** (`index.html?room=1`): the walkable 3D room. On a phone the message tray folds down, and grown-up links sit under **More**.
 
 ## Shared look and navigation
 

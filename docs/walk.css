@@ -3,3 +3,20 @@
 #classPhoto::backdrop{background:#091a16df}#classPhoto div{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#classPhoto h2{font:normal clamp(20px,3vw,32px) var(--mg-display);margin:0}#classPhoto img{display:block;width:100%;max-height:66dvh;object-fit:contain}#classPhoto p{font-size:14px;margin:.6em 0}#cameraSpot{background:#eee3c7;color:#24362d}
 
 #talk{margin-top:8px;color:#21372e;background:#f4e5bd}#talk[hidden]{display:none}
+
+/* More menu for grown-up links */
+.room-more{position:relative}
+.room-more summary{list-style:none;cursor:pointer;pointer-events:auto}
+.room-more summary::-webkit-details-marker{display:none}
+.room-more summary::after{content:" ▾"}
+.room-more>div{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:6px;min-width:150px;padding:8px;background:#1b302bf5;border:1px solid #bcc4a875;border-radius:8px;box-shadow:0 3px 18px #0005;z-index:5}
+.tools{flex-direction:row!important;align-items:start!important}
+/* Fold-down tray */
+#tray{padding-top:14px}
+.tray-toggle{float:right;margin:-4px -6px 4px 8px;padding:6px 12px!important;font-size:13px!important;min-height:36px}
+#tray.tray-min p,#tray.tray-min #actions,#tray.tray-min small{display:none}
+#tray.tray-min h2{font-size:18px!important;margin:4px 0 0}
+.room-more{padding:0!important}
+.room-more summary{font:600 14px/1.2 var(--mg-body);border:1px solid #b3beb08c;background:#18302be8;padding:10px 13px;border-radius:5px;color:#fff}
+.room-more[open] summary{background:#2a4a40}
+@media(max-width:600px){.room-more summary{padding:8px;font-size:12px}}
