@@ -15,7 +15,8 @@ import {mountFlight,spanishAudio} from './flight-lab.js';
 import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 import * as ai from './ai-helper.js';
 import {studentName,firstName} from './profiles.js';
-import {teachButton} from './teach.js?v=year-1';
+import {teachButton, teach, lessons as picLessons} from './teach.js?v=year-1';
+import {lessonForSubject} from './teach-lessons.js';
 import {lessonSteps} from './lesson-steps.js';
 import './student-guard.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
@@ -282,13 +283,15 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   lessonSteps(book,{shown,matches,subject:periods[shown.slot].key,closeBook,rerender:()=>bookView(true),
    showMe:showMeFor(periods[shown.slot].key,shown.day)});
  }
- // Show me for the See it step: a narrated lesson in math, picture lessons in science and history.
+ // Show me for the See it step: a narrated lesson where one fits, plus picture pages in science and history.
  function showMeFor(key,day){
   if(key==='math')return teachButton(day,'plain');
+  const box=el('p',undefined,'step-pictures'),id=lessonForSubject(key,day);
+  if(id){const b=el('button','Show me: '+picLessons[id].title,'plain');b.type='button';b.onclick=()=>teach(id);box.append(b);}
   const page={science:['science-visual.html','Science pictures'],history:['history-visual.html','History pictures']}[key];
-  if(!page)return null;
-  const box=el('p',undefined,'step-pictures'),a=el('a','Show me: '+page[1]);a.href=page[0];box.append(a,document.createTextNode(' · '));
-  const all=el('a','All picture lessons');all.href='teach-me.html';box.append(all);return box;
+  if(page){if(id)box.append(document.createTextNode(' '));const a=el('a',(id?'':'Show me: ')+page[1]);a.href=page[0];box.append(a);}
+  if(!box.childNodes.length)return null;
+  const all=el('a','All picture lessons');all.href='teach-me.html';box.append(document.createTextNode(' · '),all);return box;
  }
  function bookPage(focusWork=false){
   const {l,p,archived,spread,day,slot,practice,legacy}=shown,locked=p.done||archived;

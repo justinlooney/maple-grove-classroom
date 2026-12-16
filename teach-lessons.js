@@ -241,3 +241,164 @@ const ranges = [
  [171, 174, 'L09'], [175, 175, 'L30'], [176, 176, 'L01'], [177, 177, 'L29'], [178, 178, 'L16'], [179, 179, 'L25'], [180, 180, 'L08']
 ];
 export function lessonForDay(day) { return ranges.find(([a, b]) => day >= a && day <= b)?.[2] || null; }
+
+// ---- Grammar, science and writing ---------------------------------------------------
+const w = (t, tag, k) => ({t, tag, k});
+const row = (parts, mark) => ({parts, mark});
+Object.assign(lessons, {
+ G01: {title: 'Complete sentences', steps: [
+  {say: 'A complete sentence has two parts. The subject tells who or what the sentence is about. The predicate tells what the subject does or is.', show: {type: 'sent', parts: [w('The folding door', 'subject'), w('rattled open.', 'predicate')]}},
+  {say: 'Find the subject by asking who or what. What rattled? The folding door. Find the predicate by asking what it did. It rattled open.', show: {type: 'sent', parts: [w('The folding door', 'subject', 'hi'), w('rattled open.', 'predicate')], note: 'Who or what? → subject'}},
+  {say: 'A group of words can paint a picture and still not be a sentence. Under the brass bell has no subject doing anything. The reader is left waiting.', show: {type: 'sent', rows: [row([w('Under the brass bell.', null, 'bad')], '✗')], note: 'Who did what? We don’t know yet.'}},
+  {say: 'Add a subject and a predicate, and the thought is complete: Under the brass bell, a mouse slept.', show: {type: 'sent', rows: [row([w('Under the brass bell,'), w('a mouse', 'subject', 'add'), w('slept.', 'predicate', 'add')], '✓')]}},
+  {say: 'Your turn: in “Our class map hung by the window,” the subject is our class map, and the predicate is hung by the window.', show: {type: 'sent', parts: [w('Our class map', 'subject'), w('hung by the window.', 'predicate')]}}
+ ]},
+ G02: {title: 'Fragments and run-ons', steps: [
+  {say: 'A fragment is a piece of a sentence. “Because the bus was late” leaves us waiting. What happened because the bus was late?', show: {type: 'sent', rows: [row([w('Because the bus was late.', null, 'bad')], '✗')], note: 'Fragment: the thought is not finished.'}},
+  {say: 'Fix a fragment by finishing the thought: Because the bus was late, we missed the bell.', show: {type: 'sent', rows: [row([w('Because the bus was late,'), w('we missed the bell.', null, 'add')], '✓')]}},
+  {say: 'A run-on is the opposite problem. Two complete thoughts crash together with no boundary between them.', show: {type: 'sent', rows: [row([w('The bus stopped'), w('we climbed aboard.', null, 'bad')], '✗')], note: 'Run-on: two thoughts, no boundary.'}},
+  {say: 'Give each thought its own sentence with a period. Or join them with a comma and a word like and, but or so.', show: {type: 'sent', rows: [row([w('The bus stopped.', null, 'add'), w('We climbed aboard.')], '✓'), row([w('The bus stopped,'), w('and', 'conjunction', 'add'), w('we climbed aboard.')], '✓')]}},
+  {say: 'Check yourself: read each sentence alone. If it doesn’t make sense alone, it may be a fragment. If you can stop for breath in the middle, it may be a run-on.', show: {type: 'list', title: 'Check each sentence', items: ['Does it make sense by itself?', 'Does it have a subject and a predicate?', 'Is there only one complete thought,', 'or are two joined with a comma and and, but, or so?']}}
+ ]},
+ G03: {title: 'Subject–verb agreement', steps: [
+  {say: 'The subject and verb must agree. One dog runs. Two dogs run. A singular subject takes a verb ending in s.', show: {type: 'sent', rows: [row([w('The dog', 'subject'), w('runs.', 'verb', 'hi')]), row([w('The dogs', 'subject'), w('run.', 'verb', 'hi')])]}},
+  {say: 'Watch out for words between the subject and the verb. In “The box of pencils is on the desk,” the subject is box, not pencils.', show: {type: 'sent', parts: [w('The box', 'subject', 'hi'), w('of pencils'), w('is', 'verb', 'hi'), w('on the desk.')], note: 'One box → is'}},
+  {say: 'Cross out the phrase in the middle and the agreement is easy to hear: The box is on the desk.', show: {type: 'sent', parts: [w('The box', 'subject'), w('of pencils', null, 'cut'), w('is', 'verb'), w('on the desk.')]}},
+  {say: 'Two subjects joined by and make a plural, so they take the plural verb: Nora and Alex are partners.', show: {type: 'sent', parts: [w('Nora and Alex', 'subject'), w('are', 'verb', 'hi'), w('partners.')], note: 'Two people → are'}},
+  {say: 'Your turn: “The pages of the atlas is torn” has a mistake. The subject is pages, which is plural, so it should be: The pages of the atlas are torn.', show: {type: 'sent', rows: [row([w('The pages'), w('of the atlas'), w('is', null, 'bad'), w('torn.')], '✗'), row([w('The pages', 'subject'), w('of the atlas'), w('are', 'verb', 'add'), w('torn.')], '✓')]}}
+ ]},
+ G04: {title: 'Compound sentences', steps: [
+  {say: 'A compound sentence joins two complete thoughts. Each part could stand alone as its own sentence.', show: {type: 'sent', rows: [row([w('The rain stopped.', 'clause')]), row([w('We went outside.', 'clause')])]}},
+  {say: 'To join them, use a comma and a coordinating conjunction. The common ones are for, and, nor, but, or, yet and so.', show: {type: 'sent', parts: [w('The rain stopped', 'clause'), w(','), w('so', 'conjunction', 'hi'), w('we went outside.', 'clause')], note: 'clause + , + conjunction + clause'}},
+  {say: 'Choose the conjunction that shows how the ideas connect. And adds. But shows a contrast. So shows a result. Or shows a choice.', show: {type: 'table', head: ['Word', 'Shows'], rows: [['and', 'adds an idea'], ['but', 'a contrast'], ['so', 'a result'], ['or', 'a choice']]}},
+  {say: 'The comma goes before the conjunction, not after it. “I studied the map, but I still got lost.”', show: {type: 'sent', parts: [w('I studied the map'), w(',', null, 'add'), w('but', 'conjunction'), w('I still got lost.')]}},
+  {say: 'Don’t use a comma alone. A comma by itself between two complete thoughts makes a comma splice. Add the conjunction.', show: {type: 'sent', rows: [row([w('I studied the map,'), w('I still got lost.', null, 'bad')], '✗'), row([w('I studied the map,'), w('but', 'conjunction', 'add'), w('I still got lost.')], '✓')]}}
+ ]},
+ G05: {title: 'Complex sentences', steps: [
+  {say: 'A subordinate clause has a subject and a verb but can’t stand alone. It starts with a word like because, when, although, if or after.', show: {type: 'sent', parts: [w('because the creek flooded', 'subordinate clause', 'hi')], note: 'Has a subject and verb, but needs more.'}},
+  {say: 'Attach it to a main clause that can stand alone, and you have a complex sentence.', show: {type: 'sent', parts: [w('The bridge closed', 'main clause'), w('because the creek flooded.', 'subordinate clause', 'add')]}},
+  {say: 'The subordinate clause can come first. When it does, put a comma after it.', show: {type: 'sent', parts: [w('Because the creek flooded'), w(',', null, 'add'), w('the bridge closed.')], note: 'Clause first → comma'}},
+  {say: 'The joining word shows how the ideas relate. Because gives a reason. When gives a time. Although shows a surprise. If gives a condition.', show: {type: 'table', head: ['Word', 'Shows'], rows: [['because', 'a reason'], ['when', 'a time'], ['although', 'a surprise'], ['if', 'a condition']]}},
+  {say: 'Your turn: combine “We waited inside” and “the storm passed” using until. We waited inside until the storm passed.', show: {type: 'sent', parts: [w('We waited inside'), w('until', 'conjunction', 'hi'), w('the storm passed.')]}}
+ ]},
+ G06: {title: 'Keeping verb tense consistent', steps: [
+  {say: 'Verb tense tells when something happens. Past tense already happened. Present tense is happening now. Future tense will happen.', show: {type: 'table', head: ['Past', 'Present', 'Future'], rows: [['walked', 'walks', 'will walk'], ['ran', 'runs', 'will run']]}},
+  {say: 'When you tell a story, pick one tense and stay with it. Here the writer slips from past to present.', show: {type: 'sent', rows: [row([w('Nora opened', 'verb'), w('the gate and'), w('runs', 'verb', 'bad'), w('inside.')], '✗')], note: 'opened is past; runs is present'}},
+  {say: 'Fix it so both verbs are past: Nora opened the gate and ran inside.', show: {type: 'sent', rows: [row([w('Nora opened', 'verb'), w('the gate and'), w('ran', 'verb', 'add'), w('inside.')], '✓')]}},
+  {say: 'Change tense only when the time really changes: Yesterday we planted beans, and tomorrow we will measure them.', show: {type: 'sent', rows: [row([w('Yesterday', null, 'hi'), w('we planted', 'verb'), w('beans,')]), row([w('and tomorrow', null, 'hi'), w('we will measure', 'verb'), w('them.')])], note: 'The time words show the change.'}},
+  {say: 'Proofreading tip: underline every verb in your paragraph. Do they all point to the same time? If one jumps, ask whether the time really changed.', show: {type: 'list', title: 'Tense check', items: ['Underline every verb.', 'Name the tense of the first one.', 'Do the rest match?', 'If one changes, is there a time word?'], done: [0, 1]}}
+ ]},
+ G07: {title: 'Commas in a series and with names', steps: [
+  {say: 'Use commas to separate three or more items in a list. We packed maps, string, and a compass.', show: {type: 'sent', parts: [w('We packed maps'), w(',', null, 'add'), w('string'), w(',', null, 'add'), w('and a compass.')]}},
+  {say: 'Use a comma after an introductory word or phrase, like yes, well or after lunch.', show: {type: 'sent', parts: [w('After lunch'), w(',', null, 'add'), w('we read aloud.')]}},
+  {say: 'Use commas to set off the name of the person you are talking to. Alex, please close the window.', show: {type: 'sent', parts: [w('Alex', 'noun', 'hi'), w(',', null, 'add'), w('please close the window.')]}},
+  {say: 'An appositive renames a noun right next to it. Set it off with commas: Mrs. Ellis, our teacher, rang the bell.', show: {type: 'sent', parts: [w('Mrs. Ellis'), w(','), w('our teacher', 'appositive', 'hi'), w(','), w('rang the bell.')], note: 'The appositive renames Mrs. Ellis.'}},
+  {say: 'Your turn: add the commas. “Yes Nora we need glue tape and scissors.” Yes, Nora, we need glue, tape, and scissors.', show: {type: 'sent', parts: [w('Yes,', null, 'add'), w('Nora,', null, 'add'), w('we need glue,', null, 'add'), w('tape,', null, 'add'), w('and scissors.')]}}
+ ]},
+ G08: {title: 'Dialogue and quotation marks', steps: [
+  {say: 'Quotation marks go around the exact words someone says. Everything the speaker says goes inside them.', show: {type: 'sent', parts: [w('“'), w('The bus is late', null, 'hi'), w(',” said Alex.')]}},
+  {say: 'The comma or end mark goes inside the closing quotation mark. “Where is my map?” asked Nora.', show: {type: 'sent', parts: [w('“Where is my map'), w('?', null, 'add'), w('” asked Nora.')], note: 'Punctuation stays inside.'}},
+  {say: 'When the speaker tag comes first, put a comma after it and capitalize the first quoted word. Mrs. Ellis said, “Take your seats.”', show: {type: 'sent', parts: [w('Mrs. Ellis said'), w(',', null, 'add'), w('“'), w('Take', null, 'hi'), w('your seats.”')]}},
+  {say: 'Start a new paragraph each time a different person speaks. That way the reader always knows who is talking.', show: {type: 'list', title: 'Dialogue rules', items: ['Quote marks around the exact words', 'Punctuation inside the closing mark', 'Comma between speech and speaker tag', 'New speaker, new paragraph'], hi: [3]}}
+ ]},
+ G09: {title: 'Apostrophes', steps: [
+  {say: 'Apostrophes have two jobs. They show that something belongs to someone, and they replace missing letters in contractions.', show: {type: 'list', title: 'Two jobs for an apostrophe', items: ['Ownership: Nora’s map', 'Missing letters: don’t = do not']}},
+  {say: 'For one owner, add apostrophe s: the dog’s bowl. For a plural owner that already ends in s, add just the apostrophe: the dogs’ bowls.', show: {type: 'sent', rows: [row([w('the dog’s', 'noun', 'hi'), w('bowl')]), row([w('the dogs’', 'noun', 'hi'), w('bowls')])], note: 'one dog → ’s     many dogs → s’'}},
+  {say: 'In a contraction, the apostrophe sits where the letters were taken out. Cannot becomes can’t. It is becomes it’s.', show: {type: 'table', head: ['Long form', 'Contraction'], rows: [['do not', 'don’t'], ['cannot', 'can’t'], ['it is', 'it’s'], ['we are', 'we’re']]}},
+  {say: 'Watch out for its and it’s. It’s always means it is. Its, with no apostrophe, shows ownership: The bird fed its chicks.', show: {type: 'sent', rows: [row([w('It’s', null, 'hi'), w('raining.'), w('= It is raining.')], '✓'), row([w('The bird fed'), w('its', null, 'hi'), w('chicks.')], '✓')]}},
+  {say: 'Plurals don’t need apostrophes. Two apples, not two apple’s.', show: {type: 'sent', rows: [row([w('two apple’s', null, 'bad')], '✗'), row([w('two apples', null, 'add')], '✓')]}}
+ ]},
+ G10: {title: 'Pronouns that make sense', steps: [
+  {say: 'A pronoun takes the place of a noun. He, she, it, they, him, her and them are pronouns.', show: {type: 'sent', parts: [w('Nora', 'noun'), w('found a shell.'), w('She', 'pronoun', 'hi'), w('kept it.')]}},
+  {say: 'The reader must know which noun the pronoun means. Here, who is she? Nora or Maya?', show: {type: 'sent', rows: [row([w('Nora told Maya that'), w('she', 'pronoun', 'bad'), w('was late.')], '✗')], note: 'Who was late? It’s not clear.'}},
+  {say: 'Fix it by using the name: Nora told Maya, “I was late.” Or: Nora said that Maya was late.', show: {type: 'sent', rows: [row([w('Nora told Maya,'), w('“I was late.”', null, 'add')], '✓')]}},
+  {say: 'Use subject pronouns like I and he as subjects, and object pronouns like me and him after a verb or a word like to.', show: {type: 'sent', rows: [row([w('Alex and I', 'subject', 'hi'), w('drew the map.')], '✓'), row([w('Mrs. Ellis thanked'), w('Alex and me.', 'pronoun', 'hi')], '✓')], note: 'Try it alone: “I drew” and “thanked me.”'}}
+ ]},
+ S01: {title: 'Observations and inferences', steps: [
+  {say: 'Scientists separate what they observe from what they think it means. An observation is something you notice with your senses or measure.', show: {type: 'list', title: 'Observations', items: ['The puddle is 30 centimeters wide.', 'There are footprints by the puddle.', 'The prints are about 8 centimeters long.']}},
+  {say: 'An inference is an explanation you build from observations. It might be right or wrong.', show: {type: 'flow', steps: ['Footprints by the puddle', 'An animal walked here', 'Look for more clues'], hi: 1, note: 'Observation → inference → test it'}},
+  {say: 'An opinion tells what someone likes or believes. “Puddles are fun” is an opinion. It can’t be tested.', show: {type: 'table', head: ['Statement', 'Kind'], rows: [['The water is 18 °C.', 'observation'], ['It rained last night.', 'inference'], ['Rain is the best weather.', 'opinion']], hi: 1}},
+  {say: 'Good scientists say which is which. In your notebook, write what you observed first, then your inference, and the evidence that links them.', show: {type: 'list', title: 'In your notebook', items: ['I observed …', 'I infer …', 'My evidence is …'], done: [0]}}
+ ]},
+ S02: {title: 'A fair test', steps: [
+  {say: 'An experiment answers a question by testing it. Does the height of a ramp change how far a car rolls?', show: {type: 'flow', steps: ['Question', 'Prediction', 'Test', 'Data', 'Conclusion'], hi: 0}},
+  {say: 'In a fair test, you change only one thing. That is the variable you test: here, the ramp height.', show: {type: 'table', head: ['Change', 'Keep the same', 'Measure'], rows: [['ramp height', 'same car, same floor', 'distance rolled']], note: 'Change only one thing.'}},
+  {say: 'Everything else stays the same: the same car, the same floor, the same starting line. Then any difference must come from the ramp.', show: {type: 'flow', steps: ['Low ramp', 'Medium ramp', 'High ramp'], hi: [0, 1, 2], note: 'Same car · same floor · same start'}},
+  {say: 'A control or baseline gives you something to compare against, like rolling the car on a flat floor with no ramp at all.', show: {type: 'table', head: ['Ramp', 'Distance (cm)'], rows: [['none (control)', '0'], ['low', '62'], ['medium', '118'], ['high', '171']], hi: 0}},
+  {say: 'Repeat each trial at least three times. One result can be a fluke. Several results that agree are evidence you can trust.', show: {type: 'table', head: ['Trial', 'Low ramp (cm)'], rows: [['1', '60'], ['2', '64'], ['3', '62'], ['middle value', '62']], hi: 3}},
+  {say: 'Finally, the conclusion answers the question using the data: the higher the ramp, the farther the car rolled.', show: {type: 'flow', steps: ['Question', 'Prediction', 'Test', 'Data', 'Conclusion'], hi: 4}}
+ ]},
+ S03: {title: 'States of matter and changes', steps: [
+  {say: 'Everything around you is matter, made of tiny particles too small to see. Matter is often found as a solid, a liquid or a gas.', show: {type: 'flow', steps: ['Solid', 'Liquid', 'Gas'], note: 'Same particles, moving differently'}},
+  {say: 'In a solid, particles are packed tight and only wiggle in place, so a solid keeps its shape. In a liquid, they slide past each other, so a liquid takes the shape of its container.', show: {type: 'table', head: ['State', 'Shape', 'Particles'], rows: [['solid', 'keeps its shape', 'packed, wiggle'], ['liquid', 'takes container’s', 'slide past'], ['gas', 'fills container', 'fly apart']]}},
+  {say: 'Adding heat makes particles move faster. Ice melts to water, and water boils to steam. Cooling reverses it: steam condenses, and water freezes.', show: {type: 'flow', steps: ['Ice', 'Water', 'Steam'], hi: 1, cycle: true, back: 'cooling: condense, freeze'}},
+  {say: 'Melting, freezing and boiling are physical changes. The material is still the same substance. Frozen water is still water.', show: {type: 'list', title: 'Physical change', items: ['Ice melting', 'Cutting paper', 'Dissolving sugar in water'], note: 'Still the same substance'}},
+  {say: 'A chemical change makes a new substance. Burning wood, rusting iron and baking a cake are chemical changes. Clues include a new color, gas bubbles, heat or light.', show: {type: 'list', title: 'Signs of a chemical change', items: ['New color', 'Bubbles of gas', 'Heat or light given off', 'Hard to undo'], hi: [0, 1, 2, 3]}}
+ ]},
+ S04: {title: 'Circuits, conductors and insulators', steps: [
+  {say: 'Electricity flows only through a complete loop, called a closed circuit. It goes from the battery, through the wire and bulb, and back to the battery.', show: {type: 'flow', steps: ['Battery', 'Wire', 'Bulb', 'Wire'], cycle: true, back: 'back to the battery', hi: 2}},
+  {say: 'If there is a gap anywhere, the circuit is open, and the bulb goes dark. A switch works by opening and closing that gap.', show: {type: 'flow', steps: ['Battery', 'Switch open', 'Bulb'], hi: 1, note: 'A gap stops the flow.'}},
+  {say: 'Materials that let electricity flow easily are conductors. Most metals, like copper and aluminum, are good conductors.', show: {type: 'table', head: ['Conductor', 'Insulator'], rows: [['copper wire', 'rubber'], ['aluminum foil', 'plastic'], ['steel paper clip', 'wood'], ['', 'glass']]}},
+  {say: 'Insulators block electricity. That is why wires are covered in plastic or rubber: the metal carries the current, and the cover keeps it from reaching your hand.', show: {type: 'list', title: 'Why wires have covers', items: ['Metal inside carries electricity', 'Plastic outside blocks it', 'Your hand stays safe']}},
+  {say: 'You can test a material by putting it into the gap of a circuit. If the bulb lights, the material is a conductor.', show: {type: 'flow', steps: ['Battery', 'Test object', 'Bulb lights?'], hi: 1, cycle: true, back: 'complete the loop'}}
+ ]},
+ S05: {title: 'Forces and motion', steps: [
+  {say: 'A force is a push or a pull. Forces can start something moving, stop it, speed it up, slow it down or change its direction.', show: {type: 'list', title: 'A force can …', items: ['start motion', 'stop motion', 'speed up or slow down', 'change direction']}},
+  {say: 'Gravity pulls things toward Earth. Friction pushes against motion when surfaces rub, which is why a rolling ball slows down on carpet.', show: {type: 'table', head: ['Force', 'What it does'], rows: [['gravity', 'pulls down toward Earth'], ['friction', 'slows things that rub'], ['a push', 'moves away from you'], ['a pull', 'moves toward you']]}},
+  {say: 'A bigger force makes a bigger change in motion. Kick a ball gently and it rolls a little. Kick it harder and it goes farther and faster.', show: {type: 'table', head: ['Kick', 'Distance'], rows: [['gentle', '3 meters'], ['harder', '9 meters']], hi: 1}},
+  {say: 'With the same push, a heavier object changes motion less than a lighter one. The same push moves an empty wagon faster than a full one.', show: {type: 'flow', steps: ['Same push', 'Light wagon: fast', 'Heavy wagon: slow'], hi: [1, 2]}},
+  {say: 'When an object sits still, the forces on it are balanced. A book on a table is pulled down by gravity and pushed up by the table just as hard.', show: {type: 'flow', steps: ['Gravity pulls down', 'Book stays still', 'Table pushes up'], hi: 1, note: 'Balanced forces → no change in motion'}}
+ ]},
+ S06: {title: 'The water cycle', steps: [
+  {say: 'Earth’s water moves in a cycle, again and again. The sun’s heat drives it.', show: {type: 'flow', steps: ['Evaporation', 'Condensation', 'Precipitation', 'Collection'], cycle: true, back: 'and around again'}},
+  {say: 'Evaporation: the sun warms water in oceans, lakes and puddles, and it rises into the air as an invisible gas called water vapor.', show: {type: 'flow', steps: ['Evaporation', 'Condensation', 'Precipitation', 'Collection'], hi: 0, cycle: true}},
+  {say: 'Condensation: high in the sky the air is cooler, so water vapor turns back into tiny droplets. Billions of droplets make a cloud.', show: {type: 'flow', steps: ['Evaporation', 'Condensation', 'Precipitation', 'Collection'], hi: 1, cycle: true}},
+  {say: 'Precipitation: when droplets join and grow heavy, they fall as rain. In cold air they fall as snow, sleet or hail.', show: {type: 'flow', steps: ['Evaporation', 'Condensation', 'Precipitation', 'Collection'], hi: 2, cycle: true}},
+  {say: 'Collection: water gathers in oceans, lakes, rivers and underground. Then the sun warms it, and the cycle starts again.', show: {type: 'flow', steps: ['Evaporation', 'Condensation', 'Precipitation', 'Collection'], hi: 3, cycle: true}}
+ ]},
+ W01: {title: 'The writing process', steps: [
+  {say: 'Good writers don’t write a perfect piece all at once. They move through steps, and they often go back to an earlier one.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish']}},
+  {say: 'Plan: choose your topic and purpose, then jot down ideas in a list or web. No full sentences needed yet.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish'], hi: 0}},
+  {say: 'Draft: write your ideas in sentences without stopping to fix everything. Getting it down comes first.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish'], hi: 1}},
+  {say: 'Develop: add details, examples and exact words so the reader can see what you mean.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish'], hi: 2}},
+  {say: 'Revise: reread as a reader would. Move, add, cut or replace parts to make the meaning clearer.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish'], hi: 3}},
+  {say: 'Publish: edit spelling, capitals and punctuation, then make a clean final copy to share.', show: {type: 'flow', steps: ['Plan', 'Draft', 'Develop', 'Revise', 'Publish'], hi: 4}}
+ ]},
+ W02: {title: 'Building a paragraph', steps: [
+  {say: 'A paragraph is a group of sentences about one main idea. It usually has three parts.', show: {type: 'flow', steps: ['Topic sentence', 'Supporting details', 'Closing sentence']}},
+  {say: 'The topic sentence tells the reader what the whole paragraph is about.', show: {type: 'flow', steps: ['Topic sentence', 'Supporting details', 'Closing sentence'], hi: 0, note: 'Our creek changes with every season.'}},
+  {say: 'Supporting details give facts, examples or reasons that prove the topic sentence. Aim for at least three.', show: {type: 'list', title: 'Supporting details', items: ['In spring, it floods the low path.', 'In summer, it shrinks to a trickle.', 'In fall, leaves pile up at the bend.'], hi: [0, 1, 2]}},
+  {say: 'Transition words link the details so the reader can follow: first, next, also, for example, finally.', show: {type: 'sent', parts: [w('First,', null, 'hi'), w('… '), w('Next,', null, 'hi'), w('… '), w('For example,', null, 'hi'), w('… '), w('Finally,', null, 'hi'), w('…')]}},
+  {say: 'The closing sentence wraps up the main idea in new words, so the paragraph feels finished.', show: {type: 'flow', steps: ['Topic sentence', 'Supporting details', 'Closing sentence'], hi: 2, note: 'Each season, the creek tells a new story.'}}
+ ]},
+ W03: {title: 'Revising and editing', steps: [
+  {say: 'Revising and editing are different jobs. Revising makes the ideas clearer. Editing fixes the mechanics.', show: {type: 'table', head: ['Revising', 'Editing'], rows: [['ideas and order', 'spelling'], ['details', 'capitals'], ['word choice', 'punctuation']]}},
+  {say: 'To revise, remember ARMS: Add, Remove, Move, Substitute.', show: {type: 'list', title: 'Revise with ARMS', items: ['Add a detail or example', 'Remove what is off topic', 'Move sentences into a better order', 'Substitute a stronger word'], hi: [0, 1, 2, 3]}},
+  {say: 'For example, substitute a vague word with an exact one. “The dog went down the street” becomes “The dog bolted down the street.”', show: {type: 'sent', rows: [row([w('The dog'), w('went', null, 'cut'), w('bolted', null, 'add'), w('down the street.')], '✓')]}},
+  {say: 'To edit, remember CUPS: Capitals, Usage, Punctuation, Spelling. Check one at a time.', show: {type: 'list', title: 'Edit with CUPS', items: ['Capitals: names and first words', 'Usage: verbs agree, tense stays put', 'Punctuation: end marks and commas', 'Spelling: check tricky words'], done: [0, 1]}},
+  {say: 'Read your writing aloud slowly. Your ear catches missing words and run-ons that your eyes skip.', show: {type: 'list', title: 'Last check', items: ['Read it aloud', 'Point to each word', 'Fix what sounds wrong'], done: [0, 1, 2]}}
+ ]}
+});
+
+// Which picture lesson fits a notebook day in grammar, science or composition.
+const grammarWeeks = [[1, 1, 'G01'], [2, 2, 'G02'], [3, 3, 'G01'], [4, 4, 'G03'], [5, 7, 'G04'], [8, 9, 'G05'], [12, 13, 'G06'],
+ [14, 14, 'G03'], [15, 16, 'G07'], [17, 17, 'G10'], [18, 18, 'W03'], [19, 20, 'G10'], [26, 26, 'G05'], [27, 27, 'G04'],
+ [28, 28, 'G08'], [29, 29, 'G09'], [30, 32, 'W03'], [33, 33, 'W02'], [34, 36, 'W03']]; // weeks 10–11, 21–25 have no matching lesson yet
+const scienceDays = {
+ S04: [56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 176], S05: [66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80],
+ S06: [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 177], S03: [1, 16, 17, 18, 19, 20, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
+ S01: [2, 4, 45], S02: [6, 7, 8, 9, 10, 11, 13, 14, 15, 22, 159, 167, 168, 169, 170, 171, 172, 173, 174, 175, 180]
+};
+const writingStages = ['W01', 'W02', 'W02', 'W03', 'W03']; // Plan, Draft, Develop, Revise, Publish
+export function lessonForSubject(key, day) {
+  if (key === 'math') return lessonForDay(day);
+  if (key === 'grammar') { const wk = Math.ceil(day / 5); return grammarWeeks.find(([a, b]) => wk >= a && wk <= b)?.[2] || null; }
+  if (key === 'science') return Object.entries(scienceDays).find(([, days]) => days.includes(day))?.[0] || null;
+  if (key === 'composition') return writingStages[(day - 1) % 5];
+  return null;
+}
+export const lessonGroups = [
+ ['Grammar', ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'G10']],
+ ['Science', ['S01', 'S02', 'S03', 'S04', 'S05', 'S06']],
+ ['Writing', ['W01', 'W02', 'W03']]
+];
