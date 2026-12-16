@@ -18,7 +18,7 @@ function render(weekIndex) {
   days.forEach((dayName, i) => {
     const topics = week[i] || [];
     const mainTopic = topics[0] || 'Lesson';
-    html += `<div class="day"><h3>${dayName} · ${mainTopic}</h3><ul class="checklist">`;
+    html += `<div class="day"><h2>${dayName} · ${mainTopic}</h2><ul class="checklist">`;
     html += `<li>Arithmetic: ${mainTopic}</li>`;
     html += `<li>Literature / Reader</li>`;
     html += `<li>Grammar or Composition</li>`;
@@ -28,7 +28,7 @@ function render(weekIndex) {
     html += `</ul></div>`;
   });
 
-  html += `<div class="notes"><h3>Notes &amp; observations</h3><p style="min-height:4rem;border-bottom:1px solid #ccc"></p><p style="min-height:4rem;border-bottom:1px solid #ccc"></p></div>`;
+  html += `<div class="notes"><h2>Notes &amp; observations</h2><p style="min-height:4rem;border-bottom:1px solid #ccc"></p><p style="min-height:4rem;border-bottom:1px solid #ccc"></p></div>`;
   output.innerHTML = html;
 }
 

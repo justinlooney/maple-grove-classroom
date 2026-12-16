@@ -62,3 +62,4 @@ body{font-family:var(--mg-body)}
 .mg-round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;flex:none}
 .mg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{.mg-bar,.mg-tabs{display:none!important}body.mg-has-tabs{padding-bottom:0}}
+.voice-title{font-size:1.15rem!important;margin:1.2em 0 .3em!important}

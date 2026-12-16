@@ -9,9 +9,9 @@ export function lessonText(lesson) {
   return [lesson.intro, passage, example, ...(lesson.steps || []).map(([title, text]) => title + '. ' + text)].filter(Boolean).join(' ');
 }
 
-export function lessonVoice(source, lesson, recording) {
+export function lessonVoice(source, lesson, recording, level = 'h4') {
   if (recording) {
-    const heading = document.createElement('h4');
+    const heading = document.createElement(level); heading.className = 'voice-title';
     heading.textContent = 'Lesson narrator';
     const player = document.createElement('audio');
     player.controls = true;
@@ -37,7 +37,7 @@ export function lessonVoice(source, lesson, recording) {
     player.addEventListener('error', () => { alternate.open = true; });
     return () => { player.pause(); stopSpeech(); };
   }
-  const heading = document.createElement('h4');
+  const heading = document.createElement(level); heading.className = 'voice-title';
   heading.textContent = 'Lesson narrator';
   const play = document.createElement('button'), stop = document.createElement('button');
   play.type = stop.type = 'button';
@@ -174,6 +174,6 @@ function deviceVoice(source, lesson, beforeRead) {
 export function bookNarrator(lesson, recording = null) {
   const host = document.createElement('section');
   document.getElementById('title').after(host);
-  const stop = lessonVoice(host, lesson, recording);
+  const stop = lessonVoice(host, lesson, recording, 'h2');
   window.addEventListener('pagehide', stop);
 }
