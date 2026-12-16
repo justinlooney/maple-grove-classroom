@@ -431,5 +431,39 @@ function openUnit(id) {
   h.focus();
 }
 
+
+// One skill at a time, opened from My year (practice.html?skill=DAY).
+const skillSet = 5;
+function renderSkill(day) {
+  const host = $('daily');
+  const title = mathSkillTitle(day);
+  const set = [];
+  for (let k = 0; k < skillSet; k++) { const p = problemFor(day, set.at(-1)?.q); if (p) set.push(p); }
+  const back = el('a', 'Back to My year'); back.href = 'year.html#skills';
+  if (!set.length) {
+    host.replaceChildren(el('h2', title), el('p', 'This lesson is a mixed check, so it has no practice problems of its own. Today’s practice covers its skills.'), back);
+    return;
+  }
+  runner(host, set, {
+    title: 'Skill practice', feedback: true,
+    onAnswer: (p, ok) => { const Q = loadPractice(); grade(Q, p.day, ok); write('practice', Q); },
+    onDone: (results, right) => {
+      const Q = loadPractice(), box = Q.skills[day]?.box || 1;
+      Q.log.push({date: today(), right, total: results.length, skill: day}); Q.log = Q.log.slice(-400);
+      write('practice', Q);
+      const word = box >= 4 ? 'Mastered. It comes back in a while to stay fresh.' : right === results.length ? 'All right! One or two more good days and this skill is mastered.' : 'This skill comes back tomorrow. Watch Show me if you want a picture first.';
+      host.replaceChildren(el('h2', right + ' of ' + results.length + ' correct'), el('p', title), el('p', word));
+      const row = el('div', null, 'row');
+      row.append(button('Practice this skill again', () => renderSkill(day)), back);
+      host.append(row);
+      host.querySelector('h2').tabIndex = -1; host.querySelector('h2').focus();
+    }
+  });
+}
+
 const renderers = {daily: renderDaily, placement: renderPlacement, review: renderReview, facts: renderFacts, spelling: () => renderSpelling()};
 const showTab = tabs(id => { stopReview?.(); renderers[id](); });
+{
+  const skill = Number(new URLSearchParams(location.search).get('skill'));
+  if (Number.isInteger(skill) && skill >= 1 && skill <= 180) { if ($('daily').hidden) showTab('daily'); renderSkill(skill); }
+}
