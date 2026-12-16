@@ -1,49 +1,111 @@
-import {firstName, studentName} from './profiles.js';
-import {lessonSlots, el, read} from './learn-store.js';
-import {dayLabel} from './day-basics.js';
-import {activity,currentDay,subjects,loadLessons} from './plan-data.js';
+// Today: the week strip, the next lesson and the day's path.
+import {firstName} from './profiles.js';
+import {lessonSlots, el, read, readPaper} from './learn-store.js';
+import {dayLabel, periods, clock} from './day-basics.js';
+import {activity, currentDay, subjects, loadLessons, planComplete, markedKey} from './plan-data.js';
 const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let shown = null;   // the day shown in the path; null = the current school day
 
 function streak() {
   const keys = ['fractionLab', 'decimalLab', 'volumeLab', 'coordinateLab', 'practice'];
   const days = new Set();
   for (const k of keys) {
     const data = read(k, {});
-    const attempts = data.attempts || data.log || [];
-    for (const a of attempts) if (a.date) days.add(a.date);
+    for (const a of data.attempts || data.log || []) if (a.date) days.add(a.date);
   }
-  const sorted = [...days].sort().reverse();
-  let count = 0;
-  const today = new Date().toISOString().slice(0, 10);
-  let d = today;
-  for (const day of sorted) {
-    if (day === d) { count++; const prev = new Date(d); prev.setDate(prev.getDate() - 1); d = prev.toISOString().slice(0, 10); }
-    else break;
+  let count = 0, d = new Date().toISOString().slice(0, 10);
+  for (const day of [...days].sort().reverse()) {
+    if (day !== d) break;
+    count++; const prev = new Date(d); prev.setDate(prev.getDate() - 1); d = prev.toISOString().slice(0, 10);
   }
   return count;
 }
+const dayDone = day => lessonSlots.every(p => planComplete(readPaper(day, p.slot).paper, read(markedKey(day, p.slot), false)));
+const statusWord = (e, isNext) => e.status === 'Revise my work' ? 'Revise' : e.done ? (e.status === 'Reviewed' ? 'Reviewed' : 'Done') : isNext ? 'Now' : e.paper ? 'Started' : '';
+
+function week(current, selected) {
+  const first = Math.floor((current - 1) / 5) * 5 + 1, host = $('week'), buttons = [];
+  for (let d = first; d < first + 5 && d <= 180; d++) {
+    const b = el('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(d === selected));
+    const name = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][(d - 1) % 5], done = dayDone(d);
+    b.setAttribute('aria-label', dayLabel(d) + ', day ' + d + (done ? ', finished' : '') + (d === current ? ', today' : ''));
+    b.append(el('span', name), el('b', String(d)));
+    if (done) { const dot = el('span', null, 'dot'); dot.setAttribute('aria-hidden', 'true'); b.append(dot); }
+    b.onclick = () => { shown = d === current ? null : d; render(); };
+    buttons.push(b);
+  }
+  host.replaceChildren(...buttons);
+}
 
 function render() {
-  const day = currentDay(), entries = lessonSlots.map(p=>activity(day,p));
+  const current = currentDay(), day = shown || Number(params.get('day')) || current;
+  const entries = lessonSlots.map(p => activity(day, p));
+  const today = day === current ? entries : lessonSlots.map(p => activity(current, p));
   const mark = read('bookmark', {});
-  const next = entries.find(e=>e.status==='Revise my work') || entries.find(e=>!e.done && mark?.day===day && mark.slot===e.period.slot) || entries.find(e=>!e.done);
-  $('greeting').textContent = 'Welcome, '+firstName()+'.';
-  $('who').textContent = studentName()+' ▾';
-  $('day').textContent = dayLabel(day)+' · Day '+day;
-  $('nextTitle').textContent = next?.lesson.title || 'Your lessons are complete';
-  $('nextSubject').textContent = next ? 'Up next in '+subjects[next.period.key][0] : 'Your work is in your class folder.';
-  const go=$('launch'); go.hidden=false;go.textContent = next ? (next.status==='Revise my work'?'Revise my work':next.paper?'Continue lesson':'Start lesson')+' →' : 'Open my achievement book';go.href=next?.url || 'achievements.html';
-  $('count').textContent = entries.filter(e=>e.done).length+' of '+entries.length+' complete';
+  const next = today.find(e => e.status === 'Revise my work') || today.find(e => !e.done && mark?.day === current && mark.slot === e.period.slot) || today.find(e => !e.done);
+
+  $('greeting').textContent = (new Date().getHours() < 12 ? 'Good morning, ' : 'Hello, ') + firstName() + '.';
+  $('day').textContent = dayLabel(day) + ' · Day ' + day + (day !== current ? ' · not today' : '');
   const s = streak();
-  const streakEl = document.getElementById('streak');
-  if (streakEl) streakEl.textContent = s ? s + ' day practice streak' : 'Start a practice streak today';
-  const cards=entries.map(e=>{
-    const [label,color]=subjects[e.period.key],card=el('a',null,'course');
-    card.href=e.url;card.style.setProperty('--ink',color);
-    card.append(el('small',label),el('strong',e.lesson.title),el('em',(e.done?'✓ ':'')+e.status));return card;
+  $('streak').textContent = s ? s + '-day practice streak' : '';
+  week(current, day);
+
+  const card = $('next'), go = $('launch');
+  go.hidden = false;
+  if (next) {
+    const [label, color] = subjects[next.period.key];
+    card.classList.remove('done'); card.style.setProperty('--ink', color);
+    $('nextWhen').textContent = (next.status === 'Revise my work' ? 'Revise · ' : 'Up next · ') + label + ' · ' + clock(next.period.start);
+    $('nextTitle').textContent = next.lesson.title;
+    $('nextMeta').textContent = 'About ' + next.period.length + ' minutes' + (next.paper && !next.done ? ' · you already started' : '');
+    go.textContent = next.status === 'Revise my work' ? 'Revise my work' : next.paper ? 'Keep going' : 'Start lesson';
+    go.href = next.url;
+  } else {
+    card.classList.add('done'); card.style.removeProperty('--ink');
+    $('nextWhen').textContent = 'All done';
+    $('nextTitle').textContent = 'Today’s lessons are finished';
+    $('nextMeta').textContent = 'Your work is in your class folder.';
+    go.textContent = 'See my week'; go.href = 'my-week.html';
+  }
+
+  // The day's path, including breaks.
+  const items = [];
+  let n = 0;
+  periods.forEach((p, i) => {
+    if (p.key === 'closing') return;
+    if (!p.book) {
+      const li = el('li', null, 'break');
+      li.append(el('span', clock(p.start) + ' · ' + p.label));
+      items.push(li); return;
+    }
+    n++;
+    const e = entries.find(x => x.period.slot === i), [label, color] = subjects[p.key];
+    const isNext = day === current && next && e.period.slot === next.period.slot;
+    const a = el('a', null, (e.done ? 'done' : '') + (isNext ? ' now' : '') + (e.status === 'Revise my work' ? ' revise' : ''));
+    a.href = e.url; a.style.setProperty('--ink', color);
+    const num = el('span', e.done ? '✓' : String(n), 'num'); num.setAttribute('aria-hidden', 'true');
+    const text = el('span', null, 'text');
+    text.append(el('small', clock(p.start) + ' · ' + label), el('strong', e.lesson.title));
+    const word = statusWord(e, isNext);
+    a.append(num, text);
+    if (word) a.append(el('em', word));
+    a.setAttribute('aria-label', label + ', ' + clock(p.start) + ': ' + e.lesson.title + (word ? '. ' + word : ''));
+    const li = el('li'); li.append(a); items.push(li);
   });
-  $('courses').replaceChildren(...cards);
+  $('courses').replaceChildren(...items);
+  $('count').textContent = entries.filter(e => e.done).length + ' of ' + entries.length + ' done';
 }
-window.addEventListener('pageshow',render);
+
+// Read the next lesson aloud with the device's voice.
+const listen = $('listen');
+if (!('speechSynthesis' in window)) listen.hidden = true;
+listen.onclick = () => {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($('nextWhen').textContent.replace(/·/g, ',') + '. ' + $('nextTitle').textContent + '. ' + $('nextMeta').textContent);
+  u.rate = 0.95; speechSynthesis.speak(u);
+};
+window.addEventListener('pageshow', render);
 render();
 loadLessons().then(render);

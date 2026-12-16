@@ -109,6 +109,11 @@ function render() {
     card('Waiting for review', String(queue.length), queue.length ? 'See the list below.' : 'Nothing waiting.')
   );
 
+  // The hub's review button
+  { const hub = $('hubReview'); $('hubCount').textContent = String(queue.length);
+    $('hubTitle').textContent = queue.length === 1 ? 'Paper waiting for review' : queue.length ? 'Papers waiting for review' : 'Nothing waiting for review';
+    $('hubNote').textContent = queue.length ? [...new Set(queue.map(e => subjectNames[e.subject] || '').filter(Boolean))].slice(0, 3).join(', ') || 'Read and approve or ask for a redo' : 'New work appears after your student hands it in';
+    hub.classList.toggle('clear', !queue.length); }
   // Review queue
   const q = $('queue'); q.replaceChildren();
   if (!queue.length) q.append(el('p', 'No written work is waiting. New work appears here after your student hands it in.', 'muted'));

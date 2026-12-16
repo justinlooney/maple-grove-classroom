@@ -1,4 +1,4 @@
-details.ink-pad {margin:1em 0;padding:.65em .8em;background:#f2f3e9;border:1px solid #9ba99a;border-radius:5px;color:#25382f;font:15px/1.45 system-ui,sans-serif;}
+details.ink-pad {margin:1em 0;padding:.65em .8em;background:#f2f3e9;border:1px solid #9ba99a;border-radius:5px;color:#25382f;font:15px/1.45 var(--mg-body);}
 .ink-pad > summary {color:#214b39;cursor:pointer;font-weight:700;}
 .ink-pad > div {margin-top:.7em;}
 .ink-pad .ink-tools,.ink-pad .ink-status {display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.55em 0;}

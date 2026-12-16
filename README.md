@@ -51,3 +51,7 @@ On the parent dashboard, open "Record Teach me lessons." Choose a lesson, record
 `docs/sw.js` makes Maple Grove work without internet. Online, it always fetches the newest files first. If the connection is missing or takes longer than 4 seconds, it uses the saved copy.
 
 On Saved work, "Save the whole school on this device" downloads every file listed in `docs/offline-files.json`. After adding or removing files, run `node scripts/build-offline-list.mjs` to refresh that list. A file missing from the list still works offline once it has been opened.
+
+## Shared look and navigation
+
+`docs/theme.css` holds the fonts, colors and buttons. The fonts are Atkinson Hyperlegible and Fraunces, stored in `docs/fonts/` under the SIL Open Font License. `docs/site-nav.js` draws the header. Mark a page with `<body data-area="student" data-tab="today|classroom|practice|reading">` or `<body data-area="grownups">`, then load `site-nav.js`.

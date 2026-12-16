@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Printable weekly checklist · Maple Grove</title>
+<title>Printable weekly checklist · Maple Grove</title><link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="learn.css">
 <style>
 body { background: #fff; }
@@ -24,18 +24,7 @@ body { background: #fff; }
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
-<body>
-<header>
-<nav aria-label="School">
-<a href="desk.html">My desk</a>
-<a href="lesson-book.html">Lesson book</a>
-<a href="practice.html">Practice room</a>
-<a href="outcomes.html">Outcomes</a>
-<a href="scope.html">Scope</a>
-<a href="printable-week.html" aria-current="page">Printable week</a>
-<a href="parent.html">For parents</a>
-</nav>
-</header>
+<body data-area="grownups">
 <main class="print-area">
 <div class="controls no-print">
 <label>Week <select id="weekSelect"></select></label>
@@ -44,5 +33,5 @@ body { background: #fff; }
 <div id="output"></div>
 </main>
 <script type="module" src="printable-week.js"></script>
-<script type="module" src="offline.js"></script></body>
+<script type="module" src="offline.js"></script><script type="module" src="site-nav.js"></script></body>
 </html>
