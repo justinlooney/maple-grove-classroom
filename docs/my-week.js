@@ -30,6 +30,7 @@ function showCurrent() {week.value=String(Math.ceil(currentDay()/5));refresh();}
 week.onchange=filter.onchange=refresh;
 document.querySelector('#today').onclick=showCurrent;
 document.querySelector('#name').textContent=studentName()+' · Grade five';
-showCurrent();
+const asked=Number(new URLSearchParams(location.search).get('week'));
+if(asked>=1&&asked<=36){week.value=String(asked);refresh();}else showCurrent();
 window.addEventListener('pageshow',refresh);
 loadLessons().then(refresh);

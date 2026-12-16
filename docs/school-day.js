@@ -16,6 +16,7 @@ import {periods,clock,dayLabel,assignment,matches} from './day-schedule.js';
 import * as ai from './ai-helper.js';
 import {studentName,firstName} from './profiles.js';
 import {teachButton} from './teach.js?v=year-1';
+import {lessonSteps} from './lesson-steps.js';
 import './student-guard.js';
 const selfCriteria=[['answer','I answered every part of the question.'],['evidence','I used a detail, example or number from the lesson.'],['writing','My sentences are complete, with capitals and end marks.']];
 
@@ -274,7 +275,22 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   bookView();if(!book.open)book.showModal();book.scrollTop=0;
  }
  book.addEventListener('cancel',()=>{shown=null;front();refreshWhenOutside()});
+ // Draw the notebook, then show it one step at a time (lesson-steps.js).
  function bookView(focusWork=false){
+  bookPage(focusWork);
+  if(!shown)return;
+  lessonSteps(book,{shown,matches,subject:periods[shown.slot].key,closeBook,rerender:()=>bookView(true),
+   showMe:showMeFor(periods[shown.slot].key,shown.day)});
+ }
+ // Show me for the See it step: a narrated lesson in math, picture lessons in science and history.
+ function showMeFor(key,day){
+  if(key==='math')return teachButton(day,'plain');
+  const page={science:['science-visual.html','Science pictures'],history:['history-visual.html','History pictures']}[key];
+  if(!page)return null;
+  const box=el('p',undefined,'step-pictures'),a=el('a','Show me: '+page[1]);a.href=page[0];box.append(a,document.createTextNode(' · '));
+  const all=el('a','All picture lessons');all.href='teach-me.html';box.append(all);return box;
+ }
+ function bookPage(focusWork=false){
   const {l,p,archived,spread,day,slot,practice,legacy}=shown,locked=p.done||archived;
   const saveLabel=el('small',undefined,'save-state');
   const stored=!!read(fileKey(day,slot,legacy),null);
@@ -301,7 +317,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   const narrator=el('section');narrator.setAttribute('aria-label','Lesson narrator');
   shortcuts.append(action('Listen',()=>jumpTo(narrator),true));
   const timeline=day===3 && periods[slot].key==='history';
-  const exampleSpot=timeline?timelineActivity():el('div');
+  const exampleSpot=timeline?timelineActivity():el('div');exampleSpot.dataset.step='see';
+  const see=(...nodes)=>{for(const n of nodes)n.dataset.step='see';return nodes};
   if(l.example||l.writingDemo)shortcuts.append(action('See example',()=>jumpTo(exampleSpot),true));
   shortcuts.append(jump);book.append(shortcuts);
   const reading=timeline?el('details'):source;
@@ -342,20 +359,20 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
   if(l.mission)mountFlight(source,l.mission,p.flightCode||'',code=>{p.flightCode=code;save()},locked);
   if(l.dialog)spanishAudio(source,l.dialog);
   if(!timeline&&(l.example||l.writingDemo))source.append(exampleSpot);
-  if(l.writingDemo)source.append(el('h4','At the writing board'),writingDemonstration(l.writingDemo));
+  if(l.writingDemo)source.append(...see(el('h4','At the writing board'),writingDemonstration(l.writingDemo)));
   else if(l.example&&!timeline){
    const example=el('p',l.example);example.style.whiteSpace='pre-line';
-   source.append(el('h4','Watch this example'),example);
-   if(l.exampleFigure)source.append(sourceFigure(l.exampleFigure));
+   source.append(...see(el('h4','Watch this example'),example));
+   if(l.exampleFigure)source.append(...see(sourceFigure(l.exampleFigure)));
   }
   if(l.steps&&!timeline){
-   source.append(el('h4',l.activity));
+   source.append(...see(el('h4',l.activity)));
    for(const [title,record] of l.steps){
     const step=el('details'),summary=el('summary',title);
     step.open=!!p.steps?.[title];
     step.append(summary,el('p',record));
     step.ontoggle=()=>{if(!locked&&step.isConnected&&!!p.steps?.[title]!==step.open){p.steps={...p.steps,[title]:step.open};save()}};
-    source.append(step)
+    source.append(...see(step))
    }
   }
   if(l.boardPractice){
@@ -367,7 +384,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     const option=action(choice,()=>{p.boardChoice=choice;save();mark()},true);
     option.disabled=locked;box.append(option)
    }
-   mark();box.append(result);source.append(box)
+   mark();box.append(result);source.append(...see(box))
   }
   if(periods[slot].key==='composition'&&(day-1)%5){
    const drafts=el('details');drafts.append(el('summary','My earlier writing this week'));
@@ -393,7 +410,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
    input.oninput=()=>{p.guided=input.value;save()};
    const feedback=el('p','','feedback');feedback.setAttribute('role','status');
    const check=()=>{if(matches(input.value,l.together.answer,periods[slot].key,l.together.form)){p.guidedOK=true;save();bookView(true)}else{feedback.textContent=l.together.hint||'Check the example on the opposite page.';input.focus()}};
-   work.append(label,action('Check with Mrs. Ellis',check),feedback);
+   const guidedCheck=action('Check with Mrs. Ellis',check);guidedCheck.dataset.role='check';
+   work.append(label,guidedCheck,feedback);
    if(periods[slot].key==='math'){const t=teachButton(day,'plain');if(t)work.append(t)}
    if(l.together.solution){
     const details=el('details'),solution=el('p',l.together.solution);
@@ -477,7 +495,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     const lab=el('label',undefined,'day-check'),cb=el('input');cb.type='checkbox';cb.id='reviewTick';cb.checked=p.review;
     cb.onchange=()=>{p.review=cb.checked;save()};lab.append(cb,document.createTextNode('I reread my written answers and checked them against Mrs. Ellis’s examples.'));work.append(lab)
    }
-   work.append(action(p.reviewReady?'Hand in assignment':'Check my work',()=>{
+   const checkButton=action(p.reviewReady?'Hand in assignment':'Check my work',()=>{
     const wrong=l.items.findIndex((it,i)=>!String(p.answers[i]||'').trim()||(it.answer!==undefined&&!matches(p.answers[i],it.answer,periods[slot].key,it.form)));
     // Keep a record of answers that were wrong when checked, for the parent dashboard and practice room.
     l.items.forEach((it,i)=>{if(it.answer!==undefined&&String(p.answers[i]||'').trim()&&!matches(p.answers[i],it.answer,periods[slot].key,it.form))p.missed={...p.missed,[i]:(p.missed?.[i]||0)+1}});
@@ -499,7 +517,8 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
      bookView(true);return;
     }
     teacher.speak(evaluated?'Thank you, '+firstName()+'. Put your writing in your folder.':'That checks out, '+firstName()+'. File your page.',sound());closeBook();if(!practice&&active&&state.seconds>=duration())next();
-   }));
+   });
+   checkButton.dataset.role='check';work.append(checkButton);
   }else{
    status.textContent=conference?'You can return to this conference from the day’s schedule.':'Filed in your class folder.';work.append(action('Close book',closeBook,true));
   }
