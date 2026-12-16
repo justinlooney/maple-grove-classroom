@@ -57,6 +57,7 @@ On Saved work, "Save the whole school on this device" downloads every file liste
 - **Today** (`desk.html`): the week strip, the next lesson and the day's path, including breaks.
 - **Lessons**: each notebook lesson goes one step at a time: Listen, See it, Try, Check. Check marks the work and links back to the first question that needs another look.
 - **My year** (`year.html`): the 36 weeks by quarter, with milestones and badges. Tap a week to open it in My week (`my-week.html?week=N`).
+- **Weekly summary** (`weekly-summary.html`, Grown-ups): lessons for the school week by subject, plus practice, reading, labs and benchmark for the calendar week (Monday to Sunday). Share (on phones), copy as plain text, or print and save as a PDF. Grown-ups shows a reminder from Friday to Sunday.
 - **My math skills** (on My year): each of the 180 arithmetic lessons is a skill, marked Mastered, Ready to review, Practicing or Not started from the Practice review boxes (box 4 or higher is mastered). Tapping a skill opens five problems on just that skill (`practice.html?skill=DAY`).
 - **Classroom** (`index.html?room=1`): the walkable 3D room. On a phone the message tray folds down, and grown-up links sit under **More**.
 

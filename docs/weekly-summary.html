@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weekly summary · Maple Grove</title><link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="learn.css">
+<link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="weekly-summary.css">
 <style>
 .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
 pre { background: #f4f7f6; padding: 1rem; border-radius: 4px; white-space: pre-wrap; font-size: 0.95rem; }
@@ -13,16 +13,23 @@ button { margin-top: 0.8rem; padding: 0.6rem 1.2rem; }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body data-area="grownups">
-<main>
-<h1>Weekly summary</h1>
-<p class="lede">A short report you can copy, paste into an email, or print. Data stays on this device.</p>
-<div class="card">
-<h2>This week</h2>
-<pre id="report">Loading…</pre>
-<button type="button" id="copy">Copy summary</button>
-<button type="button" onclick="window.print()">Print</button>
+<main class="ws">
+<p class="kicker no-print">Weekly summary</p>
+<h1 id="heading">Weekly summary</h1>
+<p id="dates" class="muted"></p>
+<div class="ws-tools no-print">
+<label>Week <select id="week"><option value="this">This week</option><option value="last">Last week</option></select></label>
+<button type="button" id="share" class="mg-btn start" hidden>Share</button>
+<button type="button" id="copy" class="mg-btn">Copy text</button>
+<button type="button" id="print" class="mg-btn">Print or save as PDF</button>
 </div>
-<p class="no-print"><a href="progress-snapshot.html">Full progress snapshot</a> · <a href="parent.html">Parent dashboard</a></p>
+<p id="status" role="status" class="no-print"></p>
+<div id="stats" class="ws-stats"></div>
+<section id="lessons" class="card"></section>
+<div id="more" class="ws-more"></div>
+<details id="plain" class="no-print"><summary>Plain text for email</summary><pre id="report"></pre></details>
+<p class="muted">Everything here comes from this device. Nothing is sent anywhere unless you share it.</p>
+<p class="no-print"><a href="progress-snapshot.html">Full progress snapshot</a> · <a href="growth.html">Growth across the year</a> · <a href="parent.html">Grown-ups</a></p>
 </main>
 <script type="module" src="weekly-summary.js"></script>
 <script type="module" src="offline.js"></script><script type="module" src="site-nav.js"></script></body>

@@ -315,3 +315,6 @@ function renderAi() {
 }
 
 { const main = document.querySelector('main'), tip = safariNotice(main, {grownups: true}); if (tip) main.querySelector('h1')?.after(tip); }
+
+// Friday to Sunday, point to the weekly summary.
+{ const dow = new Date().getDay(); const w = document.getElementById('hubWeek'); if (w) w.hidden = !(dow === 5 || dow === 6 || dow === 0); }
