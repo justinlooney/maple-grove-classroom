@@ -1,4 +1,4 @@
-// Lets a teacher record their own voice for each step of a "Teach me" lesson, then
+// Lets a teacher record their own voice for each step of a "Show me" lesson, then
 // downloads the recordings as one zip file plus the line to add to teach-voices.js.
 import {lessons, picture} from './teach.js';
 import {voices} from './teach-voices.js';

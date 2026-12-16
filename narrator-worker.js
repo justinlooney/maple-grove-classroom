@@ -4,6 +4,7 @@ self.onmessage = async ({data: {id, text, speed}}) => {
   try {
     if (!engine) {
       const {KokoroTTS} = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+      self.postMessage({id, progress: 0}); // the library arrived; the voice file comes next
       engine = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
         dtype: 'q8', device: 'wasm',
         progress_callback(event) {

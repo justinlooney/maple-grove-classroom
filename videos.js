@@ -1,7 +1,7 @@
-// Your own videos for the "Teach me" lessons (optional).
+// Your own videos for the "Show me" lessons (optional).
 //
 // Add a line for any lesson ID below (L01–L31; the lesson list is in teach-lessons.js).
-// When a lesson has a video, "Teach me" shows a "Watch the video for this lesson" section.
+// When a lesson has a video, "Show me" shows a "Watch the video for this lesson" section.
 //
 //   YouTube (upload as Unlisted, then copy the ID after "v=" in the link):
 //     L12: {youtube: 'dQw4w9WgXcQ'},

@@ -133,7 +133,7 @@ function deviceVoice(source, lesson, beforeRead) {
     stop.disabled = false;
     status.textContent = 'Starting the lesson voice…';
     const fail = () => {
-      if (id === run) reset('The voice couldn’t start. Try again in Chrome and check your phone’s text-to-speech settings.');
+      if (id === run) reset('The voice couldn’t start. Check that the sound is on, then try again. On a phone or tablet, also check the text-to-speech voice in its settings.');
     };
     function speak() {
       if (id !== run) return;
