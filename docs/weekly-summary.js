@@ -4,6 +4,7 @@
 import {read, readPaper, lessonSlots, el, today, addDays} from './learn-store.js';
 import {currentDay, subjects, markedKey, planComplete, needsRevision} from './plan-data.js';
 import {studentName} from './profiles.js';
+import {streakInfo, collection, stickers} from './rewards.js';
 
 const $ = id => document.getElementById(id);
 const labs = [['Fraction lab', 'fractionLab'], ['Decimal lab', 'decimalLab'], ['Volume lab', 'volumeLab'],
@@ -55,7 +56,9 @@ function gather(back) {
   }).filter(l => l.tries);
 
   const bench = (read('benchmark', {}).attempts || []).filter(a => inWeek(a.when));
-  return {start, end, schoolWeek, first, done, total, bySubject, revise, practice, reading, lab, bench, back};
+  const c = collection();
+  return {start, end, schoolWeek, first, done, total, bySubject, revise, practice, reading, lab, bench, back,
+    streak: streakInfo(), badges: Object.values(c.earned).filter(Boolean).length, badgeTotal: Object.keys(stickers).length};
 }
 
 function summaryText(s, name) {
@@ -75,6 +78,7 @@ function summaryText(s, name) {
   if (s.practice.sets) {
     L.push(plural(s.practice.sets, 'set') + ' on ' + plural(s.practice.days, 'day') + ' · ' + s.practice.right + ' of ' + s.practice.asked + ' answers right');
   } else L.push('No practice sets this week.');
+  if (!s.back) L.push('Learning streak: ' + plural(s.streak.current, 'day') + ' (best ' + s.streak.best + ') · Badges: ' + s.badges + ' of ' + s.badgeTotal);
   L.push(s.practice.mastered + ' of 180 math skills mastered' + (s.practice.due ? ' · ' + s.practice.due + ' ready to review' : ''));
   L.push('');
   L.push('READING');
@@ -128,6 +132,7 @@ function render() {
   pr.append(el('h2', 'Practice'), el('p', s.practice.sets
     ? plural(s.practice.sets, 'set') + ' on ' + plural(s.practice.days, 'day') + '. ' + s.practice.right + ' of ' + s.practice.asked + ' answers right.'
     : 'No practice sets this week.'),
+  ...(s.back ? [] : [el('p', 'Learning streak: ' + plural(s.streak.current, 'day') + ' (best ' + s.streak.best + '). Badges: ' + s.badges + ' of ' + s.badgeTotal + '.')]),
   el('p', s.practice.mastered + ' of 180 math skills mastered' + (s.practice.due ? ', ' + s.practice.due + ' ready to review.' : '.'), 'muted'));
   const rd = el('section', null, 'card');
   rd.append(el('h2', 'Reading'), el('p', s.reading.minutes + ' minutes this week. Weekly goal: ' + s.reading.goal + '.'));

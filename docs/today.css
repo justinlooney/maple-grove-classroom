@@ -96,3 +96,24 @@ h2{margin:0}
 .skill-tab{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--mg-line);background:#fff;color:var(--mg-pine);font:700 15px var(--mg-body);cursor:pointer}
 .skill-tab[aria-pressed="true"]{background:var(--mg-pine);border-color:var(--mg-pine);color:#fff}
 .skill-how{margin:-4px 0 10px;font-size:14px}
+
+/* Streak and weekly goal */
+.goal-card{background:#fff;border:1px solid var(--mg-line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+
+
+.streak{margin:0;font-weight:700;color:#8a4b12}
+.goal-hint{margin:0;color:var(--mg-soft);font-size:15px}
+.goal-pick{display:flex;flex-direction:column;gap:8px}
+.goal-kind{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.goal-kind span{min-width:9.5em;font-weight:700;font-size:15px}
+.goal-choice{min-width:52px;min-height:44px;border-radius:12px;border:1px solid var(--mg-line);background:#f7f4ea;color:var(--mg-pine);font:700 16px var(--mg-body);cursor:pointer}
+.goal-choice[aria-pressed="true"]{background:var(--mg-pine);color:#fff;border-color:var(--mg-pine)}
+.goal-line{margin:0;font-size:17px}
+.goal-bar{height:14px;border-radius:7px;background:#eee7d6;overflow:hidden}
+.goal-bar span{display:block;height:100%;background:var(--mg-action);border-radius:7px}
+.goal-met{margin:0;font-weight:700;color:#3d6b3f}
+.goal-link{align-self:flex-start;background:none;border:0;padding:6px 0;min-height:40px;color:var(--mg-action);font:700 15px var(--mg-body);text-decoration:underline;cursor:pointer}
+.goal-status{margin:0;font-size:14px;color:var(--mg-soft)}
+.goal-status:empty{display:none}
+.badge-progress{font-weight:700;color:var(--mg-pine)}
+.goal-card h2{font-size:20px;color:var(--mg-pine);margin:0}
