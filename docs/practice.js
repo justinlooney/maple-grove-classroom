@@ -154,13 +154,15 @@ function renderDaily() {
       }
     });
   });
-  host.append(el('h2', 'Today’s practice'), intro, el('p', 'Each set mixes skills that are due for review with lessons you have studied. Wrong answers show the right answer and a hint.'), start);
+  // The action comes first; the numbers are for looking back.
+  host.append(el('h2', 'Today’s practice'), el('p', 'Each set mixes skills that are due for review with lessons you have studied. Wrong answers show the right answer and a hint.'), start);
   if (!P.placement) {
     const tip = el('p', 'New here? Take the ');
     const a = el('a', 'placement check'); a.href = '#placement'; a.onclick = e => { e.preventDefault(); showTab('placement'); };
     tip.append(a, document.createTextNode(' first so practice starts with the skills that need it.'));
     host.append(tip);
   }
+  host.append(intro);
 }
 
 // ---------------------------------------------------------------------------

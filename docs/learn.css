@@ -113,3 +113,5 @@ h2.hub-title{margin-top:.6em}
 .hub svg{color:var(--mg-pine)}
 .hub strong{font-size:17px}
 .hub small{color:var(--mg-soft);font-size:14px;line-height:1.35}
+.labs{margin:36px 0 24px}.labs h2{margin:0 0 4px}
+#daily>.cards{margin-top:24px}
