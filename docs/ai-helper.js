@@ -1,6 +1,6 @@
 // Optional AI helper: a writing coach for composition and short hints on notebook questions.
 // The model runs entirely in this browser (WebLLM over WebGPU). Nothing a student types is
-// sent to a server. A parent turns each feature on in For parents, and every exchange is logged.
+// sent to a server. A parent turns each feature on in Grown-ups, and every exchange is logged.
 import {read, write, today} from './learn-store.js';
 
 const LIB = './vendor/web-llm-0.2.89/web-llm.js';

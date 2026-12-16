@@ -36,7 +36,7 @@ function aiPanel({l,p,day,slot,start,end,save,coachOn,helpOn}){
  const progress=e=>{out.textContent='Getting the helper ready… '+Math.round((e.progress||0)*100)+'%'};
  async function ready(){
   if(await ai.isReady())return true;
-  out.textContent=ai.supported()?'The helper is not set up on this computer yet. Ask a grown-up to open For parents and prepare it.':'This browser cannot run the helper. A grown-up can try Chrome or Edge on a computer.';
+  out.textContent=ai.supported()?'The helper is not set up on this computer yet. Ask a grown-up to open Grown-ups and prepare it.':'This browser cannot run the helper. A grown-up can try Chrome or Edge on a computer.';
   return false;
  }
  if(coachOn){

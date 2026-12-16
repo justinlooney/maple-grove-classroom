@@ -1,5 +1,5 @@
 import {warmSpeech} from './warm-narrator.js';
-// "Teach me": a narrated, step-by-step lesson with a picture that changes at each step.
+// "Show me": a narrated, step-by-step lesson with a picture that changes at each step.
 // Each step is spoken aloud (when the browser can) and always shown as a caption.
 import {lessons, lessonForDay} from './teach-lessons.js';
 import {videos} from './videos.js';
@@ -289,7 +289,7 @@ export function teach(id) {
   dialog.showModal();
   play.focus();
 }
-// A "Teach me" button for a fifth-grade arithmetic lesson day.
+// A "Show me" button for a fifth-grade arithmetic lesson day.
 export function teachButton(day, cls) {
   const id = lessonForDay(day);
   if (!id) return null;

@@ -1,4 +1,4 @@
-// Narrated "Teach me" lessons. Each step is spoken and shown as a caption while its picture is drawn.
+// Narrated "Show me" lessons. Each step is spoken and shown as a caption while its picture is drawn.
 // Picture types are drawn by teach.js: eq, pv, bars, line, array, area, grid, fgrid, decgrid,
 // coord, angle, table, prism and shapes.
 const eq = (lines, hi = 'last', o = {}) => ({type: 'eq', lines, hi, ...o});
@@ -229,7 +229,7 @@ export const lessons = {
  ]}
 };
 
-// Fifth-grade arithmetic lesson day → Teach me lesson.
+// Fifth-grade arithmetic lesson day → Show me lesson.
 const ranges = [
  [1, 2, 'L01'], [3, 4, 'L03'], [5, 6, 'L01'], [7, 7, 'L02'], [8, 8, 'L01'], [9, 9, 'L02'], [10, 10, 'L01'], [11, 14, 'L03'], [15, 15, 'L08'],
  [16, 18, 'L04'], [19, 19, 'L05'], [20, 20, 'L04'], [21, 25, 'L05'], [26, 30, 'L06'], [31, 34, 'L07'], [35, 35, 'L08'],
