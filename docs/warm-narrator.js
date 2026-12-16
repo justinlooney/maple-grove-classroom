@@ -46,13 +46,13 @@ function segment(text, speed, progress) {
 export function narrationParts(text) {
   const spoken = text.replace(/×/g, ' times ').replace(/÷/g, ' divided by ')
     .replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/□/g, ' the box ').replace(/°/g, ' degrees ');
-  // Keep decimals and abbreviations intact. Bound synthesis time on long reading passages.
+  // Break only at the end of a sentence. The first part is short so reading starts quickly;
+  // later parts hold a few sentences each, so there are fewer joins between clips.
   const words = spoken.trim().split(/\s+/), parts = [];
   let part = '';
   for (const word of words) {
-    if (part && (part.length + word.length > 220 || (part.length >= 55 && /[.!?][”’"']?$/.test(part)))) {
-      parts.push(part); part = '';
-    }
+    const min = parts.length ? 160 : 40, end = /[.!?][”’"')]?$/.test(part);
+    if (part && ((part.length >= min && end) || part.length + word.length > 320)) { parts.push(part); part = ''; }
     part += (part ? ' ' : '') + word;
   }
   if (part) parts.push(part);
@@ -69,6 +69,16 @@ function player() {
 function started(context) {
   if (context.state === 'running') return Promise.resolve();
   return Promise.race([context.resume(), new Promise((_, no) => setTimeout(() => no(Object.assign(Error('Audio did not start.'), {audio: true})), 4000))]);
+}
+// Each generated clip has silence at both ends. Keep a breath at the start and a short
+// sentence pause at the end, and drop the rest.
+export function trimSilence(samples, rate, lead = 0.03, tail = 0.12) {
+  const floor = 0.008;
+  let a = 0, b = samples.length - 1;
+  while (a < b && Math.abs(samples[a]) < floor) a++;
+  while (b > a && Math.abs(samples[b]) < floor) b--;
+  if (b <= a) return samples;
+  return samples.subarray(Math.max(0, a - Math.round(lead * rate)), Math.min(samples.length, b + 1 + Math.round(tail * rate)));
 }
 export function warmSpeech(text, {status, end, failed, speed = 0.98, interrupted = () => {}}) {
   activeStop?.();
@@ -94,20 +104,26 @@ export function warmSpeech(text, {status, end, failed, speed = 0.98, interrupted
     await started(context);
     const parts = narrationParts(text);
     status('Preparing the narrator…');
-    let finishPrevious = Promise.resolve();
+    let finishPrevious = Promise.resolve(), nextAt = 0;
     for (let i = 0; i < parts.length; i++) {
       if (stopped) return;
-      const {samples, rate} = await segment(parts[i], speed, pct => status('Loading the narrator · ' + pct + '%'));
-      await finishPrevious;
+      const {samples: raw, rate} = await segment(parts[i], speed, pct => status('Loading the narrator · ' + pct + '%'));
       if (stopped) return;
+      const samples = trimSilence(raw, rate);
       const buffer = context.createBuffer(1, samples.length, rate);
       buffer.copyToChannel(samples, 0);
       const source = context.createBufferSource();
       source.buffer = buffer; source.connect(context.destination);
       sources.add(source);
-      finishPrevious = new Promise(resolve => { source.onended = () => { sources.delete(source); resolve(); }; });
+      // Start right where the previous clip ends; if this one arrived late, start now.
+      const at = Math.max(context.currentTime + 0.02, nextAt);
+      nextAt = at + buffer.duration;
+      const ended = new Promise(resolve => { source.onended = () => { sources.delete(source); resolve(); }; });
+      source.start(at); began = true;
       status('Reading aloud · ' + (i + 1) + ' of ' + parts.length);
-      source.start(); began = true;
+      // Keep at most two clips: wait for the one before this to finish before making the next.
+      await finishPrevious;
+      finishPrevious = ended;
     }
     await finishPrevious;
     if (!stopped) { stop(); end(); }
