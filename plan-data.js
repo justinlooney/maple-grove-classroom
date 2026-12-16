@@ -10,8 +10,8 @@ export function loadLessons() {
 import {lessonSlots, read, readPaper, paperKey} from './learn-store.js';
 
 export const subjects = {
-  opening:['Morning meeting','#5e6b36'], math:['Math','#275875'], reading:['Reading','#844c34'],
-  grammar:['Grammar','#544e80'], composition:['Writing','#90405b'], history:['History','#765823'],
+  opening:['Morning meeting','#5e6b36'], math:['Math','#275875'], reading:['Reading','#a8401b'],
+  grammar:['Grammar','#544e80'], composition:['Writing','#90405b'], history:['History','#16676a'],
   science:['Science','#376648'], special:['Specials','#754474']
 };
 export const markedKey = (day, slot) => 'offline:' + day + ':' + slot;

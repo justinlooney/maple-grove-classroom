@@ -85,7 +85,10 @@ export function lessonSteps(book, ctx) {
     lessonSteps(book, ctx);
     const target = key === 'try' || key === 'check' ? work : source;
     target.tabIndex = -1; target.focus({preventScroll: true}); book.scrollTop = 0;
-    (book.querySelector('.book-spread') || book).scrollIntoView({block: 'start'});
+    // Land the step's first line just under the sticky step tabs, not behind them.
+    const spread = book.querySelector('.book-spread') || book, bar = book.querySelector('.step-tabs');
+    spread.style.scrollMarginTop = ((bar?.offsetHeight || 0) + 8) + 'px';
+    spread.scrollIntoView({block: 'start'});
   }
   function results() {
     const box = el('section', null, 'step-results'); box.setAttribute('aria-label', 'Results');
