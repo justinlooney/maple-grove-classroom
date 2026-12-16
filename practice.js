@@ -162,6 +162,13 @@ function renderDaily() {
     tip.append(a, document.createTextNode(' first so practice starts with the skills that need it.'));
     host.append(tip);
   }
+  const grammarDue = Object.entries(P.grammar || {}).filter(([, g]) => g.due <= today()).map(([w]) => +w).sort((x, y) => x - y);
+  if (grammarDue.length) {
+    const tip = el('p', 'Grammar ready to review: ', 'grammar-due');
+    const links = grammarDue.slice(0, 4).map((w, k) => { const a = el('a', 'Week ' + w + ' topic'); a.href = 'practice.html?grammar=' + w; tip.append(k ? ' · ' : '', a); return [w, a]; });
+    import('./skill-index.js').then(({skillIndex}) => { for (const [w, a] of links) a.textContent = skillIndex.grammar[w - 1].title; }).catch(() => {});
+    host.append(tip);
+  }
   host.append(intro);
 }
 
@@ -461,9 +468,62 @@ function renderSkill(day) {
   });
 }
 
+
+// Grammar review for one weekly topic (practice.html?grammar=WEEK): pick the sentence that follows the rule.
+// Uses the same review boxes as math, kept under P.grammar.
+async function renderGrammar(week) {
+  const host = $('daily');
+  host.replaceChildren(el('p', 'Loading grammar…'));
+  const {grammarYear} = await import('./grammar-year.js');
+  const topic = grammarYear[week - 1], back = el('a', 'Back to My year'); back.href = 'year.html#skills';
+  const items = shuffle(topic.days.filter(d => d.right && d.other)).slice(0, 5);
+  let i = 0, right = 0;
+  function finish() {
+    const Q = loadPractice(), g = (Q.grammar ||= {})[week] ||= {box: 1, due: today(), right: 0, wrong: 0};
+    const ok = right >= items.length - 1;
+    if (ok) { g.right++; g.box = Math.min(5, g.box + 1); } else { g.wrong++; g.box = 1; }
+    g.due = addDays(today(), intervals[g.box]); g.last = today();
+    Q.log.push({date: today(), right, total: items.length, grammar: week}); Q.log = Q.log.slice(-400);
+    write('practice', Q);
+    const word = g.box >= 4 ? 'Mastered. It comes back in a while to stay fresh.' : ok ? 'Nice work. A few more good days and this topic is mastered.' : 'This topic comes back tomorrow. Read the rule again first.';
+    host.replaceChildren(el('h2', right + ' of ' + items.length + ' correct'), el('p', topic.title), el('p', word));
+    const row = el('div', null, 'row'); row.append(button('Practice this topic again', () => renderGrammar(week)), back); host.append(row);
+    host.querySelector('h2').tabIndex = -1; host.querySelector('h2').focus();
+  }
+  function show() {
+    if (i >= items.length) { finish(); return; }
+    const it = items[i], card = el('div', null, 'card');
+    const meter = el('div', null, 'meter'); const bar = el('span'); bar.style.width = (100 * i / items.length) + '%'; meter.append(bar);
+    meter.setAttribute('role', 'progressbar'); meter.setAttribute('aria-label', 'Progress through this set'); meter.setAttribute('aria-valuemin', '0'); meter.setAttribute('aria-valuemax', String(items.length)); meter.setAttribute('aria-valuenow', String(i));
+    const msg = el('p', '', 'feedback'); msg.setAttribute('role', 'status');
+    const choices = el('div', null, 'choices'), next = button(i + 1 < items.length ? 'Next' : 'See results', () => { i++; show(); });
+    next.hidden = true;
+    for (const text of shuffle([it.right, it.other])) {
+      const b = button(text, () => {
+        const ok = text === it.right; if (ok) right++;
+        for (const c of choices.children) { c.disabled = true; if (c.textContent === it.right) c.classList.add('right'); }
+        if (!ok) b.classList.add('wrong');
+        msg.className = 'feedback ' + (ok ? 'ok' : 'no');
+        msg.textContent = (ok ? '✓ Correct. ' : 'Not quite. ') + (it.why || '');
+        next.hidden = false; next.focus();
+      }, 'choice');
+      choices.append(b);
+    }
+    card.append(el('p', 'Grammar review · ' + (i + 1) + ' of ' + items.length, 'muted'), el('p', topic.title, 'pill'),
+      el('p', it.q, 'choice-q'), choices, msg, next);
+    host.replaceChildren(meter, card);
+    choices.firstChild.focus();
+  }
+  if (!items.length) { host.replaceChildren(el('h2', topic.title), el('p', 'This topic has no review questions yet.'), back); return; }
+  host.replaceChildren(el('h2', 'Grammar: ' + topic.title), el('p', topic.rule), button('Start 5 questions', show));
+  host.querySelector('h2').tabIndex = -1;
+}
+
 const renderers = {daily: renderDaily, placement: renderPlacement, review: renderReview, facts: renderFacts, spelling: () => renderSpelling()};
 const showTab = tabs(id => { stopReview?.(); renderers[id](); });
 {
   const skill = Number(new URLSearchParams(location.search).get('skill'));
   if (Number.isInteger(skill) && skill >= 1 && skill <= 180) { if ($('daily').hidden) showTab('daily'); renderSkill(skill); }
+  const topic = Number(new URLSearchParams(location.search).get('grammar'));
+  if (Number.isInteger(topic) && topic >= 1 && topic <= 36) { if ($('daily').hidden) showTab('daily'); renderGrammar(topic); }
 }
