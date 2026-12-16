@@ -27,7 +27,7 @@ function enhanceLesson() {
   banner.className = 'see-it-first';
   banner.style.cssText = 'background:#e8f5ee;border:2px solid #1f6b4a;border-radius:14px;padding:16px;margin:0 0 16px;text-align:center';
   banner.innerHTML = `
-    <strong style="display:block;font-size:1.25em;margin-bottom:6px;color:#1a4d38">See it first</strong>
+    <strong style="display:block;font-size:1.25em;margin-bottom:6px;color:#1a4d38">Show me</strong>
     <p style="margin:0 0 12px;font-size:1em">Look at a short picture lesson, then try the work.</p>
     <a href="${visualLink}" style="display:inline-block;background:#1f6b4a;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:1.05em;min-height:48px">${visualLabel}</a>
     <div style="margin-top:10px;font-size:0.9em"><a href="teach-me.html" style="color:#1f6b4a">All picture lessons</a></div>

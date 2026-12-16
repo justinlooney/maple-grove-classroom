@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Progress snapshot · Maple Grove</title>
+<title>Progress snapshot · Maple Grove</title><link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="learn.css">
 <style>
 .snap { max-width: 640px; margin: 1.5rem auto; }
@@ -14,14 +14,7 @@
 .open { color: #a33; }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
-<body>
-<header>
-<nav>
-<a href="desk.html">Today</a>
-<a href="parent.html">Parents</a>
-<a href="progress-snapshot.html" aria-current="page">Snapshot</a>
-</nav>
-</header>
+<body data-area="grownups">
 <main class="snap">
 <h1>Progress snapshot</h1>
 <p class="lede">Quick look at today. Everything stays in this browser.</p>
@@ -73,5 +66,5 @@ const totalDone = Object.keys(progress).filter(k => progress[k] === 'done').leng
 document.getElementById('overall').textContent = totalDone + ' lessons marked done';
 document.getElementById('needs').textContent = doneToday < subjects.length ? 'Some subjects still open today.' : 'All set for today.';
 </script>
-<script type="module" src="offline.js"></script></body>
+<script type="module" src="offline.js"></script><script type="module" src="site-nav.js"></script></body>
 </html>

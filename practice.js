@@ -94,7 +94,7 @@ function runner(host, problems, {title, feedback, onAnswer, onDone}) {
         msg.className = 'feedback ' + (ok ? 'ok' : 'no');
         msg.textContent = ok ? '✓ Correct.' : 'Not quite. The answer is ' + [].concat(p.answer)[0] + '. ' + (p.hint || '');
         const lid = p.lesson || lessonForDay(p.day);
-        if (!ok && lid) row.append(button('Teach me: ' + lessons[lid].title, () => teach(lid), 'secondary'));
+        if (!ok && lid) row.append(button('Show me: ' + lessons[lid].title, () => teach(lid), 'secondary'));
       } else msg.textContent = 'Saved.';
       go.textContent = i + 1 < problems.length ? 'Next problem' : 'See results';
       go.focus();
@@ -407,7 +407,7 @@ function openUnit(id) {
   host.append(ex);
   stopReview = lessonVoice(host, {title: u.title, intro: u.explain, example: u.example.join(' ')});
   const row = el('div', null, 'row');
-  row.append(button('Teach me: ' + lessons[u.lesson].title, () => teach(u.lesson), 'secondary'),
+  row.append(button('Show me: ' + lessons[u.lesson].title, () => teach(u.lesson), 'secondary'),
     button('Practice 8 problems', () => {
       stopReview?.();
       const seed = Math.floor(Math.random() * 100000);

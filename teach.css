@@ -1,20 +1,20 @@
 dialog.teach{width:min(760px,96vw);max-height:94vh;padding:0;border:none;border-radius:12px;background:#faf7ed;color:#24372d;box-shadow:0 20px 60px #0006;overflow:auto}
 dialog.teach::backdrop{background:#16241c99}
 .teach-head{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#234638;color:#fff;padding:12px 16px}
-dialog.teach .teach-head h2{margin:0;font:normal 1.3rem/1.2 Georgia,serif;color:#fff}
-.teach-close{background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;min-height:40px;padding:6px 12px;font:600 15px system-ui;cursor:pointer}
+dialog.teach .teach-head h2{margin:0;font:normal 1.3rem/1.2 var(--mg-display);color:#fff}
+.teach-close{background:transparent;color:#fff;border:1px solid #fff8;border-radius:6px;min-height:40px;padding:6px 12px;font:600 15px var(--mg-body);cursor:pointer}
 .teach-stage{padding:14px 16px 0}.teach-svg{width:100%;height:auto;display:block}
-.teach-caption{font:1.15rem/1.55 Georgia,serif;margin:12px 16px 4px;min-height:3.2em}
-.teach-count{font:14px system-ui;color:#4d5f54;margin:0 16px}
+.teach-caption{font:1.15rem/1.55 var(--mg-display);margin:12px 16px 4px;min-height:3.2em}
+.teach-count{font:14px var(--mg-body);color:#4d5f54;margin:0 16px}
 .teach-controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px}
-.teach-controls button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid #234638;background:#2b5544;color:#fff;font:600 16px system-ui;cursor:pointer}
+.teach-controls button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid #234638;background:#2b5544;color:#fff;font:600 16px var(--mg-body);cursor:pointer}
 .teach-controls button.teach-sec{background:#fffefa;color:#234638}
 .teach-controls button:disabled{opacity:.45;cursor:default}
 .teach button:focus-visible,.teach summary:focus-visible{outline:3px solid #a66424;outline-offset:2px}
 .teach-video{margin:0 16px 16px;padding:8px 12px;border:1px solid #c9cdbf;border-radius:8px;background:#fffdf7}
-.teach-video summary{font:600 15px system-ui;cursor:pointer;min-height:32px}
+.teach-video summary{font:600 15px var(--mg-body);cursor:pointer;min-height:32px}
 .teach-video iframe,.teach-video video{width:100%;aspect-ratio:16/9;border:0;margin-top:8px;background:#000}
-button.teach-btn{min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid #234638;background:#fffefa;color:#234638;font:600 15px system-ui;cursor:pointer}
+button.teach-btn{min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid #234638;background:#fffefa;color:#234638;font:600 15px var(--mg-body);cursor:pointer}
 .record-step .teach-stage{max-width:560px}
 .record-btn[aria-pressed="true"]{background:#a2372a;border-color:#a2372a;color:#fff}
 .record-line{background:#f3efe2;padding:.6em .8em;border-radius:8px;overflow-x:auto;font-size:.95em}

@@ -1,0 +1,64 @@
+/* Maple Grove shared look: fonts, colors, the student tab bar, the Grown-ups bar and buttons.
+   Every page loads this first; page stylesheets build on these variables. */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format("woff2")}
+:root{
+  --mg-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mg-display:Fraunces,Georgia,"Times New Roman",serif;
+  --mg-pine:#1d4d3c;--mg-pine-dark:#123328;--mg-action:#1f6b4a;--mg-start:#f2c94c;
+  --mg-paper:#fbf7ec;--mg-card:#fff;--mg-line:#e3dccb;--mg-ink:#1f2a24;--mg-soft:#4d5c53;
+  --mg-grownups:#24302b;--mg-focus:#1d6fb8;
+  --mg-opening:#5e6b36;--mg-math:#275875;--mg-reading:#844c34;--mg-grammar:#544e80;
+  --mg-composition:#90405b;--mg-history:#765823;--mg-science:#376648;--mg-special:#754474;
+}
+body{font-family:var(--mg-body)}
+:where(h1,h2){font-family:var(--mg-display)}
+:focus-visible{outline:3px solid var(--mg-focus);outline-offset:2px}
+
+/* Top bar (all pages) */
+.mg-bar{background:var(--mg-pine);color:#fff;font-family:var(--mg-body);position:relative;z-index:50}
+.mg-bar.grownups{background:var(--mg-grownups)}
+.mg-bar-in{max-width:1120px;margin:0 auto;padding:8px clamp(12px,4vw,32px);display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box}
+.mg-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 var(--mg-display);min-height:44px;white-space:nowrap}
+.mg-brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--mg-start);color:var(--mg-pine);font-size:20px}
+.mg-bar.grownups .mg-brand b{background:transparent;color:#fff;width:auto}
+.mg-spacer{flex:1}
+.mg-student{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:22px;border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
+.mg-student i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c9e3d3;color:var(--mg-pine);font-style:normal}
+.mg-door{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:10px;color:#fff;text-decoration:none;font-size:15px;white-space:nowrap}
+.mg-door:hover,.mg-tabs a:hover{background:rgba(255,255,255,.1)}
+
+/* Student tabs: in the top bar on wide screens, pinned to the bottom on phones */
+.mg-tabs{display:flex;gap:4px}
+.mg-tabs a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;color:#fff;text-decoration:none;font-size:16px}
+.mg-tabs a[aria-current]{background:rgba(255,255,255,.14);box-shadow:inset 0 -3px var(--mg-start);font-weight:700}
+.mg-tabs svg{flex:none}
+@media (max-width:760px){
+  .mg-tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--mg-line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 6px calc(10px + env(safe-area-inset-bottom))}
+  .mg-tabs a{flex-direction:column;justify-content:center;gap:2px;padding:4px 0;color:var(--mg-soft);font-size:13px;border-radius:12px;min-height:56px}
+  .mg-tabs a[aria-current]{color:var(--mg-pine);background:none;box-shadow:none}
+  .mg-tabs a[aria-current]::after{content:"";width:28px;height:4px;border-radius:2px;background:var(--mg-pine)}
+  body.mg-has-tabs{padding-bottom:86px}
+  .mg-door span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .mg-student{padding-right:10px}
+  .mg-bar.grownups .mg-student{display:none}
+  .mg-brand{font-size:19px}
+}
+
+/* Grown-ups links */
+.mg-links{display:flex;flex-wrap:wrap;gap:2px;max-width:1120px;margin:0 auto;padding:0 clamp(12px,4vw,32px) 8px;box-sizing:border-box}
+.mg-links a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+.mg-links a[aria-current]{background:rgba(255,255,255,.14);box-shadow:inset 0 -3px #c9e3d3;font-weight:700}
+.mg-links a:hover{background:rgba(255,255,255,.1)}
+@media (max-width:760px){.mg-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+
+/* Buttons */
+.mg-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--mg-action);color:#fff;font:700 17px var(--mg-body);text-decoration:none;cursor:pointer}
+.mg-btn.start{background:var(--mg-start);color:#1d2a22;min-height:52px;font-size:19px;border-radius:26px}
+.mg-btn.quiet{background:#fff;color:var(--mg-pine);border:2px solid var(--mg-pine)}
+.mg-round{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;flex:none}
+.mg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.mg-bar,.mg-tabs{display:none!important}body.mg-has-tabs{padding-bottom:0}}

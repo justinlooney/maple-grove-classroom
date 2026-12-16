@@ -84,7 +84,7 @@ export function speak(text) {
 // Accessible tabs: arrow keys move between tabs; the hash remembers the open tab.
 export function tabs(onShow) {
   const list = [...document.querySelectorAll('[role=tab]')];
-  const show = (tab, focus) => {
+  const show = (tab, focus, remember = true) => {
     for (const t of list) {
       const on = t === tab;
       t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
@@ -92,7 +92,9 @@ export function tabs(onShow) {
     }
     if (focus) tab.focus();
     const id = tab.getAttribute('aria-controls');
-    history.replaceState(null, '', '#' + id);
+    // Remember the tab in the address only when the student switches; writing it during
+    // page load makes the browser jump down to that section when loading finishes.
+    if (remember && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     onShow?.(id);
   };
   list.forEach((t, i) => {
@@ -103,7 +105,7 @@ export function tabs(onShow) {
     };
   });
   const start = list.find(t => '#' + t.getAttribute('aria-controls') === location.hash) || list[0];
-  show(start);
+  show(start, false, false);
   // Links such as "practice.html#spelling" from the same page switch tabs too.
   addEventListener('hashchange', () => { const t = list.find(x => '#' + x.getAttribute('aria-controls') === location.hash); if (t && t.getAttribute('aria-selected') !== 'true') show(t); });
   return id => show(list.find(t => t.getAttribute('aria-controls') === id));
