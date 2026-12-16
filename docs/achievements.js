@@ -4,7 +4,7 @@ import {collection, pinSticker, stickers} from './rewards.js';
 
 badge();
 function render() {
-  const {stars, chapters, earned, pinned} = collection();
+  const {stars, earned, progress, pinned} = collection();
   document.querySelector('#stars').textContent = '⭐ ' + stars + (stars === 1 ? ' gold star' : ' gold stars') + ' · Earn one each day you finish a practice set.';
   const practice = el('a', 'Go to practice');
   practice.href = 'practice.html';
@@ -28,9 +28,9 @@ function render() {
       pin.id = 'pin-' + id;
       card.append(el('p', onDesk ? 'Earned · On your desk' : 'Earned'), pin);
     } else {
-      card.append(el('p', id === 'chapter' ? chapters + ' of 3 chapters finished' : 'Still to earn', 'muted'));
+      card.append(el('p', progress[id] || 'Still to earn', 'muted'));
       const destinations = {editor: ['Find my writing', 'progress.html#conferences'], chapter: ['Open my bookshelf', 'reading.html'], flight: ['Visit the classroom', './']};
-      const [label, url] = destinations[id];
+      const [label, url] = destinations[id] || sticker.go || ['Open Today', 'desk.html'];
       const link = el('a', label); link.href = url; card.append(link);
     }
     shelf.append(card);

@@ -49,13 +49,16 @@ function render() {
     sec.append(head, el('p', q.focus, 'focus'), list, ms);
     host.append(sec);
   }
-  const {stars, chapters, earned} = collection();
-  $('stars').textContent = stars + (stars === 1 ? ' gold star' : ' gold stars') + ' · earn one each day you finish a practice set';
+  const {stars, earned, progress, streak} = collection();
+  $('stars').textContent = Object.values(earned).filter(Boolean).length + ' of ' + Object.keys(stickers).length + ' badges · ' + stars + (stars === 1 ? ' gold star' : ' gold stars') + (streak.current ? ' · 🔥 ' + streak.current + '-day streak' : '');
   const shelf = $('stickers'); shelf.replaceChildren();
-  for (const [id, s] of Object.entries(stickers)) {
+  const order = Object.keys(stickers).sort((a, b) => Number(!!earned[b]) - Number(!!earned[a]));
+  for (const id of order) {
+    const s = stickers[id];
     const li = el('li', null, earned[id] ? 'earned' : 'locked');
     const icon = el('span', s.icon, 'icon'); icon.setAttribute('aria-hidden', 'true');
-    li.append(icon, el('strong', s.name), el('small', earned[id] ? 'Earned' : id === 'chapter' ? chapters + ' of 3 chapters' : s.goal));
+    li.append(icon, el('strong', s.name), el('small', earned[id] ? 'Earned' : s.goal));
+    if (!earned[id] && progress[id]) li.append(el('small', progress[id], 'badge-progress'));
     shelf.append(li);
   }
 }

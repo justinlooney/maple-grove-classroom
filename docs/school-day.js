@@ -1,5 +1,6 @@
 import {lessonVoice} from './lesson-voice.js?v=year-1';
 import {stickers} from './rewards.js';
+import {today} from './learn-store.js';
 import {scratchpad} from './scratchpad.js';
 import {dailyRubrics} from './assignment-rubrics.js';
 import {rubricPanel} from './rubric-view.js';
@@ -512,7 +513,7 @@ export function schoolDay({teacher,ui,button,bell,sound,stand,faceFront,refreshE
     if(l.originalItemCount)p.workshopEdition=1;
     if(l.supplementalCount)p.supplementEdition=1;
     if(conference)p.conference={status:'Submitted',versions:[{text:p.answers[0]}],events:[]};
-    p.done=true;if(!save()){p.done=false;status.textContent='Your work could not be filed. Keep the page open and try again.';return}
+    p.done=true;p.filedOn=today();if(!save()){p.done=false;delete p.filedOn;status.textContent='Your work could not be filed. Keep the page open and try again.';return}
     const last=read('bookmark',null);
     if(last?.day===day&&last.slot===slot)write('bookmark',null);
     if(conference){
