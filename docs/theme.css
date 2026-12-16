@@ -63,3 +63,9 @@ body{font-family:var(--mg-body)}
 .mg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{.mg-bar,.mg-tabs{display:none!important}body.mg-has-tabs{padding-bottom:0}}
 .voice-title{font-size:1.15rem!important;margin:1.2em 0 .3em!important}
+.safari-keep{background:#fff6d6;border:1px solid #e8cf7a;color:#3d3000;border-radius:16px;padding:14px 16px;margin:0 0 16px;display:flex;flex-direction:column;gap:6px}
+.safari-keep strong{font-size:17px}
+.safari-keep p{margin:0;font-size:15px;line-height:1.45}
+.safari-keep div{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.safari-keep .mg-btn{min-height:40px;padding:8px 16px}
+.safari-keep a:not(.mg-btn){color:#5a4300;font-weight:700}

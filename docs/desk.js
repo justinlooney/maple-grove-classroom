@@ -1,5 +1,6 @@
 // Today: the week strip, the next lesson and the day's path.
 import {firstName} from './profiles.js';
+import {safariNotice} from './safari-keep.js';
 import {lessonSlots, el, read, readPaper} from './learn-store.js';
 import {dayLabel, periods, clock} from './day-basics.js';
 import {activity, currentDay, subjects, loadLessons, planComplete, markedKey} from './plan-data.js';
@@ -100,10 +101,12 @@ function render() {
 const listen = $('listen');
 if (!('speechSynthesis' in window)) listen.hidden = true;
 listen.onclick = () => {
+  if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance($('nextWhen').textContent.replace(/·/g, ',') + '. ' + $('nextTitle').textContent + '. ' + $('nextMeta').textContent);
   u.rate = 0.95; speechSynthesis.speak(u);
 };
 window.addEventListener('pageshow', render);
 render();
+{ const tip = safariNotice($('main')); if (tip) document.querySelector('.hello')?.after(tip); }
 loadLessons().then(render);

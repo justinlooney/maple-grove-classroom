@@ -1,5 +1,5 @@
 import {refreshName} from './site-nav.js';
-// Student list and switcher, shared by Saved work and For parents, plus the header badge.
+// Student list and switcher, shared by Saved work and Grown-ups, plus the header badge.
 import {students, active, add, rename, remove, switchTo} from './profiles.js';
 
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };

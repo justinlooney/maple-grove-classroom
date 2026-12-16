@@ -420,7 +420,7 @@ function openUnit(id) {
         P.review4[u.id] = {best: Math.max(old.best, right), tries: old.tries + 1, last: today()};
         P.log.push({date: today(), right, total: results.length, review: u.id}); P.log = P.log.slice(-400);
         write('practice', P);
-        host.replaceChildren(el('h2', right + ' of 8 correct'), el('p', right >= 7 ? 'Mastered! You are ready for the fifth-grade lessons that use this skill.' : 'Keep going. Watch “Teach me,” then try another set.'),
+        host.replaceChildren(el('h2', right + ' of 8 correct'), el('p', right >= 7 ? 'Mastered! You are ready for the fifth-grade lessons that use this skill.' : 'Keep going. Watch “Show me,” then try another set.'),
           button('Try another set', () => openUnit(u.id)), button('All earlier skills', renderReview, 'secondary'));
         host.querySelector('h2').tabIndex = -1; host.querySelector('h2').focus();
       }});

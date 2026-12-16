@@ -10,6 +10,7 @@ import {read, write, readPaper, lessonSlots, subjectNames, el, button, today, da
 import * as ai from './ai-helper.js';
 import {studentPanel, badge} from './students-ui.js';
 import {active, students} from './profiles.js';
+import {safariNotice} from './safari-keep.js';
 
 const $ = id => document.getElementById(id);
 const mathTitle = day => mathPlan[Math.ceil(day / 5) - 1]?.[(day - 1) % 5]?.[0] || 'Day ' + day;
@@ -312,3 +313,5 @@ function renderAi() {
   if (logs.length) lc.append(button('Clear this list', () => { if (confirm('Clear the helper’s question log on this computer?')) { write('ai', {log: []}); renderAi(); } }, 'secondary small'));
   host.append(lc);
 }
+
+{ const main = document.querySelector('main'), tip = safariNotice(main, {grownups: true}); if (tip) main.querySelector('h1')?.after(tip); }

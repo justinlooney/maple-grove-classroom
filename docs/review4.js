@@ -1,5 +1,5 @@
 // Fourth-grade review units for students who are missing skills that fifth grade builds on.
-// Each unit has a short explanation, a worked example, a Teach me lesson and a problem generator.
+// Each unit has a short explanation, a worked example, a Show me lesson and a problem generator.
 // `before` lists the fifth-grade arithmetic lessons that depend on the unit.
 
 function rng(seed) { let s = (seed * 2654435761) % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; }
