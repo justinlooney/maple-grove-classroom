@@ -89,7 +89,7 @@ function coachView(c){
 }
 function dialogTop(dialog,kicker,title,close){
  const top=el('div',undefined,'book-top'),titles=el('div');titles.append(el('small',kicker),el('h2',title));
- const deskLink=el('a','My desk');deskLink.href='desk.html';
+ const deskLink=el('a','Today');deskLink.href='desk.html';
  top.append(titles,deskLink,action('Close',close));dialog.append(top);
 }
 const breaks={

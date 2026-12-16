@@ -1,3 +1,4 @@
+import {refreshName} from './site-nav.js';
 // Student list and switcher, shared by Saved work and For parents, plus the header badge.
 import {students, active, add, rename, remove, switchTo} from './profiles.js';
 
@@ -6,6 +7,8 @@ const btn = (label, fn, cls) => { const b = el('button', label, cls); b.type = '
 
 // Shows whose work is open, in the page header.
 export function badge(refresh = false) {
+  // Pages with the shared header show the student in its chip; keep that name current.
+  if (document.querySelector('.mg-student')) { refreshName(); return; }
   const nav = document.querySelector('header nav');
   if (!nav) return;
   const old = nav.querySelector('.student-badge');

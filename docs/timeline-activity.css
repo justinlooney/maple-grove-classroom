@@ -1,8 +1,8 @@
 .timeline-activity {max-width:36rem;margin:0 0 1rem;color:#203e31}
 .timeline-activity figure {margin:.5rem 0 1rem;padding:0;background:transparent;border:0;break-inside:avoid}
 .timeline-activity img {display:block;width:100%;height:auto}
-.timeline-activity figcaption {padding:.4rem 0;font:500 1rem/1.4 system-ui,sans-serif}
-.timeline-activity h2 {margin:.6rem 0;font:700 1.4rem/1.2 Georgia,serif}
+.timeline-activity figcaption {padding:.4rem 0;font:500 1rem/1.4 var(--mg-body)}
+.timeline-activity h2 {margin:.6rem 0;font:700 1.4rem/1.2 var(--mg-display)}
 .timeline-activity ol {padding-left:1.6rem;margin:.35rem 0}
-.timeline-activity li {padding:.15rem 0 .15rem .15rem;font:normal 1rem/1.5 system-ui,sans-serif}
+.timeline-activity li {padding:.15rem 0 .15rem .15rem;font:normal 1rem/1.5 var(--mg-body)}
 .timeline-activity li::marker {color:#285941;font-weight:700}

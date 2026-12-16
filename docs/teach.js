@@ -194,9 +194,9 @@ export function teach(id) {
   const lesson = lessons[id];
   if (!lesson) return;
   if (dialog?.open) dialog.close();
-  dialog = document.createElement('dialog'); dialog.className = 'teach'; dialog.setAttribute('aria-label', 'Teach me: ' + lesson.title);
+  dialog = document.createElement('dialog'); dialog.className = 'teach'; dialog.setAttribute('aria-label', 'Show me: ' + lesson.title);
   const head = document.createElement('div'); head.className = 'teach-head';
-  const h = document.createElement('h2'); h.textContent = 'Teach me · ' + lesson.title;
+  const h = document.createElement('h2'); h.textContent = 'Show me · ' + lesson.title;
   const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close'; close.className = 'teach-close';
   head.append(h, close);
   const stage = document.createElement('div'); stage.className = 'teach-stage';
@@ -293,7 +293,7 @@ export function teach(id) {
 export function teachButton(day, cls) {
   const id = lessonForDay(day);
   if (!id) return null;
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Teach me: ' + lessons[id].title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Show me: ' + lessons[id].title;
   if (cls) b.className = cls;
   b.onclick = () => teach(id);
   return b;

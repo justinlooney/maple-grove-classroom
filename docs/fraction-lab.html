@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fraction lab · Maple Grove</title>
+<title>Fraction lab · Maple Grove</title><link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="learn.css">
 <style>
 .lab { max-width: 720px; margin: 1.5rem auto; }
@@ -19,16 +19,7 @@
 .stats { text-align: center; color: #555; }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
-<body>
-<header>
-<nav aria-label="School">
-<a href="desk.html">My desk</a>
-<a href="index.html?room=1">Classroom</a>
-<a href="teach-me.html">Teach me</a>
-<a href="fraction-lab.html" aria-current="page">Fraction lab</a>
-<a href="parent.html">Parents</a>
-</nav>
-</header>
+<body data-area="student" data-tab="practice">
 <main class="lab">
 <h1>Fraction lab</h1>
 <p class="lede">Look at the bars. Which fraction is bigger?</p>
@@ -41,5 +32,5 @@
 <p><a href="desk.html">Back to my desk</a></p>
 </main>
 <script type="module" src="fraction-lab.js"></script>
-<script type="module" src="offline.js"></script></body>
+<script type="module" src="offline.js"></script><script type="module" src="site-nav.js"></script></body>
 </html>
