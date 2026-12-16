@@ -89,3 +89,20 @@ body.in-class #tray{width:min(465px,calc(100vw - 24px))}
 .day-dialog.stepped input,.day-dialog.stepped textarea,.day-dialog.stepped select{font-family:var(--mg-body)}
 .step-heading{margin:0 0 8px;font-size:22px;color:#1d4d3c}
 .day-dialog.stepped .book-source:focus,.day-dialog.stepped .book-work:focus{outline:none}
+
+/* Friendlier notebook header: a light band in the subject's color */
+.day-dialog .book-top{--ink:#1f6b4a;background:#f3f8f4;background:color-mix(in srgb,var(--ink) 11%,#fffdf6);color:#1d2a22;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,#fffdf6);border-top:8px solid var(--ink)}
+.day-dialog .book-top h2{color:#1d2a22;font-family:var(--mg-display)}
+.day-dialog .book-top small{color:var(--ink);font-weight:700}
+.day-dialog .book-top a:any-link{background:#fff;color:var(--ink)!important;border:2px solid var(--ink)}
+.day-dialog .book-top a:any-link:hover{background:color-mix(in srgb,var(--ink) 8%,#fff)}
+.day-dialog .book-top button{background:var(--ink);color:#fff}
+/* Narrator at the top of the Listen step */
+.day-dialog .narrator-top{background:#fff;border:2px solid var(--mg-line,#d8e4dc);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.day-dialog .narrator-top .voice-title{margin:0 0 4px!important}
+.day-dialog .narrator-top small{display:block;font-size:13px;color:var(--mg-soft,#4d5c53);margin-bottom:6px}
+.day-dialog .narrator-top button{min-height:48px}
+.day-dialog .narrator-top small{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px}
+.day-dialog .narrator-top>button:first-of-type{background:#1f6b4a;color:#fff;border:0;border-radius:12px;padding:10px 20px;font:700 17px var(--mg-body);min-height:52px}
+.day-dialog .narrator-top>button:first-of-type::before{content:"▶  "}
+.day-dialog .narrator-top>button:first-of-type:hover{background:#185a3d}
